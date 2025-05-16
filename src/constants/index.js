@@ -17,6 +17,9 @@ import {
   excellarate,
   zensar,
   npm,
+  imsi,
+  cms,
+  dcc,
 } from "../assets";
 
 export const navLinks = [
@@ -125,7 +128,7 @@ const experiences = [
     title: "Software Engineer",
     company_name: "Zensar Technologies",
     icon: zensar,
-    iconBg: "#383E56",
+    iconBg: "#2E2F47", // Updated to match the background color in the provided image
     date: "Apr 2019 - Dec 2020",
     points: [
       "Revamped an existing Angular.js project to Angular 6, enhancing front-end performance by 35%.",
@@ -134,7 +137,43 @@ const experiences = [
       "Developed API endpoints for frontend developers and wrote integration test cases for backend and unit tests for UI.",
       "Designed CI/CD pipelines using GitHub Actions and mentored junior team members."
     ],
-  }
+  },
+  {
+    title: "Desktop Support Engineer L2 (Zensar)",
+    company_name: "IMSI India Pvt. Ltd.",
+    icon: imsi, // Updated to use the Zensar icon
+    iconBg: "#2E2F47", // Updated to match the background color in the provided image
+    date: "May 2017 - Apr 2019",
+    points: [
+      "Provided technical support for Windows Server and Active Directory environments while working off-role for Zensar.",
+      "Managed IT assets and ensured smooth operations of hardware and software systems.",
+      "Self-learned software development and prepared for transitioning into an on-role position at Zensar."
+    ],
+  },
+  {
+    title: "Consultant",
+    company_name: "CMS IT SERVICES Pvt. Ltd.",
+    icon: cms, // Add an appropriate icon if available
+    iconBg: "#383E56",
+    date: "Aug 2016 - May 2017",
+    points: [
+      "Supported IT hardware and Windows Server environments.",
+      "Handled asset management and ensured system reliability.",
+      "Collaborated with teams to resolve technical challenges."
+    ],
+  },
+  {
+    title: "Trainee Engineer",
+    company_name: "Data Care Corporation",
+    icon: dcc, // Add an appropriate icon if available
+    iconBg: "#E6DEDD",
+    date: "Nov 2013 - Aug 2014",
+    points: [
+      "Gained hands-on experience in computer hardware troubleshooting.",
+      "Assisted in assembling and maintaining computer systems.",
+      "Provided support for hardware-related issues."
+    ],
+  },
 ];
 
 // const testimonials = [

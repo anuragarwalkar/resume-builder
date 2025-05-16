@@ -25,7 +25,10 @@ import npm from './npm-nodejs.jpeg'
 
 import globant from "./company/globant.png";
 import excellarate from "./company/excellarate.png";
-import zensar from './company/zensar.png';
+import zensar from './company/zensar_logo.jpeg';
+import cms from './company/cms.jpeg';
+import imsi from './company/imsi.jpg';
+import dcc from './company/dcc.jpeg';
 
 export {
   logo,
@@ -52,5 +55,8 @@ export {
   globant,
   excellarate, 
   zensar,
-  npm
+  npm,
+  cms,
+  imsi,
+  dcc
 };
