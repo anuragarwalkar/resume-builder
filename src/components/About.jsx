@@ -36,7 +36,23 @@ const ServiceCard = ({ index, title, icon }) => (
   </Tilt>
 );
 
+const calculateExperience = () => {
+  const startDate = new Date(2016, 7); // August 2016 (month is 0-indexed)
+  const currentDate = new Date();
+  const years = currentDate.getFullYear() - startDate.getFullYear();
+  const months = currentDate.getMonth() - startDate.getMonth();
+  const totalYears = months < 0 ? years - 1 : years;
+  const totalMonths = months < 0 ? months + 12 : months;
+  let result = `${totalYears} years`;
+  if (totalMonths > 0) {
+    result += ` and ${totalMonths} months`;
+  }
+  return result;
+};
+
 const About = () => {
+  const experience = calculateExperience();
+
   return (
     <>
       <motion.div variants={textVariant()}>
@@ -48,7 +64,7 @@ const About = () => {
         variants={fadeIn("", "", 0.1, 1)}
         className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
       >
-        Software engineer with 5+ years of experience in software design and development. Expertise in
+        Software engineer with {experience} of experience in software design and development. Expertise in
 frontend technologies including React, JavaScript, and TypeScript. Skilled in applying
       </motion.p>
 
