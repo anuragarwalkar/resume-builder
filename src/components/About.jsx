@@ -64,8 +64,7 @@ const About = () => {
         variants={fadeIn("", "", 0.1, 1)}
         className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
       >
-        Software engineer with {experience} of experience in software design and development. Expertise in
-frontend technologies including React, JavaScript, and TypeScript. Skilled in applying
+        Software engineer with {experience} of experience in software design and development. I specialize in designing and building scalable, high-performance applications. My expertise lies in developing robust web & mobile solutions using React, React Native, Node.js, Express, and MongoDB. I have a strong foundation in data structures, algorithms, and functional programming, enabling me to create efficient, cross-platform software solutions.
       </motion.p>
 
       <div className='mt-20 flex flex-wrap gap-10'>
