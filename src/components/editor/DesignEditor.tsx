@@ -1,5 +1,6 @@
 import { useResume } from '../../context/ResumeContext';
 import { Button } from '../shared/FormControls';
+import type { ResumeTemplate } from '../../types/resume';
 
 const THEME_COLORS = [
   { label: 'Indigo', value: '#6366f1' },
@@ -14,11 +15,50 @@ const THEME_COLORS = [
 
 const FONTS = ['Inter', 'Georgia', 'Merriweather', 'Roboto', 'Lato', 'Playfair Display'];
 
+const TEMPLATES: { id: ResumeTemplate; label: string; description: string }[] = [
+  { id: 'modern', label: 'Modern', description: 'Colored header + sidebar' },
+  { id: 'classic', label: 'Classic', description: 'Traditional single column' },
+  { id: 'minimal', label: 'Minimal', description: 'Clean & typographic' },
+];
+
 export function DesignEditor() {
   const { resume, dispatch } = useResume();
 
   return (
     <div className="flex flex-col gap-6">
+      <div>
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3 block">
+          Template
+        </label>
+        <div className="flex flex-col gap-2">
+          {TEMPLATES.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => dispatch({ type: 'SET_TEMPLATE', payload: t.id })}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg border text-left transition-all"
+              style={{
+                borderColor: resume.template === t.id ? resume.themeColor : 'var(--border-color)',
+                background: resume.template === t.id ? `${resume.themeColor}18` : 'transparent',
+              }}
+            >
+              <div
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ background: resume.template === t.id ? resume.themeColor : '#4b5563' }}
+              />
+              <div>
+                <div
+                  className="text-sm font-medium"
+                  style={{ color: resume.template === t.id ? '#f1f5f9' : '#94a3b8' }}
+                >
+                  {t.label}
+                </div>
+                <div className="text-xs text-slate-500">{t.description}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div>
         <label className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3 block">
           Accent Color

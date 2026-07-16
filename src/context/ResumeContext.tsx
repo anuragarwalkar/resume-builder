@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect, useState, type ReactNode } from 'react';
 import type {
   ResumeData,
+  ResumeTemplate,
   PersonalInfo,
   WorkExperience,
   Education,
@@ -33,6 +34,7 @@ type Action =
   | { type: 'DELETE_CERTIFICATION'; payload: string }
   | { type: 'SET_THEME_COLOR'; payload: string }
   | { type: 'SET_FONT_FAMILY'; payload: string }
+  | { type: 'SET_TEMPLATE'; payload: ResumeTemplate }
   | { type: 'LOAD_RESUME'; payload: ResumeData }
   | { type: 'RESET' };
 
@@ -93,6 +95,8 @@ function resumeReducer(state: ResumeData, action: Action): ResumeData {
       return { ...state, themeColor: action.payload };
     case 'SET_FONT_FAMILY':
       return { ...state, fontFamily: action.payload };
+    case 'SET_TEMPLATE':
+      return { ...state, template: action.payload };
     case 'LOAD_RESUME':
       return action.payload;
     case 'RESET':

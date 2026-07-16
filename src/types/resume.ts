@@ -62,6 +62,8 @@ export interface Certification {
   expiryDate: string;
 }
 
+export type ResumeTemplate = 'modern' | 'classic' | 'minimal';
+
 export interface ResumeData {
   personal: PersonalInfo;
   experience: WorkExperience[];
@@ -71,6 +73,7 @@ export interface ResumeData {
   certifications: Certification[];
   themeColor: string;
   fontFamily: string;
+  template: ResumeTemplate;
 }
 
 export type AppMode = 'editor' | 'preview' | 'portfolio';

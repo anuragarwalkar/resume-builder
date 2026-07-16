@@ -20,4 +20,5 @@ export const defaultResume: ResumeData = {
   certifications: [],
   themeColor: '#6366f1',
   fontFamily: 'Inter',
+  template: 'modern' as const,
 };
