@@ -30,7 +30,7 @@ export function DesignEditor() {
               onClick={() => dispatch({ type: 'SET_THEME_COLOR', payload: c.value })}
               className="flex flex-col items-center gap-1.5 p-2 rounded-lg border transition-all"
               style={{
-                borderColor: resume.themeColor === c.value ? c.value : '#2d2d3d',
+                borderColor: resume.themeColor === c.value ? c.value : 'var(--border-color)',
                 background: resume.themeColor === c.value ? `${c.value}18` : 'transparent',
               }}
             >
@@ -56,7 +56,7 @@ export function DesignEditor() {
               className="px-3 py-2.5 rounded-lg border text-sm transition-all"
               style={{
                 fontFamily: font,
-                borderColor: resume.fontFamily === font ? resume.themeColor : '#2d2d3d',
+                borderColor: resume.fontFamily === font ? resume.themeColor : 'var(--border-color)',
                 background: resume.fontFamily === font ? `${resume.themeColor}18` : 'transparent',
                 color: resume.fontFamily === font ? '#f1f5f9' : '#94a3b8',
               }}
@@ -67,7 +67,7 @@ export function DesignEditor() {
         </div>
       </div>
 
-      <div className="pt-2 border-t border-[#2d2d3d]">
+      <div className="pt-2 border-t border-[var(--border-color)]">
         <Button
           variant="danger"
           size="sm"

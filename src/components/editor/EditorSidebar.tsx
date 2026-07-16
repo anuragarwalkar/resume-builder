@@ -105,9 +105,9 @@ export function EditorSidebar() {
   };
 
   return (
-    <aside className="flex h-full bg-[#16161d] border-r border-[#2d2d3d]">
+    <aside className="flex h-full bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
       {/* Nav rail */}
-      <nav className="w-14 flex flex-col items-center py-4 gap-1 border-r border-[#2d2d3d] shrink-0">
+      <nav className="w-14 flex flex-col items-center py-4 gap-1 border-r border-[var(--border-color)] shrink-0">
         {sections.map((s) => (
           <button
             key={s.id}
@@ -116,7 +116,7 @@ export function EditorSidebar() {
             className={`relative w-10 h-10 flex items-center justify-center rounded-lg transition-all ${
               active === s.id
                 ? 'bg-indigo-600/20 text-indigo-400'
-                : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
             }`}
           >
             {s.icon}
@@ -131,26 +131,26 @@ export function EditorSidebar() {
         <div className="flex-1" />
 
         {/* Import */}
-        <label title="Import JSON" className="w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all cursor-pointer">
+        <label title="Import JSON" className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer">
           <Upload size={15} />
           <input type="file" accept=".json" className="hidden" onChange={importJson} />
         </label>
         {/* Export */}
-        <button title="Export JSON" onClick={exportJson} className="w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all">
+        <button title="Export JSON" onClick={exportJson} className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all">
           <Download size={15} />
         </button>
       </nav>
 
       {/* Panel */}
       <div className="w-72 flex flex-col min-w-0">
-        <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[#2d2d3d] shrink-0">
-          <span className="text-slate-400">
+        <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[var(--border-color)] shrink-0">
+          <span className="text-[var(--text-secondary)]">
             {sections.find((s) => s.id === active)?.icon}
           </span>
-          <h2 className="text-sm font-semibold text-slate-200">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             {sections.find((s) => s.id === active)?.label}
           </h2>
-          <ChevronRight size={12} className="text-slate-600 ml-auto" />
+          <ChevronRight size={12} className="text-[var(--text-muted)] ml-auto" />
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">

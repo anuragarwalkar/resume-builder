@@ -29,7 +29,7 @@ export function SkillsEditor() {
         <select
           value={newCat}
           onChange={(e) => setNewCat(e.target.value)}
-          className="flex-1 bg-[#0f0f14] border border-[#2d2d3d] rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+          className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
         >
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -48,13 +48,13 @@ export function SkillsEditor() {
           <div className="text-xs font-semibold text-indigo-400 uppercase tracking-widest mb-2">{cat}</div>
           <div className="flex flex-col gap-2">
             {grouped[cat].map((skill) => (
-              <div key={skill.id} className="bg-[#0f0f14] border border-[#2d2d3d] rounded-lg p-3 flex flex-col gap-2">
+              <div key={skill.id} className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-lg p-3 flex flex-col gap-2">
                 <div className="flex gap-2">
                   <input
                     value={skill.name}
                     onChange={(e) => update({ ...skill, name: e.target.value })}
                     placeholder="Skill name"
-                    className="flex-1 bg-transparent border-b border-[#2d2d3d] pb-1 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                    className="flex-1 bg-transparent border-b border-[var(--border-color)] pb-1 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-colors"
                   />
                   <button onClick={() => dispatch({ type: 'DELETE_SKILL', payload: skill.id })} className="text-slate-600 hover:text-red-400 transition-colors">
                     <Trash2 size={13} />
@@ -74,7 +74,7 @@ export function SkillsEditor() {
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div
                         key={i}
-                        className={`w-2 h-2 rounded-full transition-colors ${i < skill.level ? 'bg-indigo-500' : 'bg-[#2d2d3d]'}`}
+                        className={`w-2 h-2 rounded-full transition-colors ${i < skill.level ? 'bg-indigo-500' : 'bg-[var(--border-color)]'}`}
                       />
                     ))}
                   </div>
@@ -82,7 +82,7 @@ export function SkillsEditor() {
                 <select
                   value={skill.category}
                   onChange={(e) => update({ ...skill, category: e.target.value })}
-                  className="bg-[#0f0f14] border border-[#2d2d3d] rounded px-2 py-1 text-xs text-slate-400 focus:outline-none focus:border-indigo-500"
+                  className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-[var(--text-secondary)] focus:outline-none focus:border-indigo-500"
                 >
                   {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>

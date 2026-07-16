@@ -14,7 +14,7 @@ export function Input({ label, className = '', ...props }: InputProps) {
       )}
       <input
         {...props}
-        className={`w-full bg-[#0f0f14] border border-[#2d2d3d] rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all ${className}`}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all ${className}`}
       />
     </div>
   );
@@ -34,7 +34,7 @@ export function Textarea({ label, className = '', ...props }: TextareaProps) {
       )}
       <textarea
         {...props}
-        className={`w-full bg-[#0f0f14] border border-[#2d2d3d] rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none ${className}`}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none ${className}`}
       />
     </div>
   );
@@ -49,10 +49,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const variantStyles: Record<string, string> = {
   primary:
     'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 border border-indigo-500/30',
-  ghost: 'bg-transparent hover:bg-white/5 text-slate-300 hover:text-white border border-transparent',
+  ghost: 'bg-transparent hover:bg-[var(--hover-overlay)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent',
   danger: 'bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30',
   outline:
-    'bg-transparent hover:bg-white/5 text-slate-300 hover:text-white border border-[#2d2d3d] hover:border-indigo-500/50',
+    'bg-transparent hover:bg-[var(--hover-overlay)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-color)] hover:border-indigo-500/50',
 };
 
 const sizeStyles: Record<string, string> = {

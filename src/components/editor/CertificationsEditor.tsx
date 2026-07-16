@@ -31,20 +31,20 @@ export function CertificationsEditor() {
       </Button>
 
       {resume.certifications.map((cert) => (
-        <div key={cert.id} className="bg-[#0f0f14] border border-[#2d2d3d] rounded-xl overflow-hidden">
+        <div key={cert.id} className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden">
           <button
-            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/3 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[var(--hover-overlay)] transition-colors"
             onClick={() => toggle(cert.id)}
           >
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-slate-200 truncate">{cert.name || 'New Certification'}</div>
-              <div className="text-xs text-slate-500 mt-0.5">{cert.issuer || 'Issuer'}</div>
+              <div className="text-sm font-medium text-[var(--text-primary)] truncate">{cert.name || 'New Certification'}</div>
+              <div className="text-xs text-[var(--text-muted)] mt-0.5">{cert.issuer || 'Issuer'}</div>
             </div>
-            {expanded === cert.id ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
+            {expanded === cert.id ? <ChevronUp size={14} className="text-[var(--text-muted)]" /> : <ChevronDown size={14} className="text-[var(--text-muted)]" />}
           </button>
 
           {expanded === cert.id && (
-            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[#2d2d3d] pt-3">
+            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)] pt-3">
               <Input label="Certification Name" value={cert.name} onChange={(e) => update({ ...cert, name: e.target.value })} />
               <Input label="Issuing Organization" value={cert.issuer} onChange={(e) => update({ ...cert, issuer: e.target.value })} />
               <div className="grid grid-cols-2 gap-3">

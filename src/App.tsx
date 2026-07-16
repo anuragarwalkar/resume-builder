@@ -6,17 +6,35 @@ import {
   Download,
   Layers,
   ChevronRight,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react';
 import { ResumeProvider, useResume } from './context/ResumeContext';
 import { EditorSidebar } from './components/editor/EditorSidebar';
 import { ResumePreview } from './components/preview/ResumePreview';
 import { PortfolioView } from './components/portfolio/PortfolioView';
 import { usePdfExport } from './hooks/usePdfExport';
+import { useTheme } from './hooks/useTheme';
 import type { AppMode } from './types/resume';
+import type { ThemeMode } from './hooks/useTheme';
+
+const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
+  system: <Monitor size={14} />,
+  dark: <Moon size={14} />,
+  light: <Sun size={14} />,
+};
+
+const THEME_LABELS: Record<ThemeMode, string> = {
+  system: 'System',
+  dark: 'Dark',
+  light: 'Light',
+};
 
 function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => void }) {
   const { resume } = useResume();
   const { exportPdf } = usePdfExport();
+  const { mode: themeMode, cycleTheme } = useTheme();
   const [downloading, setDownloading] = useState(false);
 
   const handleDownload = async () => {
@@ -35,19 +53,19 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
   ];
 
   return (
-    <header className="h-14 bg-[#16161d] border-b border-[#2d2d3d] flex items-center justify-between px-4 shrink-0 z-50">
+    <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
       <div className="flex items-center gap-2.5">
         <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
           <Layers size={14} className="text-white" />
         </div>
-        <span className="text-sm font-semibold text-slate-200 hidden sm:block">Portfolio Editor</span>
-        <ChevronRight size={12} className="text-slate-600 hidden sm:block" />
-        <span className="text-sm text-slate-500 hidden sm:block truncate max-w-48">
+        <span className="text-sm font-semibold text-[var(--text-primary)] hidden sm:block">Portfolio Editor</span>
+        <ChevronRight size={12} className="text-[var(--text-muted)] hidden sm:block" />
+        <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-48">
           {resume.personal.name || 'Untitled'}
         </span>
       </div>
 
-      <nav className="flex items-center bg-[#0f0f14] border border-[#2d2d3d] rounded-xl p-1 gap-1">
+      <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -55,7 +73,7 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
               mode === tab.id
                 ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
             }`}
           >
             {tab.icon}
@@ -65,6 +83,15 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
       </nav>
 
       <div className="flex items-center gap-2">
+        {/* Theme toggle */}
+        <button
+          onClick={cycleTheme}
+          title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
+        >
+          {THEME_ICONS[themeMode]}
+        </button>
+
         <button
           onClick={handleDownload}
           disabled={downloading}
@@ -89,12 +116,12 @@ function AppContent() {
         {mode === 'editor' && (
           <div className="flex h-full">
             <EditorSidebar />
-            <div className="flex-1 overflow-y-auto bg-[#0a0a10]">
-              <div className="flex items-center justify-between px-6 py-3 border-b border-[#2d2d3d] bg-[#0f0f14] sticky top-0 z-10">
-                <span className="text-xs text-slate-500 font-medium uppercase tracking-widest">Live Preview</span>
+            <div className="flex-1 overflow-y-auto bg-[var(--content-bg)]">
+              <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
+                <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                  <span className="text-xs text-slate-600">Auto-updating</span>
+                  <span className="text-xs text-[var(--text-muted)]">Auto-updating</span>
                 </div>
               </div>
               <div className="p-6 flex justify-center">
@@ -107,7 +134,7 @@ function AppContent() {
         )}
 
         {mode === 'preview' && (
-          <div className="h-full overflow-y-auto bg-[#0a0a10] flex flex-col items-center py-10 px-4">
+          <div className="h-full overflow-y-auto bg-[var(--content-bg)] flex flex-col items-center py-10 px-4">
             <div className="w-full max-w-3xl shadow-2xl rounded-sm overflow-hidden">
               <ResumePreview resume={resume} />
             </div>

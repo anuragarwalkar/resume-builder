@@ -55,25 +55,25 @@ export function ExperienceEditor() {
       </Button>
 
       {resume.experience.map((exp) => (
-        <div key={exp.id} className="bg-[#0f0f14] border border-[#2d2d3d] rounded-xl overflow-hidden">
+        <div key={exp.id} className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden">
           <button
-            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/3 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[var(--hover-overlay)] transition-colors"
             onClick={() => toggle(exp.id)}
           >
-            <GripVertical size={14} className="text-slate-600 shrink-0" />
+            <GripVertical size={14} className="text-[var(--text-muted)] shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-slate-200 truncate">
+              <div className="text-sm font-medium text-[var(--text-primary)] truncate">
                 {exp.role || 'New Role'}{exp.company ? ` @ ${exp.company}` : ''}
               </div>
-              <div className="text-xs text-slate-500 mt-0.5">
+              <div className="text-xs text-[var(--text-muted)] mt-0.5">
                 {exp.startDate || '?'} — {exp.current ? 'Present' : exp.endDate || '?'}
               </div>
             </div>
-            {expanded === exp.id ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
+            {expanded === exp.id ? <ChevronUp size={14} className="text-[var(--text-muted)]" /> : <ChevronDown size={14} className="text-[var(--text-muted)]" />}
           </button>
 
           {expanded === exp.id && (
-            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[#2d2d3d]">
+            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)]">
               <div className="pt-3 grid grid-cols-1 gap-3">
                 <Input label="Company" value={exp.company} onChange={(e) => update({ ...exp, company: e.target.value })} placeholder="Company Name" />
                 <Input label="Role / Title" value={exp.role} onChange={(e) => update({ ...exp, role: e.target.value })} placeholder="Software Engineer" />
@@ -91,7 +91,7 @@ export function ExperienceEditor() {
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={exp.current}
@@ -122,7 +122,7 @@ export function ExperienceEditor() {
                       value={h}
                       onChange={(e) => setHighlight(exp, idx, e.target.value)}
                       placeholder={`Achievement ${idx + 1}`}
-                      className="flex-1 bg-[#0f0f14] border border-[#2d2d3d] rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-all"
+                      className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-all"
                     />
                     <button onClick={() => removeHighlight(exp, idx)} className="text-slate-600 hover:text-red-400 transition-colors">
                       <Trash2 size={14} />

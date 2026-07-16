@@ -1,14 +1,37 @@
 @import "tailwindcss";
 
+/* ── Dark theme (default) ─────────────────────────────────── */
 :root {
-  --editor-bg: #0f0f14;
-  --sidebar-bg: #16161d;
-  --panel-bg: #1e1e28;
-  --accent: #6366f1;
-  --accent-light: #818cf8;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --editor-bg:   #0f0f14;
+  --sidebar-bg:  #16161d;
+  --panel-bg:    #1e1e28;
+  --content-bg:  #0a0a10;
+  --input-bg:    #0f0f14;
   --border-color: #2d2d3d;
+  --text-primary:   #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
+  --hover-overlay:  rgba(255, 255, 255, 0.05);
+  --accent:       #6366f1;
+  --accent-light: #818cf8;
+  --scrollbar-thumb:       #3d3d50;
+  --scrollbar-thumb-hover: #5555aa;
+}
+
+/* ── Light theme ──────────────────────────────────────────── */
+:root.light {
+  --editor-bg:   #f8fafc;
+  --sidebar-bg:  #ffffff;
+  --panel-bg:    #f1f5f9;
+  --content-bg:  #e8ecf0;
+  --input-bg:    #ffffff;
+  --border-color: #e2e8f0;
+  --text-primary:   #0f172a;
+  --text-secondary: #475569;
+  --text-muted:     #94a3b8;
+  --hover-overlay:  rgba(0, 0, 0, 0.05);
+  --scrollbar-thumb:       #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
 }
 
 * {
@@ -25,8 +48,8 @@ body {
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #3d3d50; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #5555aa; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
 /* Print / PDF styles */
 @media print {

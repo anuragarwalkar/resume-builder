@@ -40,23 +40,23 @@ export function ProjectsEditor() {
       </Button>
 
       {resume.projects.map((proj) => (
-        <div key={proj.id} className="bg-[#0f0f14] border border-[#2d2d3d] rounded-xl overflow-hidden">
+        <div key={proj.id} className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden">
           <button
-            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/3 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[var(--hover-overlay)] transition-colors"
             onClick={() => toggle(proj.id)}
           >
             {proj.featured && <Star size={13} className="text-yellow-400 shrink-0 fill-yellow-400" />}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-slate-200 truncate">{proj.name || 'New Project'}</div>
+              <div className="text-sm font-medium text-[var(--text-primary)] truncate">{proj.name || 'New Project'}</div>
               {proj.technologies.length > 0 && (
-                <div className="text-xs text-slate-500 mt-0.5 truncate">{proj.technologies.slice(0, 3).join(', ')}</div>
+                <div className="text-xs text-[var(--text-muted)] mt-0.5 truncate">{proj.technologies.slice(0, 3).join(', ')}</div>
               )}
             </div>
-            {expanded === proj.id ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
+            {expanded === proj.id ? <ChevronUp size={14} className="text-[var(--text-muted)]" /> : <ChevronDown size={14} className="text-[var(--text-muted)]" />}
           </button>
 
           {expanded === proj.id && (
-            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[#2d2d3d] pt-3">
+            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)] pt-3">
               <Input label="Project Name" value={proj.name} onChange={(e) => update({ ...proj, name: e.target.value })} placeholder="My Awesome Project" />
               <Textarea
                 label="Description"
@@ -96,7 +96,7 @@ export function ProjectsEditor() {
                         update({ ...proj, highlights: arr });
                       }}
                       placeholder="Project highlight..."
-                      className="flex-1 bg-[#0f0f14] border border-[#2d2d3d] rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-all"
+                      className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-all"
                     />
                     <button
                       onClick={() => update({ ...proj, highlights: proj.highlights.filter((_, j) => j !== i) })}
@@ -108,7 +108,7 @@ export function ProjectsEditor() {
                 ))}
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={proj.featured}
