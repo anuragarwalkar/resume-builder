@@ -1,0 +1,162 @@
+import { useState } from 'react';
+import {
+  User,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  FolderGit2,
+  Award,
+  Palette,
+  ChevronRight,
+  Upload,
+  Download,
+} from 'lucide-react';
+import type { EditorSection } from '../../types/resume';
+import { useResume } from '../../context/ResumeContext';
+import { PersonalEditor } from './PersonalEditor';
+import { ExperienceEditor } from './ExperienceEditor';
+import { EducationEditor } from './EducationEditor';
+import { SkillsEditor } from './SkillsEditor';
+import { ProjectsEditor } from './ProjectsEditor';
+import { CertificationsEditor } from './CertificationsEditor';
+import { DesignEditor } from './DesignEditor';
+
+interface SectionMeta {
+  id: EditorSection;
+  label: string;
+  icon: React.ReactNode;
+  count?: (r: ReturnType<typeof useResume>['resume']) => number | undefined;
+}
+
+const sections: SectionMeta[] = [
+  { id: 'personal', label: 'Personal Info', icon: <User size={15} /> },
+  {
+    id: 'experience',
+    label: 'Experience',
+    icon: <Briefcase size={15} />,
+    count: (r) => r.experience.length,
+  },
+  {
+    id: 'education',
+    label: 'Education',
+    icon: <GraduationCap size={15} />,
+    count: (r) => r.education.length,
+  },
+  {
+    id: 'skills',
+    label: 'Skills',
+    icon: <Code2 size={15} />,
+    count: (r) => r.skills.length,
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    icon: <FolderGit2 size={15} />,
+    count: (r) => r.projects.length,
+  },
+  {
+    id: 'certifications',
+    label: 'Certifications',
+    icon: <Award size={15} />,
+    count: (r) => r.certifications.length,
+  },
+  { id: 'design', label: 'Design', icon: <Palette size={15} /> },
+];
+
+const sectionComponents: Record<EditorSection, React.ReactNode> = {
+  personal: <PersonalEditor />,
+  summary: null,
+  experience: <ExperienceEditor />,
+  education: <EducationEditor />,
+  skills: <SkillsEditor />,
+  projects: <ProjectsEditor />,
+  certifications: <CertificationsEditor />,
+  design: <DesignEditor />,
+};
+
+export function EditorSidebar() {
+  const [active, setActive] = useState<EditorSection>('personal');
+  const { resume, dispatch } = useResume();
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(resume, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'resume.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target?.result as string);
+        dispatch({ type: 'LOAD_RESUME', payload: data });
+      } catch {
+        alert('Invalid resume JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  return (
+    <aside className="flex h-full bg-[#16161d] border-r border-[#2d2d3d]">
+      {/* Nav rail */}
+      <nav className="w-14 flex flex-col items-center py-4 gap-1 border-r border-[#2d2d3d] shrink-0">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => setActive(s.id)}
+            title={s.label}
+            className={`relative w-10 h-10 flex items-center justify-center rounded-lg transition-all ${
+              active === s.id
+                ? 'bg-indigo-600/20 text-indigo-400'
+                : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+            }`}
+          >
+            {s.icon}
+            {s.count && (s.count(resume) ?? 0) > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-indigo-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                {s.count(resume)}
+              </span>
+            )}
+          </button>
+        ))}
+
+        <div className="flex-1" />
+
+        {/* Import */}
+        <label title="Import JSON" className="w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all cursor-pointer">
+          <Upload size={15} />
+          <input type="file" accept=".json" className="hidden" onChange={importJson} />
+        </label>
+        {/* Export */}
+        <button title="Export JSON" onClick={exportJson} className="w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all">
+          <Download size={15} />
+        </button>
+      </nav>
+
+      {/* Panel */}
+      <div className="w-72 flex flex-col min-w-0">
+        <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[#2d2d3d] shrink-0">
+          <span className="text-slate-400">
+            {sections.find((s) => s.id === active)?.icon}
+          </span>
+          <h2 className="text-sm font-semibold text-slate-200">
+            {sections.find((s) => s.id === active)?.label}
+          </h2>
+          <ChevronRight size={12} className="text-slate-600 ml-auto" />
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {sectionComponents[active]}
+        </div>
+      </div>
+    </aside>
+  );
+}

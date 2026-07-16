@@ -1,0 +1,276 @@
+import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from '../shared/SocialIcons';
+import type { ResumeData } from '../../types/resume';
+
+interface Props {
+  resume: ResumeData;
+}
+
+function formatDate(dateStr: string) {
+  if (!dateStr) return '';
+  const [year, month] = dateStr.split('-');
+  const d = new Date(Number(year), Number(month) - 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function SkillDots({ level, color }: { level: number; color: string }) {
+  return (
+    <div className="flex gap-0.5 mt-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div
+          key={i}
+          className="w-1.5 h-1.5 rounded-full"
+          style={{ background: i < level ? color : '#e2e8f0' }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function ResumePreview({ resume }: Props) {
+  const { personal: p, experience, education, skills, projects, certifications, themeColor, fontFamily } = resume;
+
+  const skillCategories = [...new Set(skills.map((s) => s.category))];
+
+  return (
+    <div
+      id="resume-preview"
+      style={{ fontFamily, '--theme': themeColor } as React.CSSProperties}
+      className="w-full bg-white text-gray-800 shadow-2xl"
+    >
+      {/* Header */}
+      <div className="px-10 py-8" style={{ background: themeColor }}>
+        <h1 className="text-3xl font-bold text-white tracking-tight">{p.name || 'Your Name'}</h1>
+        <p className="text-base font-medium mt-1" style={{ color: 'rgba(255,255,255,0.85)' }}>
+          {p.title || 'Professional Title'}
+        </p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-4">
+          {p.email && (
+            <a href={`mailto:${p.email}`} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <Mail size={11} /> {p.email}
+            </a>
+          )}
+          {p.phone && (
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <Phone size={11} /> {p.phone}
+            </span>
+          )}
+          {p.location && (
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <MapPin size={11} /> {p.location}
+            </span>
+          )}
+          {p.website && (
+            <a href={p.website} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <Globe size={11} /> {p.website.replace(/^https?:\/\//, '')}
+            </a>
+          )}
+          {p.linkedin && (
+            <a href={p.linkedin} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <LinkedinIcon style={{ width: 11, height: 11 }} /> LinkedIn
+            </a>
+          )}
+          {p.github && (
+            <a href={p.github} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <GithubIcon style={{ width: 11, height: 11 }} /> GitHub
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div className="flex">
+        {/* Left column */}
+        <div className="w-64 shrink-0 bg-gray-50 px-6 py-7 flex flex-col gap-6">
+          {/* Skills */}
+          {skills.length > 0 && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
+                Skills
+              </h3>
+              {skillCategories.map((cat) => (
+                <div key={cat} className="mb-3">
+                  <div className="text-xs font-semibold text-gray-500 uppercase mb-1.5">{cat}</div>
+                  <div className="flex flex-col gap-1.5">
+                    {skills
+                      .filter((s) => s.category === cat)
+                      .map((s) => (
+                        <div key={s.id}>
+                          <div className="text-xs text-gray-700 font-medium">{s.name}</div>
+                          <SkillDots level={s.level} color={themeColor} />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Education */}
+          {education.length > 0 && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
+                Education
+              </h3>
+              {education.map((edu) => (
+                <div key={edu.id} className="mb-4">
+                  <div className="text-sm font-semibold text-gray-800 leading-tight">{edu.institution}</div>
+                  <div className="text-xs text-gray-600 mt-0.5">{edu.degree}</div>
+                  {edu.field && <div className="text-xs text-gray-500">{edu.field}</div>}
+                  <div className="text-xs text-gray-400 mt-0.5">
+                    {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
+                  </div>
+                  {edu.gpa && <div className="text-xs text-gray-500 mt-0.5">GPA: {edu.gpa}</div>}
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Certifications */}
+          {certifications.length > 0 && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
+                Certifications
+              </h3>
+              {certifications.map((c) => (
+                <div key={c.id} className="mb-3">
+                  <div className="text-xs font-semibold text-gray-700 leading-tight">{c.name}</div>
+                  <div className="text-xs text-gray-500 mt-0.5">{c.issuer}</div>
+                  <div className="text-xs text-gray-400">{formatDate(c.date)}</div>
+                </div>
+              ))}
+            </section>
+          )}
+        </div>
+
+        {/* Right column */}
+        <div className="flex-1 px-8 py-7 flex flex-col gap-6">
+          {/* Summary */}
+          {p.summary && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: themeColor }}>
+                Summary
+              </h3>
+              <div className="w-8 h-0.5 mb-3" style={{ background: themeColor }} />
+              <p className="text-sm text-gray-600 leading-relaxed">{p.summary}</p>
+            </section>
+          )}
+
+          {/* Experience */}
+          {experience.length > 0 && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: themeColor }}>
+                Experience
+              </h3>
+              <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
+              <div className="flex flex-col gap-5">
+                {experience.map((exp) => (
+                  <div key={exp.id} className="relative pl-4 border-l-2" style={{ borderColor: `${themeColor}40` }}>
+                    <div
+                      className="absolute -left-1.5 top-1 w-2.5 h-2.5 rounded-full border-2 bg-white"
+                      style={{ borderColor: themeColor }}
+                    />
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-bold text-gray-800">{exp.role}</div>
+                        <div className="text-xs font-semibold mt-0.5" style={{ color: themeColor }}>
+                          {exp.company}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs text-gray-500 whitespace-nowrap">
+                          {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
+                        </div>
+                        {exp.location && (
+                          <div className="text-xs text-gray-400 mt-0.5">{exp.location}</div>
+                        )}
+                      </div>
+                    </div>
+                    {exp.description && (
+                      <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">{exp.description}</p>
+                    )}
+                    {exp.highlights.length > 0 && (
+                      <ul className="mt-2 flex flex-col gap-1">
+                        {exp.highlights.filter(Boolean).map((h, i) => (
+                          <li key={i} className="text-xs text-gray-600 flex gap-2">
+                            <span className="shrink-0 mt-1 w-1 h-1 rounded-full bg-gray-400" />
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {exp.technologies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {exp.technologies.map((t) => (
+                          <span
+                            key={t}
+                            className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                            style={{ background: `${themeColor}15`, color: themeColor }}
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Projects */}
+          {projects.length > 0 && (
+            <section>
+              <h3 className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: themeColor }}>
+                Projects
+              </h3>
+              <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
+              <div className="flex flex-col gap-4">
+                {projects.map((proj) => (
+                  <div key={proj.id}>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-gray-800">{proj.name}</span>
+                      {proj.liveUrl && (
+                        <a href={proj.liveUrl} className="text-gray-400 hover:text-gray-600">
+                          <ExternalLink size={11} />
+                        </a>
+                      )}
+                      {proj.githubUrl && (
+                        <a href={proj.githubUrl} className="text-gray-400 hover:text-gray-600">
+                          <GithubIcon style={{ width: 11, height: 11 }} />
+                        </a>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{proj.description}</p>
+                    {proj.highlights.filter(Boolean).length > 0 && (
+                      <ul className="mt-1.5 flex flex-col gap-1">
+                        {proj.highlights.filter(Boolean).map((h, i) => (
+                          <li key={i} className="text-xs text-gray-600 flex gap-2">
+                            <span className="shrink-0 mt-1 w-1 h-1 rounded-full bg-gray-400" />
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {proj.technologies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {proj.technologies.map((t) => (
+                          <span
+                            key={t}
+                            className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                            style={{ background: `${themeColor}15`, color: themeColor }}
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
