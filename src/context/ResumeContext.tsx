@@ -141,7 +141,11 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
 
         if (saved) {
-          // Existing user — load saved resume
+          // Existing user — load saved resume, but ensure missing basic info is autofilled
+          if (!saved.personal.name && user!.displayName) saved.personal.name = user!.displayName;
+          if (!saved.personal.email && user!.email) saved.personal.email = user!.email;
+          if (!saved.personal.avatar && user!.photoURL) saved.personal.avatar = user!.photoURL;
+          
           dispatch({ type: 'LOAD_RESUME', payload: saved });
         } else {
           // First-time user — autofill from Google profile, then save
