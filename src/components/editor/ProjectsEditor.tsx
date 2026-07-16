@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, Star } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { Input, Textarea, Button } from '../shared/FormControls';
+import { Input, Button, RichTextEditor } from '../shared/FormControls';
 import type { Project } from '../../types/resume';
 
 function newProject(): Project {
@@ -58,11 +58,10 @@ export function ProjectsEditor() {
           {expanded === proj.id && (
             <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)] pt-3">
               <Input label="Project Name" value={proj.name} onChange={(e) => update({ ...proj, name: e.target.value })} placeholder="My Awesome Project" />
-              <Textarea
+              <RichTextEditor
                 label="Description"
                 value={proj.description}
-                onChange={(e) => update({ ...proj, description: e.target.value })}
-                rows={3}
+                onChange={(val) => update({ ...proj, description: val })}
                 placeholder="What does this project do?"
               />
               <Input

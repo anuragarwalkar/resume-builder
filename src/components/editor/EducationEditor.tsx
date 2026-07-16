@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { Input, Button } from '../shared/FormControls';
+import { Input, Button, MonthPicker } from '../shared/FormControls';
 import type { Education } from '../../types/resume';
 
 function newEdu(): Education {
@@ -60,8 +60,8 @@ export function EducationEditor() {
               <Input label="Degree" value={edu.degree} onChange={(e) => update({ ...edu, degree: e.target.value })} placeholder="Bachelor of Science" />
               <Input label="Field of Study" value={edu.field} onChange={(e) => update({ ...edu, field: e.target.value })} placeholder="Computer Science" />
               <div className="grid grid-cols-2 gap-3">
-                <Input label="Start" type="month" value={edu.startDate} onChange={(e) => update({ ...edu, startDate: e.target.value })} />
-                <Input label="End" type="month" value={edu.endDate} onChange={(e) => update({ ...edu, endDate: e.target.value })} />
+                <MonthPicker label="Start" value={edu.startDate} onChange={(val) => update({ ...edu, startDate: val })} />
+                <MonthPicker label="End" value={edu.endDate} onChange={(val) => update({ ...edu, endDate: val })} />
               </div>
               <Input label="GPA (optional)" value={edu.gpa} onChange={(e) => update({ ...edu, gpa: e.target.value })} placeholder="3.8 / 4.0" />
 

@@ -64,7 +64,7 @@ export function MinimalTemplate({ resume }: Props) {
       {/* Summary */}
       {p.summary && (
         <section className="mb-7">
-          <p className="text-sm text-gray-500 leading-relaxed italic">{p.summary}</p>
+          <div className="text-sm text-gray-500 leading-relaxed italic [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
         </section>
       )}
 
@@ -86,7 +86,7 @@ export function MinimalTemplate({ resume }: Props) {
                     {exp.company}{exp.location ? ` · ${exp.location}` : ''}
                   </div>
                   {exp.description && (
-                    <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{exp.description}</p>
+                    <div className="text-xs text-gray-500 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
                   )}
                   {exp.highlights.filter(Boolean).length > 0 && (
                     <ul className="mt-2 flex flex-col gap-1">
@@ -195,7 +195,7 @@ export function MinimalTemplate({ resume }: Props) {
                   )}
                 </div>
                 {proj.description && (
-                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{proj.description}</p>
+                  <div className="text-xs text-gray-500 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
                 )}
                 {proj.technologies.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-1">

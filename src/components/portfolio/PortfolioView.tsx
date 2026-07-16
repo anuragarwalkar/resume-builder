@@ -104,9 +104,7 @@ export function PortfolioView({ resume }: Props) {
             {p.title || 'Software Engineer'}
           </p>
           {p.summary && (
-            <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-10">
-              {p.summary}
-            </p>
+            <div className="max-w-2xl mx-auto text-lg sm:text-xl text-slate-400 leading-relaxed mb-10 [&>p:not(:last-child)]:mb-4 [&>ul]:list-disc [&>ul]:ml-6 [&>ol]:list-decimal [&>ol]:ml-6 text-left" dangerouslySetInnerHTML={{ __html: p.summary }} />
           )}
 
           <div className="flex flex-wrap gap-3 justify-center mb-10">
@@ -217,7 +215,7 @@ export function PortfolioView({ resume }: Props) {
                     </div>
 
                     {exp.description && (
-                      <p className="text-sm text-slate-400 leading-relaxed mt-3">{exp.description}</p>
+                      <div className="text-sm text-slate-400 leading-relaxed mt-3 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: exp.description }} />
                     )}
 
                     {exp.highlights.filter(Boolean).length > 0 && (
@@ -325,7 +323,7 @@ export function PortfolioView({ resume }: Props) {
                     <Star size={10} className="fill-current" /> Featured
                   </div>
                   <h3 className="text-lg font-bold text-white mb-2 pr-16">{proj.name}</h3>
-                  <p className="text-sm text-slate-400 leading-relaxed mb-4">{proj.description}</p>
+                  <div className="text-sm text-slate-400 leading-relaxed mb-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: proj.description }} />
                   {proj.highlights.filter(Boolean).length > 0 && (
                     <ul className="mb-4 flex flex-col gap-1.5">
                       {proj.highlights.filter(Boolean).slice(0, 3).map((h, i) => (
@@ -383,7 +381,7 @@ export function PortfolioView({ resume }: Props) {
                   className="group bg-white/3 hover:bg-white/5 border border-white/8 hover:border-white/15 rounded-xl p-5 transition-all duration-300"
                 >
                   <h3 className="text-sm font-bold text-white mb-1.5">{proj.name}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed mb-3 line-clamp-3">{proj.description}</p>
+                  <div className="text-xs text-slate-500 leading-relaxed mb-3 line-clamp-3 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     {proj.technologies.slice(0, 4).map((t) => (
                       <span key={t} className="px-1.5 py-0.5 rounded text-[10px]" style={{ background: bgLight, color: themeColor }}>

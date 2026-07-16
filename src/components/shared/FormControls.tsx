@@ -1,5 +1,84 @@
 import React from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 
+interface RichTextEditorProps {
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+}
+
+export function RichTextEditor({ label, value, onChange, placeholder, className = '' }: RichTextEditorProps) {
+  return (
+    <div className={`flex flex-col gap-1 ${className}`}>
+      {label && (
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+          {label}
+        </label>
+      )}
+      <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px]">
+        <ReactQuill 
+          theme="snow" 
+          value={value} 
+          onChange={onChange} 
+          placeholder={placeholder}
+          modules={{
+            toolbar: [
+              ['bold', 'italic', 'underline'],
+              [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+              ['clean']
+            ]
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface MonthPickerProps {
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+  disabled?: boolean;
+}
+
+export function MonthPicker({ label, value, onChange, className = '', disabled }: MonthPickerProps) {
+  // Parse 'YYYY-MM' back into a Date object for the picker
+  const selectedDate = value ? new Date(value + '-01T00:00:00') : null;
+
+  return (
+    <div className="flex flex-col gap-1 w-full">
+      {label && (
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+          {label}
+        </label>
+      )}
+      <DatePicker
+        selected={selectedDate}
+        onChange={(date: Date | null) => {
+          if (!date) {
+            onChange('');
+          } else {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            onChange(`${y}-${m}`);
+          }
+        }}
+        dateFormat="MM/yyyy"
+        showMonthYearPicker
+        showFullMonthYearPicker
+        placeholderText="Select month"
+        disabled={disabled}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all cursor-pointer ${className}`}
+      />
+    </div>
+  );
+}
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
 }

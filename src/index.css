@@ -40,7 +40,7 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Ubuntu', system-ui, -apple-system, sans-serif;
   background: var(--editor-bg);
   color: var(--text-primary);
 }
@@ -55,4 +55,23 @@ body {
 @media print {
   body { background: white !important; }
   .no-print { display: none !important; }
+}
+
+/* Custom react-datepicker overrides */
+.react-datepicker-wrapper { width: 100%; }
+.react-datepicker { background-color: var(--panel-bg) !important; border-color: var(--border-color) !important; font-family: inherit !important; }
+.react-datepicker__header { background-color: var(--editor-bg) !important; border-bottom-color: var(--border-color) !important; }
+.react-datepicker__current-month, .react-datepicker-time__header, .react-datepicker-year-header { color: var(--text-primary) !important; }
+.react-datepicker__month { background-color: var(--panel-bg) !important; }
+.react-datepicker__month-text { color: var(--text-primary) !important; }
+.react-datepicker__month-text:hover { background-color: var(--hover-overlay) !important; }
+.react-datepicker__month-text--selected, .react-datepicker__month-text--keyboard-selected { background-color: var(--accent) !important; color: #fff !important; }
+.react-datepicker__navigation-icon::before { border-color: var(--text-secondary) !important; }
+.react-datepicker-popper[data-placement^=bottom] .react-datepicker__triangle::before, .react-datepicker-popper[data-placement^=bottom] .react-datepicker__triangle::after { border-bottom-color: var(--border-color) !important; }
+
+/* Rich text content inside resume preview — prevent overflow */
+#resume-preview p,
+#resume-preview li,
+#resume-preview div {
+  overflow-wrap: break-word;
 }

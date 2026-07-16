@@ -13,7 +13,7 @@ const THEME_COLORS = [
   { label: 'Slate', value: '#475569' },
 ];
 
-const FONTS = ['Inter', 'Georgia', 'Merriweather', 'Roboto', 'Lato', 'Playfair Display'];
+const FONTS = ['Inter', 'Ubuntu', 'Georgia', 'Merriweather', 'Roboto', 'Lato', 'Playfair Display'];
 
 const TEMPLATES: { id: ResumeTemplate; label: string; description: string }[] = [
   { id: 'modern', label: 'Modern', description: 'Colored header + sidebar' },

@@ -74,7 +74,7 @@ const sectionComponents: Record<EditorSection, React.ReactNode> = {
   design: <DesignEditor />,
 };
 
-export function EditorSidebar() {
+export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
   const [active, setActive] = useState<EditorSection>('personal');
   const { resume, dispatch } = useResume();
 
@@ -142,7 +142,7 @@ export function EditorSidebar() {
       </nav>
 
       {/* Panel */}
-      <div className="w-72 flex flex-col min-w-0">
+      <div style={{ width: panelWidth }} className="flex flex-col min-w-0 shrink-0">
         <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[var(--border-color)] shrink-0">
           <span className="text-[var(--text-secondary)]">
             {sections.find((s) => s.id === active)?.icon}
@@ -160,3 +160,4 @@ export function EditorSidebar() {
     </aside>
   );
 }
+

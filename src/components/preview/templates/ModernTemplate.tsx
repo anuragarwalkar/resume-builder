@@ -146,7 +146,7 @@ export function ModernTemplate({ resume }: Props) {
                 Summary
               </h3>
               <div className="w-8 h-0.5 mb-3" style={{ background: themeColor }} />
-              <p className="text-sm text-gray-600 leading-relaxed">{p.summary}</p>
+              <div className="text-sm text-gray-600 leading-relaxed [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
             </section>
           )}
 
@@ -181,7 +181,7 @@ export function ModernTemplate({ resume }: Props) {
                       </div>
                     </div>
                     {exp.description && (
-                      <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">{exp.description}</p>
+                      <div className="text-xs text-gray-600 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
                     )}
                     {exp.highlights.length > 0 && (
                       <ul className="mt-2 flex flex-col gap-1">
@@ -235,7 +235,7 @@ export function ModernTemplate({ resume }: Props) {
                         </a>
                       )}
                     </div>
-                    <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{proj.description}</p>
+                    <div className="text-xs text-gray-600 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
                     {proj.highlights.filter(Boolean).length > 0 && (
                       <ul className="mt-1.5 flex flex-col gap-1">
                         {proj.highlights.filter(Boolean).map((h, i) => (

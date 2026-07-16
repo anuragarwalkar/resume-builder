@@ -11,7 +11,7 @@ export function ResumePreview({ resume }: Props) {
   return (
     <div
       id="resume-preview"
-      className="w-full bg-white text-gray-800 shadow-2xl"
+      className="w-full bg-white text-gray-800 shadow-2xl overflow-hidden"
     >
       {resume.template === 'classic' && <ClassicTemplate resume={resume} />}
       {resume.template === 'minimal' && <MinimalTemplate resume={resume} />}

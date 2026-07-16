@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { Input, Button } from '../shared/FormControls';
+import { Input, Button, MonthPicker } from '../shared/FormControls';
 import type { Certification } from '../../types/resume';
 
 function newCert(): Certification {
@@ -48,8 +48,8 @@ export function CertificationsEditor() {
               <Input label="Certification Name" value={cert.name} onChange={(e) => update({ ...cert, name: e.target.value })} />
               <Input label="Issuing Organization" value={cert.issuer} onChange={(e) => update({ ...cert, issuer: e.target.value })} />
               <div className="grid grid-cols-2 gap-3">
-                <Input label="Issue Date" type="month" value={cert.date} onChange={(e) => update({ ...cert, date: e.target.value })} />
-                <Input label="Expiry Date" type="month" value={cert.expiryDate} onChange={(e) => update({ ...cert, expiryDate: e.target.value })} />
+                <MonthPicker label="Issue Date" value={cert.date} onChange={(val) => update({ ...cert, date: val })} />
+                <MonthPicker label="Expiry Date" value={cert.expiryDate} onChange={(val) => update({ ...cert, expiryDate: val })} />
               </div>
               <Input label="Credential URL" type="url" value={cert.credentialUrl} onChange={(e) => update({ ...cert, credentialUrl: e.target.value })} placeholder="https://..." />
               <Button

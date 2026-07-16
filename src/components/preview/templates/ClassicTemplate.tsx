@@ -74,7 +74,7 @@ export function ClassicTemplate({ resume }: Props) {
       {p.summary && (
         <section className="mb-5">
           <SectionHeading title="Summary" color={themeColor} />
-          <p className="text-sm text-gray-600 leading-relaxed">{p.summary}</p>
+          <div className="text-sm text-gray-600 leading-relaxed [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
         </section>
       )}
 
@@ -97,7 +97,7 @@ export function ClassicTemplate({ resume }: Props) {
                   </div>
                 </div>
                 {exp.description && (
-                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">{exp.description}</p>
+                  <div className="text-xs text-gray-600 mt-1 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
                 )}
                 {exp.highlights.filter(Boolean).length > 0 && (
                   <ul className="mt-1.5 flex flex-col gap-1">
@@ -198,7 +198,7 @@ export function ClassicTemplate({ resume }: Props) {
                     </a>
                   )}
                 </div>
-                <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{proj.description}</p>
+                <div className="text-xs text-gray-600 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
                 {proj.highlights.filter(Boolean).length > 0 && (
                   <ul className="mt-1 flex flex-col gap-0.5">
                     {proj.highlights.filter(Boolean).map((h, i) => (

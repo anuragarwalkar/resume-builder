@@ -1,5 +1,5 @@
 import { useResume } from '../../context/ResumeContext';
-import { Input, Textarea } from '../shared/FormControls';
+import { Input, RichTextEditor } from '../shared/FormControls';
 
 export function PersonalEditor() {
   const { resume, dispatch } = useResume();
@@ -24,11 +24,10 @@ export function PersonalEditor() {
         <Input label="LinkedIn URL" type="url" value={p.linkedin} onChange={(e) => set('linkedin', e.target.value)} placeholder="https://linkedin.com/in/you" />
         <Input label="GitHub URL" type="url" value={p.github} onChange={(e) => set('github', e.target.value)} placeholder="https://github.com/you" />
       </div>
-      <Textarea
+      <RichTextEditor
         label="Professional Summary"
         value={p.summary}
-        onChange={(e) => set('summary', e.target.value)}
-        rows={5}
+        onChange={(val) => set('summary', val)}
         placeholder="Write a compelling 2-4 sentence summary of your background and goals..."
       />
     </div>

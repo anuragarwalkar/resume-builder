@@ -19,6 +19,6 @@ export const defaultResume: ResumeData = {
   projects: [],
   certifications: [],
   themeColor: '#6366f1',
-  fontFamily: 'Inter',
+  fontFamily: 'Ubuntu',
   template: 'modern' as const,
 };

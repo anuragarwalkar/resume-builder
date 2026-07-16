@@ -274,6 +274,29 @@ function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setM
 function AppContent({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [mode, setMode] = useState<AppMode>('editor');
   const { resume, dataLoading } = useResume();
+  const [panelWidth, setPanelWidth] = useState(320);
+  const [isResizing, setIsResizing] = useState(false);
+
+  const startResizing = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = panelWidth;
+    setIsResizing(true);
+
+    const onMouseMove = (moveEvent: MouseEvent) => {
+      const newWidth = Math.max(240, Math.min(600, startWidth + (moveEvent.clientX - startX)));
+      setPanelWidth(newWidth);
+    };
+
+    const onMouseUp = () => {
+      setIsResizing(false);
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  };
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
@@ -290,8 +313,16 @@ function AppContent({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleThem
 
         {mode === 'editor' && (
           <div className="flex h-full">
-            <EditorSidebar />
-            <div className="flex-1 overflow-y-auto bg-[var(--content-bg)]">
+            <EditorSidebar panelWidth={panelWidth} />
+            {/* Resize Handle */}
+            <div
+              className="group relative w-4 shrink-0 cursor-col-resize flex items-center justify-center z-20"
+              onMouseDown={startResizing}
+              style={{ userSelect: 'none' }}
+            >
+              <div className={`w-0.5 h-full transition-colors ${isResizing ? 'bg-indigo-500' : 'bg-transparent group-hover:bg-indigo-500/50'}`} />
+            </div>
+            <div className={`flex-1 overflow-y-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
               <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
                 <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                 <div className="flex items-center gap-2">
