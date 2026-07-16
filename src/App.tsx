@@ -9,15 +9,23 @@ import {
   Sun,
   Moon,
   Monitor,
+  Cloud,
+  CloudOff,
+  Check,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { ResumeProvider, useResume } from './context/ResumeContext';
 import { EditorSidebar } from './components/editor/EditorSidebar';
 import { ResumePreview } from './components/preview/ResumePreview';
 import { PortfolioView } from './components/portfolio/PortfolioView';
+import { LoginButton } from './components/shared/LoginButton';
 import { usePdfExport } from './hooks/usePdfExport';
 import { useTheme } from './hooks/useTheme';
+import { useAuth } from './context/AuthContext';
 import type { AppMode } from './types/resume';
 import type { ThemeMode } from './hooks/useTheme';
+import type { SaveStatus } from './hooks/useAutoSave';
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
@@ -31,10 +39,26 @@ const THEME_LABELS: Record<ThemeMode, string> = {
   light: 'Light',
 };
 
+function SaveStatusIndicator({ status }: { status: SaveStatus }) {
+  if (status === 'idle') return null;
+  const config = {
+    saving: { icon: <Loader2 size={12} className="animate-spin" />, text: 'Saving…', color: 'var(--text-muted)' },
+    saved: { icon: <Check size={12} />, text: 'Saved', color: '#10b981' },
+    error: { icon: <AlertCircle size={12} />, text: 'Save failed', color: '#f43f5e' },
+  } as const;
+  const c = config[status];
+  return (
+    <span className="flex items-center gap-1 text-[10px] font-medium" style={{ color: c.color }}>
+      {c.icon} {c.text}
+    </span>
+  );
+}
+
 function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => void }) {
-  const { resume } = useResume();
+  const { resume, saveStatus } = useResume();
   const { exportPdf } = usePdfExport();
   const { mode: themeMode, cycleTheme } = useTheme();
+  const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
 
   const handleDownload = async () => {
@@ -83,6 +107,23 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
       </nav>
 
       <div className="flex items-center gap-2">
+        {/* Cloud sync status */}
+        {user && (
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-color)]">
+            {saveStatus === 'saving' ? (
+              <Cloud size={13} className="text-[var(--text-muted)] animate-pulse" />
+            ) : saveStatus === 'error' ? (
+              <CloudOff size={13} className="text-red-400" />
+            ) : (
+              <Cloud size={13} className="text-emerald-400" />
+            )}
+            <SaveStatusIndicator status={saveStatus} />
+          </div>
+        )}
+
+        {/* Login / user avatar */}
+        <LoginButton />
+
         {/* Theme toggle */}
         <button
           onClick={cycleTheme}
@@ -107,12 +148,21 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
 
 function AppContent() {
   const [mode, setMode] = useState<AppMode>('editor');
-  const { resume } = useResume();
+  const { resume, dataLoading } = useResume();
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       <Toolbar mode={mode} setMode={setMode} />
       <main className="flex-1 overflow-hidden">
+        {dataLoading && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-[var(--editor-bg)]/80 backdrop-blur-sm">
+            <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--panel-bg)] shadow-2xl">
+              <Loader2 size={16} className="animate-spin text-indigo-400" />
+              <span className="text-sm text-[var(--text-secondary)]">Loading your resume…</span>
+            </div>
+          </div>
+        )}
+
         {mode === 'editor' && (
           <div className="flex h-full">
             <EditorSidebar />

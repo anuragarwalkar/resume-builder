@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, type ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useState, type ReactNode } from 'react';
 import type {
   ResumeData,
   PersonalInfo,
@@ -9,6 +9,9 @@ import type {
   Certification,
 } from '../types/resume';
 import { defaultResume } from '../data/defaultResume';
+import { useAuth } from './AuthContext';
+import { loadResume, saveResume } from '../firebase/firestoreService';
+import { useAutoSave, type SaveStatus } from '../hooks/useAutoSave';
 
 type Action =
   | { type: 'SET_PERSONAL'; payload: Partial<PersonalInfo> }
@@ -102,13 +105,71 @@ function resumeReducer(state: ResumeData, action: Action): ResumeData {
 interface ResumeContextValue {
   resume: ResumeData;
   dispatch: React.Dispatch<Action>;
+  saveStatus: SaveStatus;
+  dataLoading: boolean;
 }
 
 const ResumeContext = createContext<ResumeContextValue | null>(null);
 
 export function ResumeProvider({ children }: { children: ReactNode }) {
   const [resume, dispatch] = useReducer(resumeReducer, defaultResume);
-  return <ResumeContext.Provider value={{ resume, dispatch }}>{children}</ResumeContext.Provider>;
+  const { user } = useAuth();
+  const [dataLoading, setDataLoading] = useState(false);
+
+  // Auto-save to Firestore on every change (debounced)
+  const { saveStatus } = useAutoSave(resume, user?.uid);
+
+  // Load resume from Firestore when user logs in, reset on sign-out
+  useEffect(() => {
+    if (!user) {
+      // User signed out — reset to default
+      dispatch({ type: 'RESET' });
+      return;
+    }
+
+    let cancelled = false;
+
+    async function load() {
+      setDataLoading(true);
+      try {
+        const saved = await loadResume(user!.uid);
+        if (cancelled) return;
+
+        if (saved) {
+          // Existing user — load saved resume
+          dispatch({ type: 'LOAD_RESUME', payload: saved });
+        } else {
+          // First-time user — autofill from Google profile, then save
+          const autofill: Partial<PersonalInfo> = {};
+          if (user!.displayName) autofill.name = user!.displayName;
+          if (user!.email) autofill.email = user!.email;
+          if (user!.photoURL) autofill.avatar = user!.photoURL;
+
+          dispatch({ type: 'SET_PERSONAL', payload: autofill });
+
+          // Save the initial state with autofilled data to Firestore
+          const initialResume: ResumeData = {
+            ...defaultResume,
+            personal: { ...defaultResume.personal, ...autofill },
+          };
+          await saveResume(user!.uid, initialResume);
+        }
+      } catch (err) {
+        console.error('Failed to load resume from Firestore:', err);
+      } finally {
+        if (!cancelled) setDataLoading(false);
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  return (
+    <ResumeContext.Provider value={{ resume, dispatch, saveStatus, dataLoading }}>
+      {children}
+    </ResumeContext.Provider>
+  );
 }
 
 export function useResume() {

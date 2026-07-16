@@ -7,7 +7,7 @@
 
 ## 1. Project Overview
 
-A **fully client-side** software-engineer portfolio and resume editor built with React + TypeScript.
+A software-engineer portfolio and resume editor built with React + TypeScript.
 It has three modes:
 
 | Mode | What it renders |
@@ -16,7 +16,7 @@ It has three modes:
 | `preview` | Full-page A4 resume (source for PDF download) |
 | `portfolio` | Deployable dark-themed web portfolio (hero, timeline, projects, contact) |
 
-**There is no backend.** All data lives in React state, can be exported/imported as JSON.
+**Backend**: Google Firebase — OAuth login (Google) via Firebase Auth, resume data stored in Cloud Firestore as JSON. Guest users (not logged in) use local-only state with `defaultResume`.
 
 ---
 
@@ -30,6 +30,8 @@ It has three modes:
 | Icons | lucide-react (`Github` / `Linkedin` icons do NOT exist — use `src/components/shared/SocialIcons.tsx`) |
 | PDF export | html2pdf.js — **dynamically imported** in `usePdfExport.ts` |
 | State | React Context + `useReducer` — `ResumeContext.tsx` |
+| Auth | **Firebase Auth** — Google OAuth popup via `AuthContext.tsx` |
+| Database | **Cloud Firestore** — resume JSON at `users/{uid}/data/resume` |
 | Animations | framer-motion (installed, available) |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable (installed, not yet wired) |
 | Linter | Oxlint (`.oxlintrc.json` at root) |
@@ -41,10 +43,11 @@ It has three modes:
 ```
 anuragarwalkar.github.io/
 ├── AGENTS.md                        ← YOU ARE HERE
+├── .env.example                     ← Firebase config template (copy to .env)
 ├── index.html
 ├── vite.config.ts                   ← Tailwind v4 plugin registered here
 ├── src/
-│   ├── main.tsx                     ← Entry point, renders <App /> wrapped in StrictMode
+│   ├── main.tsx                     ← Entry point, wraps <App /> in AuthProvider + StrictMode
 │   ├── App.tsx                      ← Top toolbar + mode switcher + root layout
 │   ├── index.css                    ← @import "tailwindcss" + CSS variables + scrollbar
 │   ├── App.css                      ← Empty (kept for Vite scaffold compat)
@@ -55,32 +58,40 @@ anuragarwalkar.github.io/
 │   ├── data/
 │   │   └── defaultResume.ts         ← Pre-filled sample data (Alex Johnson)
 │   │
+│   ├── firebase/
+│   │   ├── firebaseConfig.ts        ← Firebase app init — exports auth, db, googleProvider
+│   │   └── firestoreService.ts      ← saveResume() / loadResume() — Firestore CRUD
+│   │
 │   ├── context/
-│   │   └── ResumeContext.tsx        ← Context + useReducer + Action union type
+│   │   ├── AuthContext.tsx           ← Firebase Auth provider + useAuth() hook
+│   │   └── ResumeContext.tsx         ← Context + useReducer + Firestore load/save integration
 │   │
 │   ├── hooks/
-│   │   └── usePdfExport.ts          ← exportPdf(elementId, options) — dynamic html2pdf.js import
+│   │   ├── usePdfExport.ts           ← exportPdf(elementId, options) — dynamic html2pdf.js import
+│   │   ├── useAutoSave.ts            ← Debounced auto-save to Firestore (1.5s)
+│   │   └── useTheme.ts              ← Theme mode (system/dark/light) with localStorage
 │   │
 │   └── components/
 │       ├── shared/
-│       │   ├── FormControls.tsx     ← <Input>, <Textarea>, <Button>, <Divider>
-│       │   └── SocialIcons.tsx      ← <GithubIcon>, <LinkedinIcon> (inline SVG — lucide has no these)
+│       │   ├── FormControls.tsx      ← <Input>, <Textarea>, <Button>, <Divider>
+│       │   ├── SocialIcons.tsx       ← <GithubIcon>, <LinkedinIcon> (inline SVG — lucide has no these)
+│       │   └── LoginButton.tsx       ← Google sign-in button + user avatar dropdown
 │       │
 │       ├── editor/
-│       │   ├── EditorSidebar.tsx    ← Icon nav rail (14px wide) + section panel (288px)
-│       │   ├── PersonalEditor.tsx   ← name/title/email/phone/location/website/linkedin/github/summary
-│       │   ├── ExperienceEditor.tsx ← accordion list, highlights[], technologies[]
-│       │   ├── EducationEditor.tsx  ← accordion list, achievements[]
-│       │   ├── SkillsEditor.tsx     ← grouped by category, level 1-5 slider + dots
-│       │   ├── ProjectsEditor.tsx   ← accordion list, featured flag (⭐)
+│       │   ├── EditorSidebar.tsx     ← Icon nav rail (14px wide) + section panel (288px)
+│       │   ├── PersonalEditor.tsx    ← name/title/email/phone/location/website/linkedin/github/summary
+│       │   ├── ExperienceEditor.tsx  ← accordion list, highlights[], technologies[]
+│       │   ├── EducationEditor.tsx   ← accordion list, achievements[]
+│       │   ├── SkillsEditor.tsx      ← grouped by category, level 1-5 slider + dots
+│       │   ├── ProjectsEditor.tsx    ← accordion list, featured flag (⭐)
 │       │   ├── CertificationsEditor.tsx
-│       │   └── DesignEditor.tsx     ← 8 theme colors + 6 font families
+│       │   └── DesignEditor.tsx      ← 8 theme colors + 6 font families
 │       │
 │       ├── preview/
-│       │   └── ResumePreview.tsx    ← White A4 resume. id="resume-preview" is the PDF target.
+│       │   └── ResumePreview.tsx     ← White A4 resume. id="resume-preview" is the PDF target.
 │       │
 │       └── portfolio/
-│           └── PortfolioView.tsx    ← Dark web portfolio. Hero / Experience timeline / Skills / Projects / Education / Certs / Contact
+│           └── PortfolioView.tsx     ← Dark web portfolio. Hero / Experience timeline / Skills / Projects / Education / Certs / Contact
 ```
 
 ---
@@ -141,7 +152,8 @@ type EditorSection =
 
 ```ts
 // Hook — use anywhere inside <ResumeProvider>
-const { resume, dispatch } = useResume();
+const { resume, dispatch, saveStatus, dataLoading } = useResume();
+```
 
 // All dispatched action types:
 { type: 'SET_PERSONAL',          payload: Partial<PersonalInfo> }
@@ -270,12 +282,66 @@ npm run preview   # Serve dist/ locally
 | `framer-motion` is installed | Not yet applied — available for future animation enhancement |
 | `@dnd-kit/*` is installed | Not yet wired — available for drag-to-reorder experience/projects lists |
 | Build warning: chunk > 500 kB | html2pdf.js chunk — already lazy-loaded, expected and acceptable |
+| Firebase config must be in `.env` | Copy `.env.example` → `.env` and fill in your Firebase project credentials |
+| Firebase Auth requires a real project | Google OAuth popup won't work without valid Firebase config |
+| Firestore data path | Resume stored at `users/{uid}/data/resume` — one doc per user |
+| Auto-save debounce | 1.5s after last edit to avoid Firestore write flooding |
+| First-time login autofill | Google `displayName`, `email`, `photoURL` → `PersonalInfo` fields (only if empty/default) |
+| Sign-out resets state | `dispatch({ type: 'RESET' })` — returns to `defaultResume` |
 
 ---
 
-## 11. Deployment (GitHub Pages)
+## 11. Firebase Auth & Firestore
+
+### Setup
+1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Enable **Authentication** → **Google** sign-in provider
+3. Create a **Cloud Firestore** database (start in test mode or set rules)
+4. Copy `.env.example` → `.env` and fill in credentials from Project Settings → General → Your apps
+
+### Architecture
+```
+main.tsx
+  └─ <AuthProvider>          ← listens to onAuthStateChanged
+       └─ <ResumeProvider>   ← loads/saves resume via Firestore
+            └─ <App />       ← toolbar has LoginButton + save status
+```
+
+### Auth patterns
+```tsx
+// Access auth state anywhere
+const { user, signInWithGoogle, signOut } = useAuth();
+
+// user is Firebase User | null
+if (user) {
+  console.log(user.displayName, user.email, user.photoURL);
+}
+```
+
+### Firestore patterns
+```tsx
+// Manual save/load (normally handled by useAutoSave)
+import { saveResume, loadResume } from '../firebase/firestoreService';
+
+await saveResume(uid, resumeData);           // writes to users/{uid}/data/resume
+const data = await loadResume(uid);          // returns ResumeData | null
+```
+
+### Auto-save
+- Wired automatically inside `ResumeProvider` via `useAutoSave(resume, user?.uid)`
+- Debounces 1.5s after last state change
+- Skips save for guest (non-authenticated) users
+- `saveStatus` exposed via `useResume()`: `'idle' | 'saving' | 'saved' | 'error'`
+
+### Environment variables
+All Firebase config is read from `import.meta.env.VITE_FIREBASE_*` — **never hardcode credentials**.
+
+---
+
+## 12. Deployment (GitHub Pages)
 
 - **Owner**: `anuragarwalkar.github.io` — this IS the root GitHub Pages site (no `/base` path needed).
 - Build output: `dist/`
 - Push `dist/` contents to the `master` branch root, or configure GitHub Actions to deploy on push.
 - If ever deploying to a sub-path, set `base: '/repo-name/'` in `vite.config.ts`.
+- **Important**: Add Firebase env vars to your CI/CD secrets for production builds.
