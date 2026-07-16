@@ -16,7 +16,7 @@ It has three modes:
 | `preview` | Full-page A4 resume (source for PDF download) |
 | `portfolio` | Deployable dark-themed web portfolio (hero, timeline, projects, contact) |
 
-**Backend**: Google Firebase — OAuth login (Google) via Firebase Auth, resume data stored in Cloud Firestore as JSON. Guest users (not logged in) use local-only state with `defaultResume`.
+**Backend**: Google Firebase — OAuth login (Google) via Firebase Auth, resume data stored in Cloud Firestore as JSON. Authentication is **required** — unauthenticated users see a login page. Session persists across browser restarts via `browserLocalPersistence`.
 
 ---
 
@@ -287,7 +287,10 @@ npm run preview   # Serve dist/ locally
 | Firestore data path | Resume stored at `users/{uid}/data/resume` — one doc per user |
 | Auto-save debounce | 1.5s after last edit to avoid Firestore write flooding |
 | First-time login autofill | Google `displayName`, `email`, `photoURL` → `PersonalInfo` fields (only if empty/default) |
-| Sign-out resets state | `dispatch({ type: 'RESET' })` — returns to `defaultResume` |
+| Sign-out unmounts provider | `ResumeProvider` is only rendered when authenticated — sign-out unmounts it, so no RESET dispatch needed |
+| No guest mode | App requires Google OAuth — unauthenticated users see a login page |
+| Default resume is empty | `defaultResume` has blank fields — no dummy data (no "Alex Johnson") |
+| Auth persistence | `browserLocalPersistence` explicitly set — user stays logged in across browser restarts |
 
 ---
 
@@ -303,8 +306,9 @@ npm run preview   # Serve dist/ locally
 ```
 main.tsx
   └─ <AuthProvider>          ← listens to onAuthStateChanged
-       └─ <ResumeProvider>   ← loads/saves resume via Firestore
-            └─ <App />       ← toolbar has LoginButton + save status
+       └─ <App />            ← if !user → <LoginPage />, else ↓
+            └─ <ResumeProvider>   ← only mounts when authenticated
+                 └─ <AppContent />  ← toolbar + editor/preview/portfolio
 ```
 
 ### Auth patterns
@@ -330,7 +334,7 @@ const data = await loadResume(uid);          // returns ResumeData | null
 ### Auto-save
 - Wired automatically inside `ResumeProvider` via `useAutoSave(resume, user?.uid)`
 - Debounces 1.5s after last state change
-- Skips save for guest (non-authenticated) users
+- User is always authenticated when `ResumeProvider` is mounted
 - `saveStatus` exposed via `useResume()`: `'idle' | 'saving' | 'saved' | 'error'`
 
 ### Environment variables

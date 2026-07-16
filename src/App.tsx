@@ -54,10 +54,135 @@ function SaveStatusIndicator({ status }: { status: SaveStatus }) {
   );
 }
 
-function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => void }) {
+/* ─── Google Logo (inline SVG) ─── */
+function GoogleLogo({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+      <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.0 24.0 0 0 0 0 21.56l7.98-6.19z"/>
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+    </svg>
+  );
+}
+
+/* ─── Login Page (shown when not authenticated) ─── */
+function LoginPage({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
+  const { signInWithGoogle } = useAuth();
+  const [signingIn, setSigningIn] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSignIn = async () => {
+    setSigningIn(true);
+    setError('');
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      console.error('Sign-in failed:', err);
+      setError('Sign-in failed. Please try again.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  return (
+    <div
+      className="h-screen w-screen flex items-center justify-center overflow-hidden relative"
+      style={{ background: 'var(--editor-bg)' }}
+    >
+      {/* Theme toggle (top right) */}
+      <div className="absolute top-4 right-4 z-50">
+        <button
+          onClick={cycleTheme}
+          title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer bg-[var(--editor-bg)] shadow-sm"
+        >
+          {THEME_ICONS[themeMode]}
+        </button>
+      </div>
+      {/* Ambient glow effects */}
+      <div
+        className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl opacity-20 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, #6366f1, transparent)' }}
+      />
+      <div
+        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-3xl opacity-15 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }}
+      />
+
+      {/* Login card */}
+      <div
+        className="relative z-10 flex flex-col items-center gap-8 px-10 py-12 rounded-2xl border border-[var(--border-color)] max-w-md w-full mx-4 shadow-2xl"
+        style={{
+          background: 'var(--panel-bg)',
+          boxShadow: '0 32px 64px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border-color)',
+        }}
+      >
+        {/* Logo / Brand */}
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg"
+            style={{
+              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+              boxShadow: '0 8px 24px rgba(99, 102, 241, 0.35)',
+            }}
+          >
+            <Layers size={24} className="text-white" />
+          </div>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+              Portfolio Editor
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              Build your resume & portfolio in minutes
+            </p>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="w-full flex items-center gap-3">
+          <div className="flex-1 h-px bg-[var(--border-color)]" />
+          <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-widest font-medium">
+            Continue with
+          </span>
+          <div className="flex-1 h-px bg-[var(--border-color)]" />
+        </div>
+
+        {/* Google sign-in button */}
+        <button
+          onClick={handleSignIn}
+          disabled={signingIn}
+          className="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed border border-[var(--border-color)] hover:border-[#4285F4]/40 hover:bg-[#4285F4]/8 active:scale-[0.98]"
+          style={{ color: 'var(--text-primary)', background: 'var(--input-bg)' }}
+        >
+          {signingIn ? (
+            <Loader2 size={18} className="animate-spin" />
+          ) : (
+            <GoogleLogo size={20} />
+          )}
+          {signingIn ? 'Signing in…' : 'Sign in with Google'}
+        </button>
+
+        {/* Error message */}
+        {error && (
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 w-full">
+            <AlertCircle size={14} className="text-red-400 shrink-0" />
+            <span className="text-xs text-red-400">{error}</span>
+          </div>
+        )}
+
+        {/* Footer text */}
+        <p className="text-[11px] text-[var(--text-muted)] text-center leading-relaxed">
+          Your data is securely stored in the cloud and synced across devices.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
   const { resume, saveStatus } = useResume();
   const { exportPdf } = usePdfExport();
-  const { mode: themeMode, cycleTheme } = useTheme();
   const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
 
@@ -146,13 +271,13 @@ function Toolbar({ mode, setMode }: { mode: AppMode; setMode: (m: AppMode) => vo
   );
 }
 
-function AppContent() {
+function AppContent({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [mode, setMode] = useState<AppMode>('editor');
   const { resume, dataLoading } = useResume();
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
-      <Toolbar mode={mode} setMode={setMode} />
+      <Toolbar mode={mode} setMode={setMode} themeMode={themeMode} cycleTheme={cycleTheme} />
       <main className="flex-1 overflow-hidden">
         {dataLoading && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-[var(--editor-bg)]/80 backdrop-blur-sm">
@@ -202,9 +327,17 @@ function AppContent() {
 }
 
 function App() {
+  const { user } = useAuth();
+  const { mode: themeMode, cycleTheme } = useTheme();
+
+  // Gate: show login page if not authenticated
+  if (!user) {
+    return <LoginPage themeMode={themeMode} cycleTheme={cycleTheme} />;
+  }
+
   return (
     <ResumeProvider>
-      <AppContent />
+      <AppContent themeMode={themeMode} cycleTheme={cycleTheme} />
     </ResumeProvider>
   );
 }

@@ -119,20 +119,25 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   // Auto-save to Firestore on every change (debounced)
   const { saveStatus } = useAutoSave(resume, user?.uid);
 
-  // Load resume from Firestore when user logs in, reset on sign-out
+  // Load resume from Firestore when provider mounts (user is always authenticated here)
   useEffect(() => {
-    if (!user) {
-      // User signed out — reset to default
-      dispatch({ type: 'RESET' });
-      return;
-    }
+    if (!user) return;
 
     let cancelled = false;
 
     async function load() {
       setDataLoading(true);
       try {
-        const saved = await loadResume(user!.uid);
+        // Add an 8-second timeout to prevent infinite loading if Firestore is uninitialized or blocked
+        const timeoutPromise = new Promise<never>((_, reject) => 
+          setTimeout(() => reject(new Error('Firestore load timeout')), 8000)
+        );
+        
+        const saved = await Promise.race([
+          loadResume(user!.uid),
+          timeoutPromise
+        ]);
+
         if (cancelled) return;
 
         if (saved) {
@@ -152,10 +157,18 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
             ...defaultResume,
             personal: { ...defaultResume.personal, ...autofill },
           };
-          await saveResume(user!.uid, initialResume);
+          // Don't await this so we don't block the UI if Firestore is hanging
+          saveResume(user!.uid, initialResume).catch(e => console.warn('Background save failed', e));
         }
       } catch (err) {
         console.error('Failed to load resume from Firestore:', err);
+        // On failure, we'll just fall back to the default empty state, but we should at least autofill name
+        if (!cancelled) {
+          const autofill: Partial<PersonalInfo> = {};
+          if (user!.displayName) autofill.name = user!.displayName;
+          if (user!.email) autofill.email = user!.email;
+          dispatch({ type: 'SET_PERSONAL', payload: autofill });
+        }
       } finally {
         if (!cancelled) setDataLoading(false);
       }
