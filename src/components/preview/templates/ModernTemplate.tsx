@@ -138,7 +138,7 @@ export function ModernTemplate({ resume }: Props) {
         </div>
 
         {/* Left column — main content */}
-        <div className="flex-1 px-8 py-7 flex flex-col gap-6">
+        <div className="flex-1 min-w-0 px-8 py-7 flex flex-col gap-6">
           {/* Summary */}
           {p.summary && (
             <section>
@@ -146,7 +146,7 @@ export function ModernTemplate({ resume }: Props) {
                 Summary
               </h3>
               <div className="w-8 h-0.5 mb-3" style={{ background: themeColor }} />
-              <div className="text-sm text-gray-600 leading-relaxed [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
+              <div className="text-sm text-gray-600 leading-relaxed break-words [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
             </section>
           )}
 
