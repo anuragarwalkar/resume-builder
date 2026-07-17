@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, Star } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { Input, Button, RichTextEditor } from '../shared/FormControls';
+import { Input, Button, RichTextEditor, CommaInput } from '../shared/FormControls';
 import type { Project } from '../../types/resume';
 
 function newProject(): Project {
@@ -64,12 +64,10 @@ export function ProjectsEditor() {
                 onChange={(val) => update({ ...proj, description: val })}
                 placeholder="What does this project do?"
               />
-              <Input
+              <CommaInput
                 label="Technologies (comma-separated)"
-                value={proj.technologies.join(', ')}
-                onChange={(e) =>
-                  update({ ...proj, technologies: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })
-                }
+                value={proj.technologies}
+                onChange={(val) => update({ ...proj, technologies: val })}
                 placeholder="React, Node.js, PostgreSQL"
               />
               <Input label="Live URL" type="url" value={proj.liveUrl} onChange={(e) => update({ ...proj, liveUrl: e.target.value })} placeholder="https://project.com" />

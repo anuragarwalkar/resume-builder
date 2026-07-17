@@ -85,16 +85,41 @@ export function ModernTemplate({ resume }: Props) {
               {skillCategories.map((cat) => (
                 <div key={cat} className="mb-3">
                   <div className="text-xs font-semibold text-gray-500 uppercase mb-1.5">{cat}</div>
-                  <div className="flex flex-col gap-1.5">
-                    {skills
-                      .filter((s) => s.category === cat)
-                      .map((s) => (
-                        <div key={s.id}>
-                          <div className="text-xs text-gray-700 font-medium">{s.name}</div>
-                          <SkillDots level={s.level} color={themeColor} />
-                        </div>
-                      ))}
-                  </div>
+                  {(!resume.skillsDisplayStyle || resume.skillsDisplayStyle === 'dots') && (
+                    <div className="flex flex-col gap-1.5">
+                      {skills
+                        .filter((s) => s.category === cat)
+                        .map((s) => (
+                          <div key={s.id}>
+                            <div className="text-xs text-gray-700 font-medium">{s.name}</div>
+                            <SkillDots level={s.level} color={themeColor} />
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                  {resume.skillsDisplayStyle === 'comma' && (
+                    <div className="text-xs text-gray-700 leading-relaxed">
+                      {skills
+                        .filter((s) => s.category === cat)
+                        .map((s) => s.name)
+                        .join(', ')}
+                    </div>
+                  )}
+                  {resume.skillsDisplayStyle === 'pills' && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {skills
+                        .filter((s) => s.category === cat)
+                        .map((s) => (
+                          <span
+                            key={s.id}
+                            className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                            style={{ background: `${themeColor}15`, color: themeColor }}
+                          >
+                            {s.name}
+                          </span>
+                        ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </section>

@@ -48,7 +48,7 @@ export function DesignEditor() {
               <div>
                 <div
                   className="text-sm font-medium"
-                  style={{ color: resume.template === t.id ? '#f1f5f9' : '#94a3b8' }}
+                  style={{ color: resume.template === t.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}
                 >
                   {t.label}
                 </div>
@@ -98,10 +98,58 @@ export function DesignEditor() {
                 fontFamily: font,
                 borderColor: resume.fontFamily === font ? resume.themeColor : 'var(--border-color)',
                 background: resume.fontFamily === font ? `${resume.themeColor}18` : 'transparent',
-                color: resume.fontFamily === font ? '#f1f5f9' : '#94a3b8',
+                color: resume.fontFamily === font ? 'var(--text-primary)' : 'var(--text-secondary)',
               }}
             >
               {font}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3 block">
+          Font Size
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {(['small', 'medium', 'large'] as const).map((size) => (
+            <button
+              key={size}
+              onClick={() => dispatch({ type: 'SET_FONT_SIZE', payload: size })}
+              className="px-3 py-2.5 rounded-lg border text-sm transition-all capitalize"
+              style={{
+                borderColor: resume.fontSize === size ? resume.themeColor : 'var(--border-color)',
+                background: resume.fontSize === size ? `${resume.themeColor}18` : 'transparent',
+                color: resume.fontSize === size ? 'var(--text-primary)' : 'var(--text-secondary)',
+              }}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3 block">
+          Skills Layout
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { id: 'dots', label: 'Dots' },
+            { id: 'comma', label: 'List' },
+            { id: 'pills', label: 'Pills' },
+          ].map((style) => (
+            <button
+              key={style.id}
+              onClick={() => dispatch({ type: 'SET_SKILLS_DISPLAY_STYLE', payload: style.id as any })}
+              className="px-3 py-2.5 rounded-lg border text-sm transition-all"
+              style={{
+                borderColor: resume.skillsDisplayStyle === style.id ? resume.themeColor : 'var(--border-color)',
+                background: resume.skillsDisplayStyle === style.id ? `${resume.themeColor}18` : 'transparent',
+                color: resume.skillsDisplayStyle === style.id ? 'var(--text-primary)' : 'var(--text-secondary)',
+              }}
+            >
+              {style.label}
             </button>
           ))}
         </div>

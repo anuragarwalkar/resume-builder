@@ -169,9 +169,17 @@ export function ClassicTemplate({ resume }: Props) {
             {skillCategories.map((cat) => (
               <div key={cat} className="flex gap-3 text-xs">
                 <span className="font-semibold text-gray-700 w-28 shrink-0">{cat}</span>
-                <span className="text-gray-600">
-                  {skills.filter((s) => s.category === cat).map((s) => s.name).join(' · ')}
-                </span>
+                {resume.skillsDisplayStyle === 'pills' ? (
+                  <div className="flex flex-wrap gap-1">
+                    {skills.filter((s) => s.category === cat).map((s) => (
+                      <span key={s.id} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">{s.name}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-gray-600">
+                    {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'comma' ? ', ' : ' · ')}
+                  </span>
+                )}
               </div>
             ))}
           </div>

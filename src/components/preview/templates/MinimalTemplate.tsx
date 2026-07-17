@@ -160,9 +160,17 @@ export function MinimalTemplate({ resume }: Props) {
             {skillCategories.map((cat) => (
               <div key={cat} className="flex gap-3 text-xs">
                 <span className="text-gray-400 w-24 shrink-0">{cat}</span>
-                <span className="text-gray-600">
-                  {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
-                </span>
+                {resume.skillsDisplayStyle === 'pills' ? (
+                  <div className="flex flex-wrap gap-1">
+                    {skills.filter((s) => s.category === cat).map((s) => (
+                      <span key={s.id} className="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] text-gray-500">{s.name}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-gray-600">
+                    {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'dots' ? ' · ' : ', ')}
+                  </span>
+                )}
               </div>
             ))}
           </div>

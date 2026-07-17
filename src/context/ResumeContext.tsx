@@ -8,6 +8,8 @@ import type {
   Skill,
   Project,
   Certification,
+  FontSize,
+  SkillsDisplayStyle,
 } from '../types/resume';
 import { defaultResume } from '../data/defaultResume';
 import { useAuth } from './AuthContext';
@@ -34,6 +36,8 @@ type Action =
   | { type: 'DELETE_CERTIFICATION'; payload: string }
   | { type: 'SET_THEME_COLOR'; payload: string }
   | { type: 'SET_FONT_FAMILY'; payload: string }
+  | { type: 'SET_FONT_SIZE'; payload: FontSize }
+  | { type: 'SET_SKILLS_DISPLAY_STYLE'; payload: SkillsDisplayStyle }
   | { type: 'SET_TEMPLATE'; payload: ResumeTemplate }
   | { type: 'LOAD_RESUME'; payload: ResumeData }
   | { type: 'RESET' };
@@ -95,6 +99,10 @@ function resumeReducer(state: ResumeData, action: Action): ResumeData {
       return { ...state, themeColor: action.payload };
     case 'SET_FONT_FAMILY':
       return { ...state, fontFamily: action.payload };
+    case 'SET_FONT_SIZE':
+      return { ...state, fontSize: action.payload };
+    case 'SET_SKILLS_DISPLAY_STYLE':
+      return { ...state, skillsDisplayStyle: action.payload };
     case 'SET_TEMPLATE':
       return { ...state, template: action.payload };
     case 'LOAD_RESUME':

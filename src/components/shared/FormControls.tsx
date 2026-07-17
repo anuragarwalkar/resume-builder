@@ -99,6 +99,36 @@ export function Input({ label, className = '', ...props }: InputProps) {
   );
 }
 
+interface CommaInputProps extends Omit<InputProps, 'value' | 'onChange'> {
+  value: string[];
+  onChange: (val: string[]) => void;
+}
+
+export function CommaInput({ value, onChange, label, className = '', ...props }: CommaInputProps) {
+  const [localVal, setLocalVal] = React.useState(() => value.join(', '));
+
+  React.useEffect(() => {
+    const currentParsed = localVal.split(',').map(t => t.trim()).filter(Boolean).join(',');
+    const newParsed = value.map(t => t.trim()).filter(Boolean).join(',');
+    if (currentParsed !== newParsed) {
+      setLocalVal(value.join(', '));
+    }
+  }, [value, localVal]);
+
+  return (
+    <Input
+      {...props}
+      label={label}
+      value={localVal}
+      onChange={(e) => {
+        setLocalVal(e.target.value);
+        onChange(e.target.value.split(',').map(t => t.trim()).filter(Boolean));
+      }}
+      className={className}
+    />
+  );
+}
+
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
 }

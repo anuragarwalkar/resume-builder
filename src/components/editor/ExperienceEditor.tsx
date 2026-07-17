@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { Input, Button, MonthPicker, RichTextEditor } from '../shared/FormControls';
+import { Input, Button, MonthPicker, RichTextEditor, CommaInput } from '../shared/FormControls';
 import type { WorkExperience } from '../../types/resume';
 import {
   DndContext,
@@ -162,15 +162,10 @@ function SortableExpCard({
           </div>
 
           <div>
-            <Input
+            <CommaInput
               label="Technologies (comma-separated)"
-              value={exp.technologies.join(', ')}
-              onChange={(e) =>
-                onUpdate({
-                  ...exp,
-                  technologies: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
-                })
-              }
+              value={exp.technologies}
+              onChange={(val) => onUpdate({ ...exp, technologies: val })}
               placeholder="React, TypeScript, Node.js"
             />
           </div>

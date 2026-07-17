@@ -63,6 +63,8 @@ export interface Certification {
 }
 
 export type ResumeTemplate = 'modern' | 'classic' | 'minimal';
+export type FontSize = 'small' | 'medium' | 'large';
+export type SkillsDisplayStyle = 'dots' | 'comma' | 'pills';
 
 export interface ResumeData {
   personal: PersonalInfo;
@@ -73,6 +75,8 @@ export interface ResumeData {
   certifications: Certification[];
   themeColor: string;
   fontFamily: string;
+  fontSize: FontSize;
+  skillsDisplayStyle: SkillsDisplayStyle;
   template: ResumeTemplate;
 }
 
