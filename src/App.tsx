@@ -189,7 +189,7 @@ function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setM
   const handleDownload = async () => {
     setDownloading(true);
     await new Promise((r) => setTimeout(r, 300));
-    await exportPdf('resume-preview', {
+    await exportPdf(resume, {
       filename: `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`,
     });
     setDownloading(false);

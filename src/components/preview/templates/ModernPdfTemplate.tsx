@@ -1,0 +1,382 @@
+import { Document, Page, Text, View, StyleSheet, Link } from '@react-pdf/renderer';
+import Html from 'react-pdf-html';
+import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
+import type { ResumeData } from '../../../types/resume';
+
+const styles = StyleSheet.create({
+  page: {
+    backgroundColor: '#ffffff',
+    fontFamily: 'Helvetica',
+    flexDirection: 'column',
+  },
+  header: {
+    padding: 30,
+    paddingHorizontal: 40,
+  },
+  name: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.85)',
+    marginBottom: 12,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  contactItem: {
+    fontSize: 9,
+    color: 'rgba(255,255,255,0.85)',
+    textDecoration: 'none',
+  },
+  mainBody: {
+    flexDirection: 'row',
+    flexGrow: 1,
+  },
+  leftColumn: {
+    flex: 1,
+    padding: 30,
+    paddingHorizontal: 32,
+  },
+  rightSidebar: {
+    width: 200,
+    backgroundColor: '#f9fafb', // gray-50
+    padding: 30,
+    paddingHorizontal: 24,
+  },
+  section: {
+    marginBottom: 20,
+  },
+  sectionHeading: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    marginBottom: 8,
+  },
+  sectionHeadingLine: {
+    height: 2,
+    width: 32,
+    marginBottom: 12,
+  },
+  htmlContainer: {
+    fontSize: 9,
+    color: '#4b5563',
+    lineHeight: 1.4,
+  },
+  experienceItem: {
+    flexDirection: 'row',
+    marginBottom: 16,
+  },
+  expTimeline: {
+    width: 10,
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  expDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 2,
+    backgroundColor: '#ffffff',
+    marginTop: 2,
+  },
+  expLine: {
+    width: 1.5,
+    flex: 1,
+    marginTop: 4,
+  },
+  expContent: {
+    flex: 1,
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  role: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#1f2937', // gray-800
+  },
+  company: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  date: {
+    fontSize: 9,
+    color: '#6b7280',
+  },
+  location: {
+    fontSize: 8,
+    color: '#9ca3af',
+    marginTop: 2,
+    textAlign: 'right',
+  },
+  technologies: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 6,
+  },
+  techBadge: {
+    paddingHorizontal: 5,
+    paddingVertical: 3,
+    borderRadius: 2,
+    fontSize: 7,
+  },
+  projItem: {
+    marginBottom: 12,
+  },
+  sidebarSection: {
+    marginBottom: 20,
+  },
+  sidebarCat: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#6b7280', // gray-500
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  skillRow: {
+    marginBottom: 6,
+  },
+  skillName: {
+    fontSize: 9,
+    color: '#374151',
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    gap: 2,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  eduItem: {
+    marginBottom: 12,
+  },
+  eduInst: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#1f2937',
+  },
+  eduDeg: {
+    fontSize: 9,
+    color: '#4b5563',
+    marginTop: 2,
+  },
+  eduDate: {
+    fontSize: 8,
+    color: '#9ca3af',
+    marginTop: 2,
+  },
+  certItem: {
+    marginBottom: 8,
+  },
+  certName: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#374151',
+  },
+});
+
+function formatDate(dateStr: string) {
+  if (!dateStr) return '';
+  const [year, month] = dateStr.split('-');
+  const d = new Date(Number(year), Number(month) - 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+interface Props {
+  resume: ResumeData;
+}
+
+export function ModernPdfTemplate({ resume }: Props) {
+  const { personal: p, experience, education, skills, projects, certifications, themeColor } = resume;
+  const skillCategories = [...new Set(skills.map((s) => s.category))];
+
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Header */}
+        <View style={[styles.header, { backgroundColor: themeColor }]}>
+          <Text style={styles.name}>{p.name || 'Your Name'}</Text>
+          {p.title && <Text style={styles.title}>{p.title}</Text>}
+          <View style={styles.contactRow}>
+            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={9} color="rgba(255,255,255,0.85)"/><Text>{p.email}</Text></Link>}
+            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={9} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.phone}</Text></View>}
+            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={9} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.location}</Text></View>}
+            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={9} color="rgba(255,255,255,0.85)"/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
+            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={9} color="rgba(255,255,255,0.85)"/><Text>LinkedIn</Text></Link>}
+            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={9} color="rgba(255,255,255,0.85)"/><Text>GitHub</Text></Link>}
+          </View>
+        </View>
+
+        <View style={styles.mainBody}>
+          {/* Left column — main content */}
+          <View style={styles.leftColumn}>
+            {/* Summary */}
+            {p.summary && (
+              <View style={styles.section}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Summary</Text>
+                <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                <Html style={styles.htmlContainer}>{p.summary}</Html>
+              </View>
+            )}
+
+            {/* Experience */}
+            {experience.length > 0 && (
+              <View style={styles.section}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Experience</Text>
+                <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                
+                {experience.map((exp) => (
+                  <View key={exp.id} style={styles.experienceItem}>
+                    <View style={styles.expTimeline}>
+                      <View style={[styles.expDot, { borderColor: themeColor }]} />
+                      <View style={[styles.expLine, { backgroundColor: `${themeColor}40` }]} />
+                    </View>
+                    <View style={styles.expContent}>
+                      <View style={styles.rowBetween}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.role}>{exp.role}</Text>
+                          <Text style={[styles.company, { color: themeColor }]}>{exp.company}</Text>
+                        </View>
+                        <View style={{ width: 80, alignItems: 'flex-end' }}>
+                          <Text style={styles.date}>
+                            {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
+                          </Text>
+                          {exp.location && <Text style={styles.location}>{exp.location}</Text>}
+                        </View>
+                      </View>
+                      {exp.description && (
+                        <View style={{ marginTop: 6 }}>
+                          <Html style={styles.htmlContainer}>{exp.description}</Html>
+                        </View>
+                      )}
+                      {exp.technologies.length > 0 && (
+                        <View style={styles.technologies}>
+                          {exp.technologies.map((t) => (
+                            <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                              {t}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Projects */}
+            {projects.length > 0 && (
+              <View style={styles.section}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Projects</Text>
+                <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                {projects.map((proj) => (
+                  <View key={proj.id} style={styles.projItem}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.role}>{proj.name}</Text>
+                      <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+                        {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={9} /></Link>}
+                        {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={9} /></Link>}
+                      </View>
+                    </View>
+                    {proj.description && (
+                      <View style={{ marginTop: 4 }}>
+                        <Html style={styles.htmlContainer}>{proj.description}</Html>
+                      </View>
+                    )}
+                    {proj.technologies.length > 0 && (
+                      <View style={styles.technologies}>
+                        {proj.technologies.map((t) => (
+                          <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                            {t}
+                          </Text>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Right sidebar */}
+          <View style={styles.rightSidebar}>
+            {/* Skills */}
+            {skills.length > 0 && (
+              <View style={styles.sidebarSection}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Skills</Text>
+                {skillCategories.map((cat) => (
+                  <View key={cat} style={{ marginBottom: 12 }}>
+                    <Text style={styles.sidebarCat}>{cat}</Text>
+                    {skills
+                      .filter((s) => s.category === cat)
+                      .map((s) => (
+                        <View key={s.id} style={styles.skillRow}>
+                          <Text style={styles.skillName}>{s.name}</Text>
+                          <View style={styles.dotsRow}>
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <View
+                                key={i}
+                                style={[
+                                  styles.dot,
+                                  { backgroundColor: i < s.level ? themeColor : '#e2e8f0' }
+                                ]}
+                              />
+                            ))}
+                          </View>
+                        </View>
+                      ))}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Education */}
+            {education.length > 0 && (
+              <View style={styles.sidebarSection}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Education</Text>
+                {education.map((edu) => (
+                  <View key={edu.id} style={styles.eduItem}>
+                    <Text style={styles.eduInst}>{edu.institution}</Text>
+                    <Text style={styles.eduDeg}>{edu.degree}{edu.field ? ` in ${edu.field}` : ''}</Text>
+                    <Text style={styles.eduDate}>
+                      {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
+                    </Text>
+                    {edu.gpa && <Text style={styles.eduDate}>GPA: {edu.gpa}</Text>}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Certifications */}
+            {certifications.length > 0 && (
+              <View style={styles.sidebarSection}>
+                <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
+                {certifications.map((c) => (
+                  <View key={c.id} style={styles.certItem}>
+                    <Text style={styles.certName}>{c.name}</Text>
+                    <Text style={styles.eduDeg}>{c.issuer}</Text>
+                    <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}

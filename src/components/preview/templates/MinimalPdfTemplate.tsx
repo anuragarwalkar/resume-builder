@@ -1,0 +1,283 @@
+import { Document, Page, Text, View, StyleSheet, Link } from '@react-pdf/renderer';
+import Html from 'react-pdf-html';
+import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
+import type { ResumeData } from '../../../types/resume';
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 40,
+    backgroundColor: '#ffffff',
+    fontFamily: 'Helvetica',
+  },
+  header: {
+    marginBottom: 24,
+  },
+  name: {
+    fontSize: 28,
+    fontWeight: 'normal',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 12,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  contactItem: {
+    fontSize: 8,
+    color: '#9ca3af',
+    textDecoration: 'none',
+  },
+  section: {
+    marginBottom: 20,
+  },
+  sectionHeading: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    marginBottom: 12,
+  },
+  htmlContainer: {
+    fontSize: 9,
+    color: '#6b7280', // gray-500
+    lineHeight: 1.5,
+    fontStyle: 'italic',
+  },
+  experienceItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  expLeft: {
+    flex: 1,
+    paddingRight: 16,
+  },
+  expRight: {
+    width: 80,
+    alignItems: 'flex-end',
+  },
+  role: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#1f2937', // gray-800
+  },
+  company: {
+    fontSize: 8,
+    color: '#9ca3af',
+    marginTop: 2,
+  },
+  descriptionContainer: {
+    marginTop: 6,
+    fontSize: 8,
+    color: '#6b7280',
+    lineHeight: 1.4,
+  },
+  date: {
+    fontSize: 8,
+    color: '#9ca3af',
+  },
+  technologies: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 6,
+  },
+  techBadge: {
+    fontSize: 7,
+    color: '#9ca3af',
+  },
+  skillRow: {
+    flexDirection: 'row',
+    marginBottom: 6,
+  },
+  skillCat: {
+    width: 80,
+    fontSize: 8,
+    color: '#9ca3af',
+  },
+  skillList: {
+    flex: 1,
+    fontSize: 8,
+    color: '#4b5563',
+  },
+  certItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  certName: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#374151',
+  },
+  certIssuer: {
+    fontSize: 8,
+    color: '#9ca3af',
+    marginLeft: 4,
+  }
+});
+
+function formatDate(dateStr: string) {
+  if (!dateStr) return '';
+  const [year, month] = dateStr.split('-');
+  const d = new Date(Number(year), Number(month) - 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+interface Props {
+  resume: ResumeData;
+}
+
+export function MinimalPdfTemplate({ resume }: Props) {
+  const { personal: p, experience, education, skills, projects, certifications, themeColor } = resume;
+  const skillCategories = [...new Set(skills.map((s) => s.category))];
+
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.name}>{p.name || 'Your Name'}</Text>
+          {p.title && <Text style={[styles.title, { color: themeColor }]}>{p.title}</Text>}
+          <View style={styles.contactRow}>
+            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={8}/><Text>{p.email}</Text></Link>}
+            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={8}/><Text style={styles.contactItem}>{p.phone}</Text></View>}
+            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={8}/><Text style={styles.contactItem}>{p.location}</Text></View>}
+            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={8}/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
+            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={8}/><Text>LinkedIn</Text></Link>}
+            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={8}/><Text>GitHub</Text></Link>}
+          </View>
+        </View>
+
+        {/* Summary */}
+        {p.summary && (
+          <View style={styles.section}>
+            <Html style={styles.htmlContainer}>{p.summary}</Html>
+          </View>
+        )}
+
+        {/* Experience */}
+        {experience.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeading, { color: themeColor }]}>Experience</Text>
+            {experience.map((exp) => (
+              <View key={exp.id} style={styles.experienceItem}>
+                <View style={styles.expLeft}>
+                  <Text style={styles.role}>{exp.role}</Text>
+                  <Text style={styles.company}>
+                    {exp.company}{exp.location ? ` · ${exp.location}` : ''}
+                  </Text>
+                  {exp.description && (
+                    <View style={styles.descriptionContainer}>
+                      <Html>{exp.description}</Html>
+                    </View>
+                  )}
+                  {exp.technologies.length > 0 && (
+                    <View style={styles.technologies}>
+                      {exp.technologies.map((t) => (
+                        <Text key={t} style={styles.techBadge}>{t}</Text>
+                      ))}
+                    </View>
+                  )}
+                </View>
+                <View style={styles.expRight}>
+                  <Text style={styles.date}>{formatDate(exp.startDate)}</Text>
+                  <Text style={styles.date}>{exp.current ? 'Present' : formatDate(exp.endDate)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Education */}
+        {education.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeading, { color: themeColor }]}>Education</Text>
+            {education.map((edu) => (
+              <View key={edu.id} style={styles.experienceItem}>
+                <View style={styles.expLeft}>
+                  <Text style={styles.role}>{edu.institution}</Text>
+                  <Text style={styles.company}>
+                    {edu.degree}{edu.field ? ` · ${edu.field}` : ''}
+                    {edu.gpa ? ` · GPA ${edu.gpa}` : ''}
+                  </Text>
+                </View>
+                <View style={styles.expRight}>
+                  <Text style={styles.date}>{formatDate(edu.startDate)}</Text>
+                  <Text style={styles.date}>{formatDate(edu.endDate)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Skills */}
+        {skills.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeading, { color: themeColor }]}>Skills</Text>
+            {skillCategories.map((cat) => (
+              <View key={cat} style={styles.skillRow}>
+                <Text style={styles.skillCat}>{cat}</Text>
+                <Text style={styles.skillList}>
+                  {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Projects */}
+        {projects.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeading, { color: themeColor }]}>Projects</Text>
+            {projects.map((proj) => (
+              <View key={proj.id} style={{ marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  <Text style={styles.role}>{proj.name}</Text>
+                  {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={8} /></Link>}
+                  {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={8} /></Link>}
+                </View>
+                {proj.description && (
+                  <View style={styles.descriptionContainer}>
+                    <Html>{proj.description}</Html>
+                  </View>
+                )}
+                {proj.technologies.length > 0 && (
+                  <View style={styles.technologies}>
+                    {proj.technologies.map((t) => (
+                      <Text key={t} style={styles.techBadge}>{t}</Text>
+                    ))}
+                  </View>
+                )}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Certifications */}
+        {certifications.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
+            {certifications.map((c) => (
+              <View key={c.id} style={styles.certItem}>
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={styles.certName}>{c.name}</Text>
+                  {c.issuer && <Text style={styles.certIssuer}>· {c.issuer}</Text>}
+                </View>
+                <Text style={styles.date}>{formatDate(c.date)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </Page>
+    </Document>
+  );
+}
