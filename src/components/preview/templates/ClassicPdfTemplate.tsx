@@ -232,9 +232,19 @@ export function ClassicPdfTemplate({ resume }: Props) {
             {skillCategories.map((cat) => (
               <View key={cat} style={styles.skillRow}>
                 <Text style={styles.skillCat}>{cat}</Text>
-                <Text style={styles.skillList}>
-                  {skills.filter((s) => s.category === cat).map((s) => s.name).join(' · ')}
-                </Text>
+                {resume.skillsDisplayStyle === 'pills' ? (
+                  <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+                    {skills.filter((s) => s.category === cat).map((s) => (
+                      <Text key={s.id} style={{ fontSize: 8, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, backgroundColor: '#f3f4f6', color: '#374151' }}>
+                        {s.name}
+                      </Text>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.skillList}>
+                    {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'comma' ? ', ' : ' · ')}
+                  </Text>
+                )}
               </View>
             ))}
           </View>

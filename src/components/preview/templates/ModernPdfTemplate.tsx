@@ -321,24 +321,42 @@ export function ModernPdfTemplate({ resume }: Props) {
                 {skillCategories.map((cat) => (
                   <View key={cat} style={{ marginBottom: 12 }}>
                     <Text style={styles.sidebarCat}>{cat}</Text>
-                    {skills
-                      .filter((s) => s.category === cat)
-                      .map((s) => (
-                        <View key={s.id} style={styles.skillRow}>
-                          <Text style={styles.skillName}>{s.name}</Text>
-                          <View style={styles.dotsRow}>
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <View
-                                key={i}
-                                style={[
-                                  styles.dot,
-                                  { backgroundColor: i < s.level ? themeColor : '#e2e8f0' }
-                                ]}
-                              />
-                            ))}
-                          </View>
-                        </View>
-                      ))}
+                    {(!resume.skillsDisplayStyle || resume.skillsDisplayStyle === 'dots') && (
+                      <View>
+                        {skills
+                          .filter((s) => s.category === cat)
+                          .map((s) => (
+                            <View key={s.id} style={styles.skillRow}>
+                              <Text style={styles.skillName}>{s.name}</Text>
+                              <View style={styles.dotsRow}>
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                  <View
+                                    key={i}
+                                    style={[
+                                      styles.dot,
+                                      { backgroundColor: i < s.level ? themeColor : '#e2e8f0' }
+                                    ]}
+                                  />
+                                ))}
+                              </View>
+                            </View>
+                          ))}
+                      </View>
+                    )}
+                    {resume.skillsDisplayStyle === 'comma' && (
+                      <Text style={{ fontSize: 9, color: '#374151', lineHeight: 1.4, marginTop: 2 }}>
+                        {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
+                      </Text>
+                    )}
+                    {resume.skillsDisplayStyle === 'pills' && (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+                        {skills.filter((s) => s.category === cat).map((s) => (
+                          <Text key={s.id} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                            {s.name}
+                          </Text>
+                        ))}
+                      </View>
+                    )}
                   </View>
                 ))}
               </View>

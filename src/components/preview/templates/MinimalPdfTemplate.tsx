@@ -226,9 +226,19 @@ export function MinimalPdfTemplate({ resume }: Props) {
             {skillCategories.map((cat) => (
               <View key={cat} style={styles.skillRow}>
                 <Text style={styles.skillCat}>{cat}</Text>
-                <Text style={styles.skillList}>
-                  {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
-                </Text>
+                {resume.skillsDisplayStyle === 'pills' ? (
+                  <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+                    {skills.filter((s) => s.category === cat).map((s) => (
+                      <Text key={s.id} style={{ fontSize: 7, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, borderWidth: 1, borderColor: '#e5e7eb', color: '#6b7280' }}>
+                        {s.name}
+                      </Text>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.skillList}>
+                    {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'dots' ? ' · ' : ', ')}
+                  </Text>
+                )}
               </View>
             ))}
           </View>
