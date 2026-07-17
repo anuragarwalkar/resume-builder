@@ -7,7 +7,6 @@ const styles = StyleSheet.create({
   page: {
     padding: 40,
     backgroundColor: '#ffffff',
-    fontFamily: 'Helvetica',
   },
   header: {
     marginBottom: 20,
@@ -131,7 +130,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Inter' }]}>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: themeColor }]}>
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
@@ -148,160 +147,169 @@ export function ClassicPdfTemplate({ resume }: Props) {
           </View>
         </View>
 
-        {/* Summary */}
-        {p.summary && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Summary</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            <Html style={styles.htmlContainer}>{p.summary}</Html>
-          </View>
-        )}
-
-        {/* Experience */}
-        {experience.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Experience</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            {experience.map((exp) => (
-              <View key={exp.id} style={styles.experienceItem}>
-                <View style={styles.rowBetween}>
-                  <View>
-                    <Text style={styles.role}>{exp.role}</Text>
-                    <Text style={[styles.company, { color: themeColor }]}>
-                      {exp.company}{exp.location ? ` · ${exp.location}` : ''}
-                    </Text>
+        {/* Dynamic Sections */}
+        {resume.sectionOrder?.map((sectionId) => {
+          switch (sectionId) {
+            case 'summary':
+              return p.summary ? (
+                <View key="summary" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Summary</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                  <Text style={styles.date}>
-                    {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
-                  </Text>
+                  <Html style={styles.htmlContainer}>{p.summary}</Html>
                 </View>
-                {exp.description && (
-                  <Html style={styles.htmlContainer}>{exp.description}</Html>
-                )}
-                {exp.technologies.length > 0 && (
-                  <View style={styles.technologies}>
-                    {exp.technologies.map((t) => (
-                      <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
-                        {t}
-                      </Text>
-                    ))}
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        )}
+              ) : null;
 
-        {/* Education */}
-        {education.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Education</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            {education.map((edu) => (
-              <View key={edu.id} style={styles.experienceItem}>
-                <View style={styles.rowBetween}>
-                  <View>
-                    <Text style={styles.role}>{edu.institution}</Text>
-                    <Text style={styles.description}>
-                      {edu.degree}{edu.field ? ` in ${edu.field}` : ''}
-                    </Text>
-                    {edu.gpa && <Text style={styles.description}>GPA: {edu.gpa}</Text>}
+            case 'skills':
+              return skills.length > 0 ? (
+                <View key="skills" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Skills</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                  <Text style={styles.date}>
-                    {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
-                  </Text>
+                  {skillCategories.map((cat) => (
+                    <View key={cat} style={styles.skillRow}>
+                      <Text style={styles.skillCat}>{cat}</Text>
+                      {resume.skillsDisplayStyle === 'pills' ? (
+                        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+                          {skills.filter((s) => s.category === cat).map((s) => (
+                            <Text key={s.id} style={{ fontSize: 8, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, backgroundColor: '#f3f4f6', color: '#374151' }}>
+                              {s.name}
+                            </Text>
+                          ))}
+                        </View>
+                      ) : (
+                        <Text style={styles.skillList}>
+                          {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'comma' ? ', ' : ' · ')}
+                        </Text>
+                      )}
+                    </View>
+                  ))}
                 </View>
-              </View>
-            ))}
-          </View>
-        )}
+              ) : null;
 
-        {/* Skills */}
-        {skills.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Skills</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            {skillCategories.map((cat) => (
-              <View key={cat} style={styles.skillRow}>
-                <Text style={styles.skillCat}>{cat}</Text>
-                {resume.skillsDisplayStyle === 'pills' ? (
-                  <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-                    {skills.filter((s) => s.category === cat).map((s) => (
-                      <Text key={s.id} style={{ fontSize: 8, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, backgroundColor: '#f3f4f6', color: '#374151' }}>
-                        {s.name}
-                      </Text>
-                    ))}
+            case 'experience':
+              return experience.length > 0 ? (
+                <View key="experience" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Experience</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                ) : (
-                  <Text style={styles.skillList}>
-                    {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'comma' ? ', ' : ' · ')}
-                  </Text>
-                )}
-              </View>
-            ))}
-          </View>
-        )}
+                  {experience.map((exp) => (
+                    <View key={exp.id} style={styles.experienceItem}>
+                      <View style={styles.rowBetween}>
+                        <View>
+                          <Text style={styles.role}>{exp.role}</Text>
+                          <Text style={[styles.company, { color: themeColor }]}>
+                            {exp.company}{exp.location ? ` · ${exp.location}` : ''}
+                          </Text>
+                        </View>
+                        <Text style={styles.date}>
+                          {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
+                        </Text>
+                      </View>
+                      {exp.description && (
+                        <Html style={styles.htmlContainer}>{exp.description}</Html>
+                      )}
+                      {exp.technologies.length > 0 && (
+                        <View style={styles.technologies}>
+                          {exp.technologies.map((t) => (
+                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
+                              {t}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              ) : null;
 
-        {/* Projects */}
-        {projects.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Projects</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            {projects.map((proj) => (
-              <View key={proj.id} style={styles.experienceItem}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.role}>{proj.name}</Text>
-                  <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-                    {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={9} /></Link>}
-                    {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={9} /></Link>}
+            case 'education':
+              return education.length > 0 ? (
+                <View key="education" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Education</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
+                  {education.map((edu) => (
+                    <View key={edu.id} style={styles.experienceItem}>
+                      <View style={styles.rowBetween}>
+                        <View>
+                          <Text style={styles.role}>{edu.institution}</Text>
+                          <Text style={styles.description}>
+                            {edu.degree}{edu.field ? ` in ${edu.field}` : ''}
+                          </Text>
+                          {edu.gpa && <Text style={styles.description}>GPA: {edu.gpa}</Text>}
+                        </View>
+                        <Text style={styles.date}>
+                          {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
                 </View>
-                {proj.description && (
-                  <Html style={styles.htmlContainer}>{proj.description}</Html>
-                )}
-                {proj.technologies.length > 0 && (
-                  <View style={styles.technologies}>
-                    {proj.technologies.map((t) => (
-                      <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
-                        {t}
-                      </Text>
-                    ))}
+              ) : null;
+
+            case 'projects':
+              return projects.length > 0 ? (
+                <View key="projects" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Projects</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                )}
-              </View>
-            ))}
-          </View>
-        )}
-        {/* Certifications */}
-        {certifications.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeadingContainer}>
-              <Text style={styles.sectionHeading}>Certifications</Text>
-              <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-            </View>
-            {certifications.map((c) => (
-              <View key={c.id} style={styles.experienceItem}>
-                <View style={styles.rowBetween}>
-                  <View>
-                    <Text style={styles.role}>{c.name}</Text>
-                    <Text style={styles.company}>{c.issuer}</Text>
-                  </View>
-                  <Text style={styles.date}>{formatDate(c.date)}</Text>
+                  {projects.map((proj) => (
+                    <View key={proj.id} style={styles.experienceItem}>
+                      <View style={styles.rowBetween}>
+                        <Text style={styles.role}>{proj.name}</Text>
+                        <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+                          {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={9} /></Link>}
+                          {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={9} /></Link>}
+                        </View>
+                      </View>
+                      {proj.description && (
+                        <Html style={styles.htmlContainer}>{proj.description}</Html>
+                      )}
+                      {proj.technologies.length > 0 && (
+                        <View style={styles.technologies}>
+                          {proj.technologies.map((t) => (
+                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
+                              {t}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ))}
                 </View>
-              </View>
-            ))}
-          </View>
-        )}
+              ) : null;
+
+            case 'certifications':
+              return certifications.length > 0 ? (
+                <View key="certifications" style={styles.section}>
+                  <View style={styles.sectionHeadingContainer}>
+                    <Text style={styles.sectionHeading}>Certifications</Text>
+                    <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                  </View>
+                  {certifications.map((c) => (
+                    <View key={c.id} style={styles.experienceItem}>
+                      <View style={styles.rowBetween}>
+                        <View>
+                          <Text style={styles.role}>{c.name}</Text>
+                          <Text style={styles.company}>{c.issuer}</Text>
+                        </View>
+                        <Text style={styles.date}>{formatDate(c.date)}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              ) : null;
+
+            default:
+              return null;
+          }
+        })}
       </Page>
     </Document>
   );

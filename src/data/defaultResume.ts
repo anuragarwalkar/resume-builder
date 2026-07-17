@@ -23,4 +23,5 @@ export const defaultResume: ResumeData = {
   fontSize: 'medium',
   skillsDisplayStyle: 'dots',
   template: 'modern' as const,
+  sectionOrder: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications'],
 };

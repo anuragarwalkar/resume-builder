@@ -10,6 +10,7 @@ import type {
   Certification,
   FontSize,
   SkillsDisplayStyle,
+  SectionId,
 } from '../types/resume';
 import { defaultResume } from '../data/defaultResume';
 import { useAuth } from './AuthContext';
@@ -39,6 +40,7 @@ type Action =
   | { type: 'SET_FONT_SIZE'; payload: FontSize }
   | { type: 'SET_SKILLS_DISPLAY_STYLE'; payload: SkillsDisplayStyle }
   | { type: 'SET_TEMPLATE'; payload: ResumeTemplate }
+  | { type: 'REORDER_SECTIONS'; payload: SectionId[] }
   | { type: 'LOAD_RESUME'; payload: ResumeData }
   | { type: 'RESET' };
 
@@ -105,6 +107,8 @@ function resumeReducer(state: ResumeData, action: Action): ResumeData {
       return { ...state, skillsDisplayStyle: action.payload };
     case 'SET_TEMPLATE':
       return { ...state, template: action.payload };
+    case 'REORDER_SECTIONS':
+      return { ...state, sectionOrder: action.payload };
     case 'LOAD_RESUME':
       return action.payload;
     case 'RESET':
@@ -157,12 +161,25 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
 
         if (saved) {
-          // Existing user — load saved resume, but ensure missing basic info is autofilled
-          if (!saved.personal.name && user!.displayName) saved.personal.name = user!.displayName;
-          if (!saved.personal.email && user!.email) saved.personal.email = user!.email;
-          if (!saved.personal.avatar && user!.photoURL) saved.personal.avatar = user!.photoURL;
+          // Existing user — load saved resume, safely merging with default structure
+          // This prevents crashes if the Firestore document is missing objects/arrays
+          const safeResume: ResumeData = {
+            ...defaultResume,
+            ...saved,
+            personal: { ...defaultResume.personal, ...(saved.personal || {}) },
+            experience: saved.experience || [],
+            education: saved.education || [],
+            skills: saved.skills || [],
+            projects: saved.projects || [],
+            certifications: saved.certifications || [],
+            sectionOrder: saved.sectionOrder || defaultResume.sectionOrder,
+          };
+
+          if (!safeResume.personal.name && user!.displayName) safeResume.personal.name = user!.displayName;
+          if (!safeResume.personal.email && user!.email) safeResume.personal.email = user!.email;
+          if (!safeResume.personal.avatar && user!.photoURL) safeResume.personal.avatar = user!.photoURL;
           
-          dispatch({ type: 'LOAD_RESUME', payload: saved });
+          dispatch({ type: 'LOAD_RESUME', payload: safeResume });
         } else {
           // First-time user — autofill from Google profile, then save
           const autofill: Partial<PersonalInfo> = {};

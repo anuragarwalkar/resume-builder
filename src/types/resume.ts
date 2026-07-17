@@ -66,6 +66,8 @@ export type ResumeTemplate = 'modern' | 'classic' | 'minimal';
 export type FontSize = 'small' | 'medium' | 'large';
 export type SkillsDisplayStyle = 'dots' | 'comma' | 'pills';
 
+export type SectionId = 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications';
+
 export interface ResumeData {
   personal: PersonalInfo;
   experience: WorkExperience[];
@@ -78,6 +80,7 @@ export interface ResumeData {
   fontSize: FontSize;
   skillsDisplayStyle: SkillsDisplayStyle;
   template: ResumeTemplate;
+  sectionOrder: SectionId[];
 }
 
 export type AppMode = 'editor' | 'preview' | 'portfolio';

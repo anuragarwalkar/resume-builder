@@ -10,7 +10,7 @@ export function usePdfExport() {
     try {
       // Dynamically import @react-pdf/renderer and all templates
       const [
-        { pdf }, 
+        { pdf, Font }, 
         { ClassicPdfTemplate }, 
         { ModernPdfTemplate }, 
         { MinimalPdfTemplate }
@@ -20,6 +20,50 @@ export function usePdfExport() {
         import('../components/preview/templates/ModernPdfTemplate'),
         import('../components/preview/templates/MinimalPdfTemplate')
       ]);
+
+      // Register fonts
+      const fontUrls: Record<string, { regular: string, bold: string }> = {
+        'Inter': {
+          regular: 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Au-0.ttf',
+          bold: 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Au-0.ttf',
+        },
+        'Ubuntu': {
+          regular: 'https://fonts.gstatic.com/s/ubuntu/v21/4iCs6KVjbNBYlgo6eATxv0w.ttf',
+          bold: 'https://fonts.gstatic.com/s/ubuntu/v21/4iCv6KVjbNBYlgoCxCvTt2aKH4Q.ttf',
+        },
+        'Merriweather': {
+          regular: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDr3icqE1f0KvTyYg.ttf',
+          bold: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrOSAqE1f0KvTyYg.ttf',
+        },
+        'Roboto': {
+          regular: 'https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbWmTggvWlnwk.ttf',
+          bold: 'https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYjammTggvWlnwk.ttf',
+        },
+        'Lato': {
+          regular: 'https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHvxk6WQev.ttf',
+          bold: 'https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVew-FHi_o.ttf',
+        },
+        'Playfair Display': {
+          regular: 'https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKdFvUDQZNLo_HWo.ttf',
+          bold: 'https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQZNLo_HWo.ttf',
+        },
+        'Georgia': { // Map Georgia to Merriweather as fallback since Georgia isn't on Google Fonts
+          regular: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDr3icqE1f0KvTyYg.ttf',
+          bold: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrOSAqE1f0KvTyYg.ttf',
+        }
+      };
+
+      const selectedFont = resume.fontFamily || 'Inter';
+      
+      if (fontUrls[selectedFont]) {
+        Font.register({
+          family: selectedFont,
+          fonts: [
+            { src: fontUrls[selectedFont].regular },
+            { src: fontUrls[selectedFont].bold, fontWeight: 'bold' }
+          ]
+        });
+      }
 
       let TemplateComponent;
       switch (resume.template) {
