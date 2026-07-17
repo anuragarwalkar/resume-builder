@@ -42,32 +42,32 @@ export function ModernTemplate({ resume }: Props) {
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-4">
           {p.email && (
             <a href={`mailto:${p.email}`} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <Mail size={11} /> {p.email}
+              <Mail size={11} className="shrink-0" /> <span>{p.email}</span>
             </a>
           )}
           {p.phone && (
             <span className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <Phone size={11} /> {p.phone}
+              <Phone size={11} className="shrink-0" /> <span>{p.phone}</span>
             </span>
           )}
           {p.location && (
             <span className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <MapPin size={11} /> {p.location}
+              <MapPin size={11} className="shrink-0" /> <span>{p.location}</span>
             </span>
           )}
           {p.website && (
             <a href={p.website} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <Globe size={11} /> {p.website.replace(/^https?:\/\//, '')}
+              <Globe size={11} className="shrink-0" /> <span>{p.website.replace(/^https?:\/\//, '')}</span>
             </a>
           )}
           {p.linkedin && (
             <a href={p.linkedin} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <LinkedinIcon style={{ width: 11, height: 11 }} /> LinkedIn
+              <LinkedinIcon style={{ width: 11, height: 11 }} className="shrink-0" /> <span>LinkedIn</span>
             </a>
           )}
           {p.github && (
             <a href={p.github} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              <GithubIcon style={{ width: 11, height: 11 }} /> GitHub
+              <GithubIcon style={{ width: 11, height: 11 }} className="shrink-0" /> <span>GitHub</span>
             </a>
           )}
         </div>
@@ -138,7 +138,7 @@ export function ModernTemplate({ resume }: Props) {
         </div>
 
         {/* Left column — main content */}
-        <div className="flex-1 min-w-0 px-8 py-7 flex flex-col gap-6">
+        <div className="flex-1 min-w-0 overflow-hidden px-8 py-7 flex flex-col gap-6">
           {/* Summary */}
           {p.summary && (
             <section>
@@ -146,7 +146,7 @@ export function ModernTemplate({ resume }: Props) {
                 Summary
               </h3>
               <div className="w-8 h-0.5 mb-3" style={{ background: themeColor }} />
-              <div className="text-sm text-gray-600 leading-relaxed break-words [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
+              <div className="text-sm text-gray-600 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
             </section>
           )}
 
@@ -159,53 +159,58 @@ export function ModernTemplate({ resume }: Props) {
               <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
               <div className="flex flex-col gap-5">
                 {experience.map((exp) => (
-                  <div key={exp.id} className="relative pl-4 border-l-2" style={{ borderColor: `${themeColor}40` }}>
-                    <div
-                      className="absolute -left-1.5 top-1 w-2.5 h-2.5 rounded-full border-2 bg-white"
-                      style={{ borderColor: themeColor }}
-                    />
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-bold text-gray-800">{exp.role}</div>
-                        <div className="text-xs font-semibold mt-0.5" style={{ color: themeColor }}>
-                          {exp.company}
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-xs text-gray-500 whitespace-nowrap">
-                          {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
-                        </div>
-                        {exp.location && (
-                          <div className="text-xs text-gray-400 mt-0.5">{exp.location}</div>
-                        )}
-                      </div>
+                  <div key={exp.id} className="flex gap-4">
+                    <div className="flex flex-col items-center w-[10px] shrink-0">
+                      <div
+                        className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5"
+                        style={{ borderColor: themeColor }}
+                      />
+                      <div className="w-0.5 flex-1 mt-1" style={{ background: `${themeColor}40` }} />
                     </div>
-                    {exp.description && (
-                      <div className="text-xs text-gray-600 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
-                    )}
-                    {exp.highlights.length > 0 && (
-                      <ul className="mt-2 flex flex-col gap-1">
-                        {exp.highlights.filter(Boolean).map((h, i) => (
-                          <li key={i} className="text-xs text-gray-600 flex gap-2">
-                            <span className="shrink-0 mt-1 w-1 h-1 rounded-full bg-gray-400" />
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {exp.technologies.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {exp.technologies.map((t) => (
-                          <span
-                            key={t}
-                            className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                            style={{ background: `${themeColor}15`, color: themeColor }}
-                          >
-                            {t}
-                          </span>
-                        ))}
+                    <div className="flex-1 pb-4">
+                      <div className="flex justify-between gap-2 w-full">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-bold text-gray-800 leading-tight">{exp.role}</div>
+                          <div className="text-xs font-semibold mt-0.5" style={{ color: themeColor }}>
+                            {exp.company}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-xs text-gray-500 whitespace-nowrap">
+                            {formatDate(exp.startDate)} – {exp.current ? 'Present' : formatDate(exp.endDate)}
+                          </div>
+                          {exp.location && (
+                            <div className="text-xs text-gray-400 mt-0.5">{exp.location}</div>
+                          )}
+                        </div>
                       </div>
-                    )}
+                      {exp.description && (
+                        <div className="text-xs text-gray-600 mt-1.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
+                      )}
+                      {exp.highlights.length > 0 && (
+                        <ul className="mt-2 flex flex-col gap-1">
+                          {exp.highlights.filter(Boolean).map((h, i) => (
+                            <li key={i} className="text-xs text-gray-600 flex gap-2">
+                              <span className="shrink-0 mt-1 w-1 h-1 rounded-full bg-gray-400" />
+                              <span className="[overflow-wrap:anywhere]">{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {exp.technologies.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {exp.technologies.map((t) => (
+                            <span
+                              key={t}
+                              className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                              style={{ background: `${themeColor}15`, color: themeColor }}
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -235,13 +240,13 @@ export function ModernTemplate({ resume }: Props) {
                         </a>
                       )}
                     </div>
-                    <div className="text-xs text-gray-600 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
+                    <div className="text-xs text-gray-600 mt-0.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
                     {proj.highlights.filter(Boolean).length > 0 && (
                       <ul className="mt-1.5 flex flex-col gap-1">
                         {proj.highlights.filter(Boolean).map((h, i) => (
                           <li key={i} className="text-xs text-gray-600 flex gap-2">
                             <span className="shrink-0 mt-1 w-1 h-1 rounded-full bg-gray-400" />
-                            {h}
+                            <span className="[overflow-wrap:anywhere]">{h}</span>
                           </li>
                         ))}
                       </ul>

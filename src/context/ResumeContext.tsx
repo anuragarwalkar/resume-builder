@@ -118,10 +118,13 @@ const ResumeContext = createContext<ResumeContextValue | null>(null);
 export function ResumeProvider({ children }: { children: ReactNode }) {
   const [resume, dispatch] = useReducer(resumeReducer, defaultResume);
   const { user } = useAuth();
-  const [dataLoading, setDataLoading] = useState(false);
+  // Initialize as true so we don't enable auto-save before the first load completes
+  const [dataLoading, setDataLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Auto-save to Firestore on every change (debounced)
-  const { saveStatus } = useAutoSave(resume, user?.uid);
+  // Disabled while loading or if loading failed (to prevent overwriting Cloud data with defaults)
+  const { saveStatus } = useAutoSave(resume, user?.uid, !dataLoading && !loadError);
 
   // Load resume from Firestore when provider mounts (user is always authenticated here)
   useEffect(() => {
@@ -131,6 +134,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
 
     async function load() {
       setDataLoading(true);
+      setLoadError(false);
       try {
         // Add an 8-second timeout to prevent infinite loading if Firestore is uninitialized or blocked
         const timeoutPromise = new Promise<never>((_, reject) => 
@@ -172,6 +176,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
         console.error('Failed to load resume from Firestore:', err);
         // On failure, we'll just fall back to the default empty state, but we should at least autofill name
         if (!cancelled) {
+          setLoadError(true);
           const autofill: Partial<PersonalInfo> = {};
           if (user!.displayName) autofill.name = user!.displayName;
           if (user!.email) autofill.email = user!.email;

@@ -30,32 +30,32 @@ export function MinimalTemplate({ resume }: Props) {
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-gray-400">
           {p.email && (
             <a href={`mailto:${p.email}`} className="flex items-center gap-1.5 hover:text-gray-600">
-              <Mail size={10} /> {p.email}
+              <Mail size={10} className="shrink-0" /> <span>{p.email}</span>
             </a>
           )}
           {p.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone size={10} /> {p.phone}
+              <Phone size={10} className="shrink-0" /> <span>{p.phone}</span>
             </span>
           )}
           {p.location && (
             <span className="flex items-center gap-1.5">
-              <MapPin size={10} /> {p.location}
+              <MapPin size={10} className="shrink-0" /> <span>{p.location}</span>
             </span>
           )}
           {p.website && (
             <a href={p.website} className="flex items-center gap-1.5 hover:text-gray-600">
-              <Globe size={10} /> {p.website.replace(/^https?:\/\//, '')}
+              <Globe size={10} className="shrink-0" /> <span>{p.website.replace(/^https?:\/\//, '')}</span>
             </a>
           )}
           {p.linkedin && (
             <a href={p.linkedin} className="flex items-center gap-1.5 hover:text-gray-600">
-              <LinkedinIcon style={{ width: 10, height: 10 }} /> LinkedIn
+              <LinkedinIcon style={{ width: 10, height: 10 }} className="shrink-0" /> <span>LinkedIn</span>
             </a>
           )}
           {p.github && (
             <a href={p.github} className="flex items-center gap-1.5 hover:text-gray-600">
-              <GithubIcon style={{ width: 10, height: 10 }} /> GitHub
+              <GithubIcon style={{ width: 10, height: 10 }} className="shrink-0" /> <span>GitHub</span>
             </a>
           )}
         </div>

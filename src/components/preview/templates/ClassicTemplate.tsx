@@ -39,32 +39,32 @@ export function ClassicTemplate({ resume }: Props) {
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3">
           {p.email && (
             <a href={`mailto:${p.email}`} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
-              <Mail size={11} /> {p.email}
+              <Mail size={11} className="shrink-0" /> <span>{p.email}</span>
             </a>
           )}
           {p.phone && (
             <span className="flex items-center gap-1 text-xs text-gray-500">
-              <Phone size={11} /> {p.phone}
+              <Phone size={11} className="shrink-0" /> <span>{p.phone}</span>
             </span>
           )}
           {p.location && (
             <span className="flex items-center gap-1 text-xs text-gray-500">
-              <MapPin size={11} /> {p.location}
+              <MapPin size={11} className="shrink-0" /> <span>{p.location}</span>
             </span>
           )}
           {p.website && (
             <a href={p.website} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
-              <Globe size={11} /> {p.website.replace(/^https?:\/\//, '')}
+              <Globe size={11} className="shrink-0" /> <span>{p.website.replace(/^https?:\/\//, '')}</span>
             </a>
           )}
           {p.linkedin && (
             <a href={p.linkedin} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
-              <LinkedinIcon style={{ width: 11, height: 11 }} /> LinkedIn
+              <LinkedinIcon style={{ width: 11, height: 11 }} className="shrink-0" /> <span>LinkedIn</span>
             </a>
           )}
           {p.github && (
             <a href={p.github} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
-              <GithubIcon style={{ width: 11, height: 11 }} /> GitHub
+              <GithubIcon style={{ width: 11, height: 11 }} className="shrink-0" /> <span>GitHub</span>
             </a>
           )}
         </div>

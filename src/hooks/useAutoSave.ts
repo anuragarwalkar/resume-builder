@@ -8,13 +8,18 @@ const DEBOUNCE_MS = 1500;
 
 /**
  * Auto-save resume to Firestore with debounce.
- * - Skips if `uid` is undefined (guest / not logged in).
+ * - Skips if `uid` is undefined or `enabled` is false.
  * - Returns current save status for UI display.
  */
-export function useAutoSave(resume: ResumeData, uid: string | undefined) {
+export function useAutoSave(resume: ResumeData, uid: string | undefined, enabled: boolean = true) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isFirstRender = useRef(true);
+  const lastSavedResume = useRef<ResumeData | null>(null);
+
+  // Reset lastSavedResume when user changes so we don't carry over state
+  useEffect(() => {
+    lastSavedResume.current = null;
+  }, [uid]);
 
   const save = useCallback(
     async (data: ResumeData) => {
@@ -35,13 +40,15 @@ export function useAutoSave(resume: ResumeData, uid: string | undefined) {
   );
 
   useEffect(() => {
-    // Skip auto-save on initial mount (data just loaded from Firestore)
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (!enabled || !uid) return;
+
+    if (lastSavedResume.current === resume) return;
+
+    if (lastSavedResume.current === null) {
+      // First time we are enabled (data just loaded). Skip the initial save.
+      lastSavedResume.current = resume;
       return;
     }
-
-    if (!uid) return;
 
     // Clear previous debounce timer
     if (timerRef.current) {
@@ -51,13 +58,15 @@ export function useAutoSave(resume: ResumeData, uid: string | undefined) {
     timerRef.current = setTimeout(() => {
       save(resume);
     }, DEBOUNCE_MS);
+    
+    lastSavedResume.current = resume;
 
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
     };
-  }, [resume, uid, save]);
+  }, [resume, uid, enabled, save]);
 
   return { saveStatus };
 }
