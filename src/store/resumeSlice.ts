@@ -122,8 +122,19 @@ export const resumeSlice = createSlice({
     reorderSections: (state, action: PayloadAction<SectionId[]>) => {
       state.data.sectionOrder = action.payload;
     },
-    loadResumeData: (state, action: PayloadAction<ResumeData>) => {
-      state.data = action.payload;
+    loadResumeData: (state, action: PayloadAction<Partial<ResumeData>>) => {
+      const incoming = action.payload;
+      state.data = {
+        ...defaultResume,
+        ...incoming,
+        personal: { ...defaultResume.personal, ...(incoming.personal || {}) },
+        experience: incoming.experience || [],
+        education: incoming.education || [],
+        skills: incoming.skills || [],
+        projects: incoming.projects || [],
+        certifications: incoming.certifications || [],
+        sectionOrder: incoming.sectionOrder || defaultResume.sectionOrder,
+      };
     },
     resetResume: (state) => {
       state.data = defaultResume;

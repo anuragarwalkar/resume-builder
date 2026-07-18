@@ -6,6 +6,7 @@ import { loadResumeData, setPersonal, setDataLoading, setSaveStatus } from '../.
 import type { RootState } from '../../store';
 import { defaultResume } from '../../data/defaultResume';
 import type { ResumeData, PersonalInfo } from '../../types/resume';
+import { localSyncService } from '../../services/localSyncService';
 
 export function ResumeSyncProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -20,64 +21,98 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
   const currentResumeData = useSelector((state: RootState) => state.resume.data);
 
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [initializedUid, setInitializedUid] = useState<string | null | undefined>('UNINITIALIZED');
 
   // 1. Initial Load Logic
   useEffect(() => {
-    if (!uid || !loadSuccess || isInitialized) return;
+    if (initializedUid === uid) return;
 
-    if (savedResume) {
-      const safeResume: ResumeData = {
-        ...defaultResume,
-        ...savedResume,
-        personal: { ...defaultResume.personal, ...(savedResume.personal || {}) },
-        experience: savedResume.experience || [],
-        education: savedResume.education || [],
-        skills: savedResume.skills || [],
-        projects: savedResume.projects || [],
-        certifications: savedResume.certifications || [],
-        sectionOrder: savedResume.sectionOrder || defaultResume.sectionOrder,
-      };
+    const initializeData = async () => {
+      if (user) {
+        // Authenticated user path
+        if (loadError) {
+          const autofill: Partial<PersonalInfo> = {};
+          if (user.displayName) autofill.name = user.displayName;
+          if (user.email) autofill.email = user.email;
+          dispatch(setPersonal(autofill));
+          setInitializedUid(uid);
+          dispatch(setDataLoading(false));
+          return;
+        }
 
-      if (!safeResume.personal.name && user?.displayName) safeResume.personal.name = user.displayName;
-      if (!safeResume.personal.email && user?.email) safeResume.personal.email = user.email;
-      if (!safeResume.personal.avatar && user?.photoURL) safeResume.personal.avatar = user.photoURL;
-      
-      dispatch(loadResumeData(safeResume));
-    } else {
-      const autofill: Partial<PersonalInfo> = {};
-      if (user?.displayName) autofill.name = user.displayName;
-      if (user?.email) autofill.email = user.email;
-      if (user?.photoURL) autofill.avatar = user.photoURL;
+        if (!loadSuccess) return; 
 
-      dispatch(setPersonal(autofill));
+        if (savedResume) {
+          // Has Firebase data, load it (overwrites local)
+          const safeResume: ResumeData = {
+            ...defaultResume,
+            ...savedResume,
+            personal: { ...defaultResume.personal, ...(savedResume.personal || {}) },
+            experience: savedResume.experience || [],
+            education: savedResume.education || [],
+            skills: savedResume.skills || [],
+            projects: savedResume.projects || [],
+            certifications: savedResume.certifications || [],
+            sectionOrder: savedResume.sectionOrder || defaultResume.sectionOrder,
+          };
 
-      const initialResume: ResumeData = {
-        ...defaultResume,
-        personal: { ...defaultResume.personal, ...autofill },
-      };
-      
-      saveResumeMutation({ uid, data: initialResume }).catch(e => console.warn('Background save failed', e));
-    }
-    
-    setIsInitialized(true);
-    dispatch(setDataLoading(false));
-  }, [uid, loadSuccess, savedResume, isInitialized, user, dispatch, saveResumeMutation]);
+          if (!safeResume.personal.name && user?.displayName) safeResume.personal.name = user.displayName;
+          if (!safeResume.personal.email && user?.email) safeResume.personal.email = user.email;
+          if (!safeResume.personal.avatar && user?.photoURL) safeResume.personal.avatar = user.photoURL;
+          
+          dispatch(loadResumeData(safeResume));
+          setInitializedUid(uid);
+          dispatch(setDataLoading(false));
+        } else {
+          // No Firebase data, but user is logged in. 
+          // Upload local data to Firebase if exists, otherwise create new
+          const localData = await localSyncService.loadLocalResume();
+          const initialResume = localData || {
+            ...defaultResume,
+            personal: { 
+              ...defaultResume.personal, 
+              name: user.displayName || '',
+              email: user.email || '',
+              avatar: user.photoURL || ''
+            },
+          };
+          
+          if (!localData) {
+            const autofill: Partial<PersonalInfo> = {};
+            if (user.displayName) autofill.name = user.displayName;
+            if (user.email) autofill.email = user.email;
+            if (user.photoURL) autofill.avatar = user.photoURL;
+            dispatch(setPersonal(autofill));
+          } else {
+            dispatch(loadResumeData(initialResume));
+          }
+          
+          saveResumeMutation({ uid: user.uid, data: initialResume }).catch(e => console.warn('Background save failed', e));
+          setInitializedUid(uid);
+          dispatch(setDataLoading(false));
+        }
+      } else {
+        // Unauthenticated user path (load from local storage)
+        const localData = await localSyncService.loadLocalResume();
+        if (localData) {
+          dispatch(loadResumeData(localData));
+        } else {
+          dispatch(loadResumeData(defaultResume));
+        }
+        setInitializedUid(uid);
+        dispatch(setDataLoading(false));
+      }
+    };
 
-  // Handle load errors
+    initializeData();
+  }, [user, uid, loadSuccess, loadError, savedResume, initializedUid, dispatch, saveResumeMutation]);
+
+  // Update save status for Firebase saves
   useEffect(() => {
-    if (loadError && !isInitialized && user) {
-      const autofill: Partial<PersonalInfo> = {};
-      if (user.displayName) autofill.name = user.displayName;
-      if (user.email) autofill.email = user.email;
-      dispatch(setPersonal(autofill));
-      setIsInitialized(true);
-      dispatch(setDataLoading(false));
-    }
-  }, [loadError, isInitialized, user, dispatch]);
+    // We only hook into RTK Query save statuses if there's a uid
+    // For local saves, we handle it in the timeout manually
+    if (!uid) return;
 
-  // Update save status
-  useEffect(() => {
     if (isSaving) dispatch(setSaveStatus('saving'));
     else if (isSaveError) {
       dispatch(setSaveStatus('error'));
@@ -87,8 +122,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
       dispatch(setSaveStatus('saved'));
       setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
     }
-  }, [isSaving, isSaveError, isSaveSuccess, dispatch]);
-
+  }, [isSaving, isSaveError, isSaveSuccess, dispatch, uid]);
 
   // 2. Auto-save Logic
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,14 +131,11 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
   // Reset last saved on user change
   useEffect(() => {
     lastSavedResume.current = null;
-    setIsInitialized(false);
-    if (uid) {
-      dispatch(setDataLoading(true));
-    }
+    dispatch(setDataLoading(true));
   }, [uid, dispatch]);
 
   useEffect(() => {
-    if (!isInitialized || !uid) return;
+    if (initializedUid !== uid) return;
 
     if (lastSavedResume.current === currentResumeData) return;
 
@@ -117,7 +148,21 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     if (timerRef.current) clearTimeout(timerRef.current);
 
     timerRef.current = setTimeout(() => {
-      saveResumeMutation({ uid, data: currentResumeData });
+      if (uid) {
+        // Authenticated: save to Firebase
+        saveResumeMutation({ uid, data: currentResumeData });
+      } else {
+        // Unauthenticated: save locally
+        dispatch(setSaveStatus('saving'));
+        localSyncService.saveLocalResume(currentResumeData).then(() => {
+          dispatch(setSaveStatus('saved'));
+          setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
+        }).catch((e) => {
+          console.error('Local save failed', e);
+          dispatch(setSaveStatus('error'));
+          setTimeout(() => dispatch(setSaveStatus('idle')), 3000);
+        });
+      }
     }, 1500);
 
     lastSavedResume.current = currentResumeData;
@@ -125,7 +170,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentResumeData, isInitialized, uid, saveResumeMutation]);
+  }, [currentResumeData, initializedUid, uid, saveResumeMutation, dispatch]);
 
   return <>{children}</>;
 }
