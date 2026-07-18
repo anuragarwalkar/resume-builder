@@ -1,5 +1,5 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { loadResume, saveResume, createPublicLink, loadResumeByPublicLink } from '../firebase/firestoreService';
+import { loadResume, saveResume, createPublicLink, loadResumeByPublicLink, checkLinkAvailability } from '../firebase/firestoreService';
 import type { ResumeData } from '../types/resume';
 
 export const resumeApi = createApi({
@@ -26,10 +26,10 @@ export const resumeApi = createApi({
         }
       },
     }),
-    generatePublicLink: builder.mutation<string, string>({
-      queryFn: async (uid) => {
+    generatePublicLink: builder.mutation<string, { uid: string; customLinkId: string }>({
+      queryFn: async ({ uid, customLinkId }) => {
         try {
-          const linkId = await createPublicLink(uid);
+          const linkId = await createPublicLink(uid, customLinkId);
           return { data: linkId };
         } catch (error: any) {
           return { error: { message: error.message } };
@@ -46,7 +46,17 @@ export const resumeApi = createApi({
         }
       },
     }),
+    checkLinkAvailability: builder.query<boolean, string>({
+      queryFn: async (linkId) => {
+        try {
+          const isAvailable = await checkLinkAvailability(linkId);
+          return { data: isAvailable };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetResumeQuery, useSaveResumeDataMutation, useGeneratePublicLinkMutation, useGetPublicResumeQuery } = resumeApi;
+export const { useGetResumeQuery, useSaveResumeDataMutation, useGeneratePublicLinkMutation, useGetPublicResumeQuery, useCheckLinkAvailabilityQuery } = resumeApi;

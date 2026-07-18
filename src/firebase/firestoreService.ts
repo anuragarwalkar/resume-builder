@@ -24,25 +24,30 @@ export async function loadResume(uid: string): Promise<ResumeData | null> {
 }
 
 /**
- * Generate a random 8-character string for public links
+ * Check if a public link is available
  */
-function generateId(length = 8) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
-  for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
+export async function checkLinkAvailability(linkId: string): Promise<boolean> {
+  const linkRef = doc(db, 'public_links', linkId);
+  const snap = await getDoc(linkRef);
+  return !snap.exists();
 }
 
 /**
  * Create a public link for a user's resume
  */
-export async function createPublicLink(uid: string): Promise<string> {
-  const linkId = generateId();
+export async function createPublicLink(uid: string, customLinkId: string): Promise<string> {
+  if (!customLinkId) {
+    throw new Error('Link ID is required');
+  }
+
+  // 1. Check availability
+  const isAvailable = await checkLinkAvailability(customLinkId);
+  if (!isAvailable) {
+    throw new Error('This link is already taken');
+  }
   
-  // 1. Create the link document
-  const linkRef = doc(db, 'public_links', linkId);
+  // 2. Create the link document
+  const linkRef = doc(db, 'public_links', customLinkId);
   await setDoc(linkRef, {
     uid,
     createdAt: Date.now()
@@ -53,10 +58,10 @@ export async function createPublicLink(uid: string): Promise<string> {
   const snap = await getDoc(userResumeRef);
   
   if (snap.exists()) {
-    await setDoc(userResumeRef, { ...snap.data(), publicLink: linkId }, { merge: true });
+    await setDoc(userResumeRef, { ...snap.data(), publicLink: customLinkId }, { merge: true });
   }
 
-  return linkId;
+  return customLinkId;
 }
 
 /**

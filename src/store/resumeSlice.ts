@@ -122,6 +122,9 @@ export const resumeSlice = createSlice({
     reorderSections: (state, action: PayloadAction<SectionId[]>) => {
       state.data.sectionOrder = action.payload;
     },
+    setPublicLink: (state, action: PayloadAction<string>) => {
+      state.data.publicLink = action.payload;
+    },
     loadResumeData: (state, action: PayloadAction<Partial<ResumeData>>) => {
       const incoming = action.payload;
       state.data = {
@@ -168,6 +171,7 @@ export const {
   setSkillsDisplayStyle,
   setTemplate,
   reorderSections,
+  setPublicLink,
   loadResumeData,
   resetResume,
 } = resumeSlice.actions;

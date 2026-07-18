@@ -15,13 +15,15 @@ import {
   Share2,
   Check,
 } from 'lucide-react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useAuth } from '../../context/AuthContext';
 import { SaveStatusIndicator } from './SaveStatusIndicator';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
+import { ShareModal } from '../shared/ShareModal';
 import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
+import { setPublicLink } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -39,6 +41,7 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 };
 
 export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
+  const dispatch = useDispatch();
   const resume = useSelector((state: RootState) => state.resume.data);
   const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
   const { exportPdf, generatePdfUrl } = usePdfExport();
@@ -47,6 +50,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const [previewing, setPreviewing] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
@@ -57,23 +61,22 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       return;
     }
     
-    let linkId = resume.publicLink;
-    if (!linkId) {
-      try {
-        const result = await generatePublicLink(user.uid).unwrap();
-        linkId = result;
-      } catch (err) {
-        console.error("Failed to generate link", err);
-        alert("Failed to generate public link.");
-        return;
-      }
-    }
+    setIsShareModalOpen(true);
+  };
 
-    if (linkId) {
-      const url = `${window.location.origin}/p/${linkId}`;
+  const handleCreateCustomLink = async (customLink: string) => {
+    if (!user) return;
+    try {
+      const result = await generatePublicLink({ uid: user.uid, customLinkId: customLink }).unwrap();
+      dispatch(setPublicLink(result));
+      const url = `${window.location.origin}/p/${result}`;
       navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      setIsShareModalOpen(false);
+    } catch (err: any) {
+      console.error("Failed to generate link", err);
+      alert(err.message || "Failed to generate public link.");
     }
   };
 
@@ -211,6 +214,15 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         onClose={handleClosePreviewModal}
         pdfUrl={pdfPreviewUrl}
         filename={`${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`}
+      />
+
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        onSubmit={handleCreateCustomLink}
+        isSubmitting={isGeneratingLink}
+        initialSuggestion={resume.personal.name}
+        currentLink={resume.publicLink}
       />
     </header>
   );
