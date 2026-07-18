@@ -5,6 +5,7 @@ import { Toolbar } from './Toolbar';
 import { EditorSidebar } from '../editor/EditorSidebar';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
+import { PreviewScaler } from '../preview/PreviewScaler';
 import { usePanelResize } from '../../hooks/usePanelResize';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
@@ -41,7 +42,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
             >
               <div className={`w-0.5 h-full transition-colors ${isResizing ? 'bg-indigo-500' : 'bg-transparent group-hover:bg-indigo-500/50'}`} />
             </div>
-            <div className={`hidden md:block flex-1 overflow-y-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
+            <div className={`hidden md:block flex-1 overflow-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
               <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
                 <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                 <div className="flex items-center gap-2">
@@ -49,20 +50,24 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                   <span className="text-xs text-[var(--text-muted)]">Auto-updating</span>
                 </div>
               </div>
-              <div className="p-6 flex justify-center">
-                <div className="w-full max-w-3xl shadow-2xl rounded-sm overflow-hidden">
-                  <ResumePreview resume={resume} />
-                </div>
+              <div className="py-6 flex justify-center w-full">
+                <PreviewScaler maxWidth={800}>
+                  <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full h-full">
+                    <ResumePreview resume={resume} />
+                  </div>
+                </PreviewScaler>
               </div>
             </div>
           </div>
         )}
 
         {mode === 'preview' && (
-          <div className="h-full overflow-y-auto bg-[var(--content-bg)] flex flex-col items-center py-10 px-4">
-            <div className="w-full max-w-3xl shadow-2xl rounded-sm overflow-hidden">
-              <ResumePreview resume={resume} />
-            </div>
+          <div className="h-full overflow-auto bg-[var(--content-bg)] py-10">
+            <PreviewScaler maxWidth={800}>
+              <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full h-full mx-auto">
+                <ResumePreview resume={resume} />
+              </div>
+            </PreviewScaler>
           </div>
         )}
 

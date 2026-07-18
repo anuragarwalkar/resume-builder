@@ -1,0 +1,62 @@
+import { useState, useRef, useLayoutEffect, ReactNode } from 'react';
+
+interface Props {
+  children: ReactNode;
+  maxWidth?: number;
+}
+
+export function PreviewScaler({ children, maxWidth = 800 }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [scaledHeight, setScaledHeight] = useState<number | 'auto'>('auto');
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const content = contentRef.current;
+    if (!container || !content) return;
+
+    const observer = new ResizeObserver(() => {
+      // Allow for some padding in the container (e.g., 32px)
+      const availableWidth = container.clientWidth - 32;
+      let newScale = availableWidth / maxWidth;
+      
+      if (newScale > 1) newScale = 1; // Don't scale up beyond 100%
+      if (newScale < 0.2) newScale = 0.2; // Sensible minimum
+
+      setScale(newScale);
+      setScaledHeight(content.offsetHeight * newScale);
+    });
+
+    observer.observe(container);
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, [maxWidth]);
+
+  return (
+    <div ref={containerRef} className="w-full flex justify-center">
+      <div 
+        style={{ 
+          height: scaledHeight === 'auto' ? 'auto' : `${scaledHeight}px`,
+          width: `${maxWidth * scale}px`,
+          position: 'relative',
+        }}
+      >
+        <div
+          ref={contentRef}
+          style={{
+            width: `${maxWidth}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
