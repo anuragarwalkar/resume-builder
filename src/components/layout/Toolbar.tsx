@@ -11,12 +11,14 @@ import {
   Monitor,
   Cloud,
   CloudOff,
+  FileText,
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useAuth } from '../../context/AuthContext';
 import { SaveStatusIndicator } from './SaveStatusIndicator';
+import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -36,9 +38,34 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
   const resume = useSelector((state: RootState) => state.resume.data);
   const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
-  const { exportPdf } = usePdfExport();
+  const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+
+  const handlePreview = async () => {
+    setPreviewing(true);
+    // Add small delay to ensure UI updates and loading state is visible
+    await new Promise((r) => setTimeout(r, 150));
+    const url = await generatePdfUrl(resume);
+    if (url) {
+      setPdfPreviewUrl(url);
+      setIsPreviewModalOpen(true);
+    }
+    setPreviewing(false);
+  };
+
+  const handleClosePreviewModal = () => {
+    setIsPreviewModalOpen(false);
+    if (pdfPreviewUrl) {
+      setTimeout(() => {
+        URL.revokeObjectURL(pdfPreviewUrl);
+        setPdfPreviewUrl(null);
+      }, 300);
+    }
+  };
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -112,15 +139,33 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           {THEME_ICONS[themeMode]}
         </button>
 
-        <button
-          onClick={handleDownload}
-          disabled={downloading}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
-        >
-          <Download size={13} />
-          <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={handlePreview}
+            disabled={previewing}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] disabled:opacity-60 transition-all cursor-pointer shadow-sm"
+          >
+            <FileText size={13} />
+            <span className="hidden sm:inline">{previewing ? 'Loading…' : 'Preview PDF'}</span>
+          </button>
+          
+          <button
+            onClick={handleDownload}
+            disabled={downloading}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
+          >
+            <Download size={13} />
+            <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
+          </button>
+        </div>
       </div>
+      
+      <PdfPreviewModal
+        isOpen={isPreviewModalOpen}
+        onClose={handleClosePreviewModal}
+        pdfUrl={pdfPreviewUrl}
+        filename={`${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`}
+      />
     </header>
   );
 }

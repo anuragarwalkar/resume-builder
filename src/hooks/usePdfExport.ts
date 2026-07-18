@@ -6,7 +6,7 @@ interface PdfOptions {
 }
 
 export function usePdfExport() {
-  const exportPdf = useCallback(async (resume: ResumeData, options: PdfOptions = {}) => {
+  const generatePdfUrl = useCallback(async (resume: ResumeData): Promise<string | null> => {
     try {
       // Dynamically import @react-pdf/renderer and all templates
       const [
@@ -85,24 +85,41 @@ export function usePdfExport() {
       // Generate the PDF blob using the WASM-based Yoga layout engine
       const blob = await pdf(element).toBlob();
       
-      // Create a download link and trigger the download
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = options.filename ?? 'resume.pdf';
-      document.body.appendChild(link);
-      link.click();
-      
-      // Cleanup
-      setTimeout(() => {
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }, 100);
-
+      return URL.createObjectURL(blob);
     } catch (err) {
       console.error('PDF export failed:', err);
+      return null;
     }
   }, []);
 
-  return { exportPdf };
+  const exportPdf = useCallback(async (resume: ResumeData, options: PdfOptions = {}) => {
+    const url = await generatePdfUrl(resume);
+    if (!url) return;
+
+    // Create a download link and trigger the download
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = options.filename ?? 'resume.pdf';
+    document.body.appendChild(link);
+    link.click();
+    
+    // Cleanup
+    setTimeout(() => {
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }, [generatePdfUrl]);
+
+  const openPdfPreview = useCallback(async (resume: ResumeData) => {
+    const url = await generatePdfUrl(resume);
+    if (!url) return;
+    
+    // Open in a new tab
+    window.open(url, '_blank');
+    
+    // We can't reliably revoke the URL immediately if they are viewing it in a new tab,
+    // as it might still be loading. But memory leak is minor for a few previews.
+  }, [generatePdfUrl]);
+
+  return { exportPdf, openPdfPreview, generatePdfUrl };
 }
