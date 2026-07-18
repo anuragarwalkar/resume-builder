@@ -523,7 +523,7 @@ export function PortfolioView({ resume }: Props) {
 
       {/* Footer bar */}
       <div className="border-t border-white/5 py-6 text-center text-xs text-slate-600">
-        Built with the Portfolio Editor · {new Date().getFullYear()}
+        Crafted with ❤️ in India • By <a href="https://github.com/anuragarwalkar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Anurag Arwalkar</a>
       </div>
     </div>
   );

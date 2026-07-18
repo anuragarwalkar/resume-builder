@@ -124,6 +124,25 @@ const styles = StyleSheet.create({
   }
 });
 
+const htmlStylesheet = StyleSheet.create({
+  p: {
+    margin: 0,
+    marginBottom: 4,
+  },
+  ul: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  ol: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  li: {
+    margin: 0,
+    marginBottom: 2,
+  }
+});
+
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
@@ -162,7 +181,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
             case 'summary':
               return p.summary ? (
                 <View key="summary" style={styles.section}>
-                  <Html style={styles.htmlContainer}>{p.summary}</Html>
+                  <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
                 </View>
               ) : null;
             
@@ -171,7 +190,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                 <View key="experience" style={styles.section}>
                   <Text style={[styles.sectionHeading, { color: themeColor }]}>Experience</Text>
                   {experience.map((exp) => (
-                    <View key={exp.id} style={styles.experienceItem}>
+                    <View key={exp.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.expLeft}>
                         <Text style={styles.role}>{exp.role}</Text>
                         <Text style={styles.company}>
@@ -179,7 +198,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                         </Text>
                         {exp.description && (
                           <View style={styles.descriptionContainer}>
-                            <Html>{exp.description}</Html>
+                            <Html stylesheet={htmlStylesheet}>{exp.description}</Html>
                           </View>
                         )}
                         {exp.technologies.length > 0 && (
@@ -251,7 +270,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                 <View key="projects" style={styles.section}>
                   <Text style={[styles.sectionHeading, { color: themeColor }]}>Projects</Text>
                   {projects.map((proj) => (
-                    <View key={proj.id} style={{ marginBottom: 12 }}>
+                    <View key={proj.id} style={{ marginBottom: 12 }} wrap={false}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                         <Text style={styles.role}>{proj.name}</Text>
                         {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={8} /></Link>}
@@ -259,7 +278,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                       </View>
                       {proj.description && (
                         <View style={styles.descriptionContainer}>
-                          <Html>{proj.description}</Html>
+                          <Html stylesheet={htmlStylesheet}>{proj.description}</Html>
                         </View>
                       )}
                       {proj.technologies.length > 0 && (

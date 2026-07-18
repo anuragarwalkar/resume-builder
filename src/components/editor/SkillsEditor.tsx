@@ -6,7 +6,7 @@ import { addSkill, updateSkill, deleteSkill } from '../../store/resumeSlice';
 import { Button } from '../shared/FormControls';
 import type { Skill } from '../../types/resume';
 
-const CATEGORIES = ['Languages', 'Frontend', 'Backend', 'Databases', 'Cloud', 'DevOps', 'Architecture', 'Tools', 'Other'];
+const CATEGORIES = ['Languages', 'Frontend', 'Backend', 'Databases', 'Cloud', 'DevOps', 'Architecture', 'AI', 'Tools', 'Other'];
 
 function newSkill(): Skill {
   return { id: `sk-${Date.now()}`, name: '', level: 3, category: 'Languages' };

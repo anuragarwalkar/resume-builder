@@ -181,11 +181,30 @@ const styles = StyleSheet.create({
   certItem: {
     marginBottom: 8,
   },
-  certName: {
+  certIssuer: {
     fontSize: 9,
-    fontWeight: 'bold',
-    color: '#374151',
+    color: '#6b7280',
+    marginTop: 2,
   },
+});
+
+const htmlStylesheet = StyleSheet.create({
+  p: {
+    margin: 0,
+    marginBottom: 4,
+  },
+  ul: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  ol: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  li: {
+    margin: 0,
+    marginBottom: 2,
+  }
 });
 
 function formatDate(dateStr: string) {
@@ -242,7 +261,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                     <View key="summary" style={styles.section}>
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Summary</Text>
                       <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-                      <Html style={styles.htmlContainer}>{p.summary}</Html>
+                      <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
                     </View>
                   ) : null;
                 case 'experience':
@@ -252,7 +271,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                       
                       {experience.map((exp) => (
-                        <View key={exp.id} style={styles.experienceItem}>
+                        <View key={exp.id} style={styles.experienceItem} wrap={false}>
                           <View style={styles.expTimeline}>
                             <View style={[styles.expDot, { borderColor: themeColor }]} />
                             <View style={[styles.expLine, { backgroundColor: getLighterColor(themeColor, 0.4) }]} />
@@ -272,7 +291,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             </View>
                             {exp.description && (
                               <View style={{ marginTop: 6 }}>
-                                <Html style={styles.htmlContainer}>{exp.description}</Html>
+                                <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{exp.description}</Html>
                               </View>
                             )}
                             {exp.technologies.length > 0 && (
@@ -295,7 +314,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Projects</Text>
                       <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                       {projects.map((proj) => (
-                        <View key={proj.id} style={styles.projItem}>
+                        <View key={proj.id} style={styles.projItem} wrap={false}>
                           <View style={styles.rowBetween}>
                             <Text style={styles.role}>{proj.name}</Text>
                             <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
@@ -305,7 +324,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                           </View>
                           {proj.description && (
                             <View style={{ marginTop: 4 }}>
-                              <Html style={styles.htmlContainer}>{proj.description}</Html>
+                              <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{proj.description}</Html>
                             </View>
                           )}
                           {proj.technologies.length > 0 && (
@@ -400,8 +419,8 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
                       {certifications.map((c) => (
                         <View key={c.id} style={styles.certItem}>
-                          <Text style={styles.certName}>{c.name}</Text>
-                          <Text style={styles.eduDeg}>{c.issuer}</Text>
+                          <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#374151' }}>{c.name}</Text>
+                          <Text style={styles.certIssuer}>{c.issuer}</Text>
                           <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
                         </View>
                       ))}

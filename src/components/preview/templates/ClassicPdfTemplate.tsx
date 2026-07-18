@@ -113,6 +113,25 @@ const styles = StyleSheet.create({
   }
 });
 
+const htmlStylesheet = StyleSheet.create({
+  p: {
+    margin: 0,
+    marginBottom: 4,
+  },
+  ul: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  ol: {
+    margin: 0,
+    paddingLeft: 12,
+  },
+  li: {
+    margin: 0,
+    marginBottom: 2,
+  }
+});
+
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
@@ -169,7 +188,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                     <Text style={styles.sectionHeading}>Summary</Text>
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                  <Html style={styles.htmlContainer}>{p.summary}</Html>
+                  <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
                 </View>
               ) : null;
 
@@ -209,7 +228,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {experience.map((exp) => (
-                    <View key={exp.id} style={styles.experienceItem}>
+                    <View key={exp.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.rowBetween}>
                         <View>
                           <Text style={styles.role}>{exp.role}</Text>
@@ -222,7 +241,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </Text>
                       </View>
                       {exp.description && (
-                        <Html style={styles.htmlContainer}>{exp.description}</Html>
+                        <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{exp.description}</Html>
                       )}
                       {exp.technologies.length > 0 && (
                         <View style={styles.technologies}>
@@ -272,7 +291,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {projects.map((proj) => (
-                    <View key={proj.id} style={styles.experienceItem}>
+                    <View key={proj.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.rowBetween}>
                         <Text style={styles.role}>{proj.name}</Text>
                         <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
@@ -281,7 +300,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </View>
                       </View>
                       {proj.description && (
-                        <Html style={styles.htmlContainer}>{proj.description}</Html>
+                        <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{proj.description}</Html>
                       )}
                       {proj.technologies.length > 0 && (
                         <View style={styles.technologies}>
