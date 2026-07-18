@@ -3,6 +3,7 @@
     "rules": "firestore.rules"
   },
   "hosting": {
+    "site": "zapcv",
     "predeploy": [
       "npm run build"
     ],
