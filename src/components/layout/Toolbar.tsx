@@ -123,7 +123,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
           <Layers size={14} className="text-white" />
         </div>
-        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">Portfolio Editor</span>
+        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
         <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
         <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
           {resume.personal.name || 'Untitled'}
