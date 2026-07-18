@@ -4,6 +4,8 @@ import { Download, FileText, Globe, Loader2, AlertCircle } from 'lucide-react';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
+import { PreviewScaler } from '../preview/PreviewScaler';
+import { AppFooter } from '../layout/AppFooter';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useTheme } from '../../hooks/useTheme';
 
@@ -62,7 +64,7 @@ export function PublicResumeView() {
     <div className="flex flex-col h-screen overflow-hidden">
       {/* Public Header */}
       <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 w-1/3 justify-start">
           <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
             <FileText size={14} className="text-white" />
           </div>
@@ -71,7 +73,8 @@ export function PublicResumeView() {
           </span>
         </div>
 
-        <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
+        <nav className="flex items-center justify-center w-1/3">
+          <div className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
           <button
             onClick={() => setViewMode('resume')}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
@@ -94,9 +97,10 @@ export function PublicResumeView() {
             <Globe size={14} />
             <span className="hidden sm:inline">Portfolio</span>
           </button>
+          </div>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-1/3 justify-end">
           {viewMode === 'resume' && (
             <button
               onClick={handleDownload}
@@ -111,19 +115,22 @@ export function PublicResumeView() {
       </header>
 
       {/* Content Area */}
-      <main className="flex-1 overflow-hidden relative bg-[var(--content-bg)]">
+      <main className="flex-1 overflow-hidden relative bg-[var(--content-bg)] flex flex-col">
         {viewMode === 'resume' ? (
-          <div className="h-full overflow-y-auto flex flex-col items-center py-10 px-4">
-            <div className="w-full max-w-3xl shadow-2xl rounded-sm overflow-hidden">
-              <ResumePreview resume={resume} />
-            </div>
+          <div className="flex-1 overflow-y-auto py-10 w-full">
+            <PreviewScaler maxWidth={800}>
+              <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px] mx-auto">
+                <ResumePreview resume={resume} />
+              </div>
+            </PreviewScaler>
           </div>
         ) : (
-          <div className="h-full overflow-y-auto">
+          <div className="flex-1 overflow-y-auto w-full">
             <PortfolioView resume={resume} />
           </div>
         )}
       </main>
+      <AppFooter />
     </div>
   );
 }
