@@ -195,6 +195,18 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+function getLighterColor(hex: string, alpha: number) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  
+  const mixedR = Math.round(r * alpha + 255 * (1 - alpha));
+  const mixedG = Math.round(g * alpha + 255 * (1 - alpha));
+  const mixedB = Math.round(b * alpha + 255 * (1 - alpha));
+  
+  return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
+}
+
 interface Props {
   resume: ResumeData;
 }
@@ -243,7 +255,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                         <View key={exp.id} style={styles.experienceItem}>
                           <View style={styles.expTimeline}>
                             <View style={[styles.expDot, { borderColor: themeColor }]} />
-                            <View style={[styles.expLine, { backgroundColor: `${themeColor}40` }]} />
+                            <View style={[styles.expLine, { backgroundColor: getLighterColor(themeColor, 0.4) }]} />
                           </View>
                           <View style={styles.expContent}>
                             <View style={styles.rowBetween}>
@@ -266,7 +278,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             {exp.technologies.length > 0 && (
                               <View style={styles.technologies}>
                                 {exp.technologies.map((t) => (
-                                  <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                                  <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                                     {t}
                                   </Text>
                                 ))}
@@ -299,7 +311,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                           {proj.technologies.length > 0 && (
                             <View style={styles.technologies}>
                               {proj.technologies.map((t) => (
-                                <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                                <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                                   {t}
                                 </Text>
                               ))}
@@ -356,7 +368,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                           {resume.skillsDisplayStyle === 'pills' && (
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                               {skills.filter((s) => s.category === cat).map((s) => (
-                                <Text key={s.id} style={[styles.techBadge, { color: themeColor, backgroundColor: `${themeColor}15` }]}>
+                                <Text key={s.id} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                                   {s.name}
                                 </Text>
                               ))}

@@ -120,6 +120,18 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+function getLighterColor(hex: string, alpha: number) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  
+  const mixedR = Math.round(r * alpha + 255 * (1 - alpha));
+  const mixedG = Math.round(g * alpha + 255 * (1 - alpha));
+  const mixedB = Math.round(b * alpha + 255 * (1 - alpha));
+  
+  return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
+}
+
 interface Props {
   resume: ResumeData;
 }
@@ -215,7 +227,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                       {exp.technologies.length > 0 && (
                         <View style={styles.technologies}>
                           {exp.technologies.map((t) => (
-                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
+                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: getLighterColor(themeColor, 0.4) }]}>
                               {t}
                             </Text>
                           ))}
@@ -274,7 +286,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                       {proj.technologies.length > 0 && (
                         <View style={styles.technologies}>
                           {proj.technologies.map((t) => (
-                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: `${themeColor}40` }]}>
+                            <Text key={t} style={[styles.techBadge, { color: themeColor, borderColor: getLighterColor(themeColor, 0.4) }]}>
                               {t}
                             </Text>
                           ))}
