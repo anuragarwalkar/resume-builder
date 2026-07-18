@@ -1,0 +1,97 @@
+import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addSkill, updateSkill, deleteSkill } from '../../store/resumeSlice';
+import type { Skill } from '../../types/resume';
+
+const DEFAULT_CATEGORIES = [
+  'Languages',
+  'Frontend',
+  'Backend',
+  'Databases',
+  'Cloud',
+  'DevOps',
+  'Architecture',
+  'AI',
+  'Tools',
+  'Other',
+];
+
+export const levelLabels = [
+  '',
+  'Beginner',
+  'Elementary',
+  'Intermediate',
+  'Advanced',
+  'Expert',
+];
+
+function newSkill(): Skill {
+  return { id: `sk-${Date.now()}`, name: '', level: 3, category: 'Languages' };
+}
+
+export function useSkillsEditor() {
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
+  
+  const [newCat, setNewCat] = useState('Languages');
+  const [isCustomCategory, setIsCustomCategory] = useState(false);
+  const [customCategoryName, setCustomCategoryName] = useState('');
+
+  const allCategories = Array.from(
+    new Set([...DEFAULT_CATEGORIES, ...resume.skills.map((s) => s.category)])
+  ).filter(Boolean);
+
+  const grouped = allCategories.reduce<Record<string, Skill[]>>((acc, cat) => {
+    acc[cat] = resume.skills.filter((s) => s.category === cat);
+    return acc;
+  }, {});
+
+  const update = (skill: Skill) => dispatch(updateSkill(skill));
+
+  const handleAdd = () => {
+    const finalCat = isCustomCategory ? customCategoryName.trim() : newCat;
+    if (!finalCat) return;
+
+    dispatch(addSkill({ ...newSkill(), category: finalCat }));
+
+    if (isCustomCategory) {
+      setNewCat(finalCat);
+      setIsCustomCategory(false);
+      setCustomCategoryName('');
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    dispatch(deleteSkill(id));
+  };
+
+  const handleCategoryChange = (val: string) => {
+    if (val === '__custom__') {
+      setIsCustomCategory(true);
+      setCustomCategoryName('');
+    } else {
+      setNewCat(val);
+    }
+  };
+
+  const cancelCustomCategory = () => {
+    setIsCustomCategory(false);
+    setNewCat('Languages');
+    setCustomCategoryName('');
+  };
+
+  return {
+    newCat,
+    isCustomCategory,
+    customCategoryName,
+    setCustomCategoryName,
+    allCategories,
+    grouped,
+    update,
+    handleAdd,
+    handleDelete,
+    handleCategoryChange,
+    cancelCustomCategory,
+  };
+}
