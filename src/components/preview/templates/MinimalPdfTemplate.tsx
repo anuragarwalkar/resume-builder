@@ -3,22 +3,23 @@ import Html from 'react-pdf-html';
 import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
 import type { ResumeData } from '../../../types/resume';
 
-const styles = StyleSheet.create({
+const createStyles = (scale: number) => StyleSheet.create({
   page: {
-    padding: 40,
+    paddingVertical: 24,
+    paddingHorizontal: 30,
     backgroundColor: '#ffffff',
   },
   header: {
     marginBottom: 24,
   },
   name: {
-    fontSize: 28,
+    fontSize: 28 * scale,
     fontWeight: 'normal',
     color: '#111827',
     marginBottom: 4,
   },
   title: {
-    fontSize: 10,
+    fontSize: 10 * scale,
     fontWeight: 'bold',
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   contactItem: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
     textDecoration: 'none',
   },
@@ -38,15 +39,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionHeading: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     fontWeight: 'bold',
     textTransform: 'uppercase',
     letterSpacing: 2,
     marginBottom: 12,
   },
   htmlContainer: {
-    fontSize: 9,
-    color: '#6b7280', // gray-500
+    fontSize: 9 * scale,
+    color: '#4b5563', // gray-600 (was 500)
     lineHeight: 1.5,
     fontStyle: 'italic',
   },
@@ -64,23 +65,23 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   role: {
-    fontSize: 10,
+    fontSize: 10 * scale,
     fontWeight: 'bold',
     color: '#1f2937', // gray-800
   },
   company: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
     marginTop: 2,
   },
   descriptionContainer: {
     marginTop: 6,
-    fontSize: 8,
-    color: '#6b7280',
+    fontSize: 8 * scale,
+    color: '#4b5563',
     lineHeight: 1.4,
   },
   date: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
   },
   technologies: {
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   techBadge: {
-    fontSize: 7,
+    fontSize: 7 * scale,
     color: '#9ca3af',
   },
   skillRow: {
@@ -99,13 +100,13 @@ const styles = StyleSheet.create({
   },
   skillCat: {
     width: 80,
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
   },
   skillList: {
     flex: 1,
-    fontSize: 8,
-    color: '#4b5563',
+    fontSize: 8 * scale,
+    color: '#374151',
   },
   certItem: {
     flexDirection: 'row',
@@ -113,12 +114,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   certName: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     fontWeight: 'bold',
     color: '#374151',
   },
   certIssuer: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
     marginLeft: 4,
   }
@@ -150,12 +151,28 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+function getDarkerColor(hex: string, amount: number = 0.2) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  
+  const darkerR = Math.max(0, Math.round(r * (1 - amount)));
+  const darkerG = Math.max(0, Math.round(g * (1 - amount)));
+  const darkerB = Math.max(0, Math.round(b * (1 - amount)));
+  
+  return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
+}
+
 interface Props {
   resume: ResumeData;
 }
 
 export function MinimalPdfTemplate({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, themeColor: originalThemeColor, fontSize } = resume;
+  const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
+  const styles = createStyles(scale);
+  
+  const themeColor = getDarkerColor(originalThemeColor, 0.2); // Darken 20% for better PDF contrast
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
   return (
@@ -166,12 +183,12 @@ export function MinimalPdfTemplate({ resume }: Props) {
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
           {p.title && <Text style={[styles.title, { color: themeColor }]}>{p.title}</Text>}
           <View style={styles.contactRow}>
-            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={8}/><Text>{p.email}</Text></Link>}
-            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={8}/><Text style={styles.contactItem}>{p.phone}</Text></View>}
-            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={8}/><Text style={styles.contactItem}>{p.location}</Text></View>}
-            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={8}/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
-            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={8}/><Text>LinkedIn</Text></Link>}
-            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={8}/><Text>GitHub</Text></Link>}
+            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={8 * scale}/><Text>{p.email}</Text></Link>}
+            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={8 * scale}/><Text style={styles.contactItem}>{p.phone}</Text></View>}
+            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={8 * scale}/><Text style={styles.contactItem}>{p.location}</Text></View>}
+            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={8 * scale}/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
+            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={8 * scale}/><Text>LinkedIn</Text></Link>}
+            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={8 * scale}/><Text>GitHub</Text></Link>}
           </View>
         </View>
 
@@ -250,7 +267,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                           {skills.filter((s) => s.category === cat).map((s) => (
-                            <Text key={s.id} style={{ fontSize: 7, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, borderWidth: 1, borderColor: '#e5e7eb', color: '#6b7280' }}>
+                            <Text key={s.id} style={{ fontSize: 7 * scale, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, borderWidth: 1, borderColor: '#e5e7eb', color: '#6b7280' }}>
                               {s.name}
                             </Text>
                           ))}
@@ -273,8 +290,8 @@ export function MinimalPdfTemplate({ resume }: Props) {
                     <View key={proj.id} style={{ marginBottom: 12 }} wrap={false}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                         <Text style={styles.role}>{proj.name}</Text>
-                        {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={8} /></Link>}
-                        {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={8} /></Link>}
+                        {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={8 * scale} /></Link>}
+                        {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={8 * scale} /></Link>}
                       </View>
                       {proj.description && (
                         <View style={styles.descriptionContainer}>

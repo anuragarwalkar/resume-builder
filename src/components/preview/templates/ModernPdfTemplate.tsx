@@ -3,23 +3,23 @@ import Html from 'react-pdf-html';
 import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
 import type { ResumeData } from '../../../types/resume';
 
-const styles = StyleSheet.create({
+const createStyles = (scale: number) => StyleSheet.create({
   page: {
     backgroundColor: '#ffffff',
     flexDirection: 'column',
   },
   header: {
-    padding: 30,
-    paddingHorizontal: 40,
+    paddingVertical: 24,
+    paddingHorizontal: 30,
   },
   name: {
-    fontSize: 24,
+    fontSize: 24 * scale,
     fontWeight: 'bold',
     color: '#ffffff',
     marginBottom: 4,
   },
   title: {
-    fontSize: 12,
+    fontSize: 12 * scale,
     color: 'rgba(255,255,255,0.85)',
     marginBottom: 12,
   },
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   contactItem: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     color: 'rgba(255,255,255,0.85)',
     textDecoration: 'none',
   },
@@ -39,20 +39,20 @@ const styles = StyleSheet.create({
   },
   leftColumn: {
     flex: 1,
-    padding: 30,
-    paddingHorizontal: 32,
+    paddingVertical: 21,
+    paddingHorizontal: 24,
   },
   rightSidebar: {
     width: 200,
     backgroundColor: '#f9fafb', // gray-50
-    padding: 30,
-    paddingHorizontal: 24,
+    paddingVertical: 21,
+    paddingHorizontal: 18,
   },
   section: {
     marginBottom: 20,
   },
   sectionHeading: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     fontWeight: 'bold',
     textTransform: 'uppercase',
     marginBottom: 8,
@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   htmlContainer: {
-    fontSize: 9,
-    color: '#4b5563',
+    fontSize: 9 * scale,
+    color: '#374151',
     lineHeight: 1.4,
   },
   experienceItem: {
@@ -98,21 +98,21 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   role: {
-    fontSize: 11,
+    fontSize: 11 * scale,
     fontWeight: 'bold',
     color: '#1f2937', // gray-800
   },
   company: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     fontWeight: 'bold',
     marginTop: 2,
   },
   date: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     color: '#6b7280',
   },
   location: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
     marginTop: 2,
     textAlign: 'right',
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 3,
     borderRadius: 2,
-    fontSize: 7,
+    fontSize: 7 * scale,
   },
   projItem: {
     marginBottom: 12,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sidebarCat: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     fontWeight: 'bold',
     color: '#6b7280', // gray-500
     textTransform: 'uppercase',
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   skillName: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     color: '#374151',
     fontWeight: 'bold',
     marginBottom: 2,
@@ -164,17 +164,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   eduInst: {
-    fontSize: 10,
+    fontSize: 10 * scale,
     fontWeight: 'bold',
     color: '#1f2937',
   },
   eduDeg: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     color: '#4b5563',
     marginTop: 2,
   },
   eduDate: {
-    fontSize: 8,
+    fontSize: 8 * scale,
     color: '#9ca3af',
     marginTop: 2,
   },
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   certIssuer: {
-    fontSize: 9,
+    fontSize: 9 * scale,
     color: '#6b7280',
     marginTop: 2,
   },
@@ -226,12 +226,28 @@ function getLighterColor(hex: string, alpha: number) {
   return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
 }
 
+function getDarkerColor(hex: string, amount: number = 0.2) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  
+  const darkerR = Math.max(0, Math.round(r * (1 - amount)));
+  const darkerG = Math.max(0, Math.round(g * (1 - amount)));
+  const darkerB = Math.max(0, Math.round(b * (1 - amount)));
+  
+  return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
+}
+
 interface Props {
   resume: ResumeData;
 }
 
 export function ModernPdfTemplate({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, themeColor: originalThemeColor, fontSize } = resume;
+  const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
+  const styles = createStyles(scale);
+  
+  const themeColor = getDarkerColor(originalThemeColor, 0.2); // Darken 20% for better PDF contrast
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
   return (
@@ -242,12 +258,12 @@ export function ModernPdfTemplate({ resume }: Props) {
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
           {p.title && <Text style={styles.title}>{p.title}</Text>}
           <View style={styles.contactRow}>
-            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={9} color="rgba(255,255,255,0.85)"/><Text>{p.email}</Text></Link>}
-            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={9} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.phone}</Text></View>}
-            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={9} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.location}</Text></View>}
-            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={9} color="rgba(255,255,255,0.85)"/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
-            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={9} color="rgba(255,255,255,0.85)"/><Text>LinkedIn</Text></Link>}
-            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={9} color="rgba(255,255,255,0.85)"/><Text>GitHub</Text></Link>}
+            {p.email && <Link src={`mailto:${p.email}`} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfMailIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text>{p.email}</Text></Link>}
+            {p.phone && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfPhoneIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.phone}</Text></View>}
+            {p.location && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><PdfMapPinIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text style={styles.contactItem}>{p.location}</Text></View>}
+            {p.website && <Link src={p.website} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGlobeIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text>{p.website.replace(/^https?:\/\//, '')}</Text></Link>}
+            {p.linkedin && <Link src={p.linkedin} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfLinkedinIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text>LinkedIn</Text></Link>}
+            {p.github && <Link src={p.github} style={[styles.contactItem, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><PdfGithubIcon size={9 * scale} color="rgba(255,255,255,0.85)"/><Text>GitHub</Text></Link>}
           </View>
         </View>
 
@@ -318,8 +334,8 @@ export function ModernPdfTemplate({ resume }: Props) {
                           <View style={styles.rowBetween}>
                             <Text style={styles.role}>{proj.name}</Text>
                             <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-                              {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={9} /></Link>}
-                              {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={9} /></Link>}
+                              {proj.liveUrl && <Link src={proj.liveUrl} style={styles.date}><PdfExternalLinkIcon color="#9ca3af" size={9 * scale} /></Link>}
+                              {proj.githubUrl && <Link src={proj.githubUrl} style={styles.date}><PdfGithubIcon color="#9ca3af" size={9 * scale} /></Link>}
                             </View>
                           </View>
                           {proj.description && (
@@ -380,7 +396,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             </View>
                           )}
                           {resume.skillsDisplayStyle === 'comma' && (
-                            <Text style={{ fontSize: 9, color: '#374151', lineHeight: 1.4, marginTop: 2 }}>
+                            <Text style={{ fontSize: 9 * scale, color: '#374151', lineHeight: 1.4, marginTop: 2 }}>
                               {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
                             </Text>
                           )}
@@ -419,7 +435,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
                       {certifications.map((c) => (
                         <View key={c.id} style={styles.certItem}>
-                          <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#374151' }}>{c.name}</Text>
+                          <Text style={{ fontSize: 9 * scale, fontWeight: 'bold', color: '#374151' }}>{c.name}</Text>
                           <Text style={styles.certIssuer}>{c.issuer}</Text>
                           <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
                         </View>
