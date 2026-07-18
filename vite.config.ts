@@ -14,4 +14,31 @@ export default defineConfig({
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     },
   },
+  build: {
+    chunkSizeWarningLimit: 2500,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@react-pdf') || id.includes('react-pdf-html')) {
+              return 'react-pdf';
+            }
+            if (id.includes('firebase')) {
+              return 'firebase';
+            }
+            if (id.includes('framer-motion')) {
+              return 'framer-motion';
+            }
+            if (id.includes('lucide-react')) {
+              return 'lucide-react';
+            }
+            if (id.includes('react-quill-new')) {
+              return 'react-quill';
+            }
+            return 'vendor'; // all other dependencies
+          }
+        }
+      }
+    }
+  }
 })
