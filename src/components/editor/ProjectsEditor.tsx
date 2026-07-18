@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, Star } from 'lucide-react';
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addProject, updateProject, deleteProject } from '../../store/resumeSlice';
 import { Input, Button, RichTextEditor, CommaInput } from '../shared/FormControls';
 import type { Project } from '../../types/resume';
 
@@ -18,10 +20,11 @@ function newProject(): Project {
 }
 
 export function ProjectsEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const update = (p: Project) => dispatch({ type: 'UPDATE_PROJECT', payload: p });
+  const update = (p: Project) => dispatch(updateProject(p));
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id));
 
   return (
@@ -32,7 +35,7 @@ export function ProjectsEditor() {
         icon={<Plus size={14} />}
         onClick={() => {
           const p = newProject();
-          dispatch({ type: 'ADD_PROJECT', payload: p });
+          dispatch(addProject(p));
           setExpanded(p.id);
         }}
       >
@@ -120,7 +123,7 @@ export function ProjectsEditor() {
                 size="sm"
                 icon={<Trash2 size={13} />}
                 onClick={() => {
-                  dispatch({ type: 'DELETE_PROJECT', payload: proj.id });
+                  dispatch(deleteProject(proj.id));
                   if (expanded === proj.id) setExpanded(null);
                 }}
               >

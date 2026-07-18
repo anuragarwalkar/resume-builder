@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addSkill, updateSkill, deleteSkill } from '../../store/resumeSlice';
 import { Button } from '../shared/FormControls';
 import type { Skill } from '../../types/resume';
 
@@ -13,7 +15,8 @@ function newSkill(): Skill {
 const levelLabels = ['', 'Beginner', 'Elementary', 'Intermediate', 'Advanced', 'Expert'];
 
 export function SkillsEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
   const [newCat, setNewCat] = useState('Languages');
 
   const grouped = CATEGORIES.reduce<Record<string, Skill[]>>((acc, cat) => {
@@ -21,7 +24,7 @@ export function SkillsEditor() {
     return acc;
   }, {});
 
-  const update = (skill: Skill) => dispatch({ type: 'UPDATE_SKILL', payload: skill });
+  const update = (skill: Skill) => dispatch(updateSkill(skill));
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,7 +40,7 @@ export function SkillsEditor() {
           variant="outline"
           size="sm"
           icon={<Plus size={14} />}
-          onClick={() => dispatch({ type: 'ADD_SKILL', payload: { ...newSkill(), category: newCat } })}
+          onClick={() => dispatch(addSkill({ ...newSkill(), category: newCat }))}
         >
           Add
         </Button>
@@ -56,7 +59,7 @@ export function SkillsEditor() {
                     placeholder="Skill name"
                     className="flex-1 bg-transparent border-b border-[var(--border-color)] pb-1 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-colors"
                   />
-                  <button onClick={() => dispatch({ type: 'DELETE_SKILL', payload: skill.id })} className="text-slate-600 hover:text-red-400 transition-colors">
+                  <button onClick={() => dispatch(deleteSkill(skill.id))} className="text-slate-600 hover:text-red-400 transition-colors">
                     <Trash2 size={13} />
                   </button>
                 </div>

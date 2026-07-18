@@ -1,4 +1,6 @@
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle, setTemplate, reorderSections, resetResume } from '../../store/resumeSlice';
 import { Button } from '../shared/FormControls';
 import type { ResumeTemplate } from '../../types/resume';
 import { GripVertical } from 'lucide-react';
@@ -67,7 +69,8 @@ function SortableItem({ id, label }: { id: string; label: string }) {
 }
 
 export function DesignEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -84,7 +87,7 @@ export function DesignEditor() {
       const newIndex = resume.sectionOrder.indexOf(over.id as any);
       
       const newOrder = arrayMove(resume.sectionOrder, oldIndex, newIndex);
-      dispatch({ type: 'REORDER_SECTIONS', payload: newOrder });
+      dispatch(reorderSections(newOrder));
     }
   }
 
@@ -98,7 +101,7 @@ export function DesignEditor() {
           {TEMPLATES.map((t) => (
             <button
               key={t.id}
-              onClick={() => dispatch({ type: 'SET_TEMPLATE', payload: t.id })}
+              onClick={() => dispatch(setTemplate(t.id))}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg border text-left transition-all"
               style={{
                 borderColor: resume.template === t.id ? resume.themeColor : 'var(--border-color)',
@@ -131,7 +134,7 @@ export function DesignEditor() {
           {THEME_COLORS.map((c) => (
             <button
               key={c.value}
-              onClick={() => dispatch({ type: 'SET_THEME_COLOR', payload: c.value })}
+              onClick={() => dispatch(setThemeColor(c.value))}
               className="flex flex-col items-center gap-1.5 p-2 rounded-lg border transition-all"
               style={{
                 borderColor: resume.themeColor === c.value ? c.value : 'var(--border-color)',
@@ -156,7 +159,7 @@ export function DesignEditor() {
           {FONTS.map((font) => (
             <button
               key={font}
-              onClick={() => dispatch({ type: 'SET_FONT_FAMILY', payload: font })}
+              onClick={() => dispatch(setFontFamily(font))}
               className="px-3 py-2.5 rounded-lg border text-sm transition-all"
               style={{
                 fontFamily: font,
@@ -179,7 +182,7 @@ export function DesignEditor() {
           {(['small', 'medium', 'large'] as const).map((size) => (
             <button
               key={size}
-              onClick={() => dispatch({ type: 'SET_FONT_SIZE', payload: size })}
+              onClick={() => dispatch(setFontSize(size))}
               className="px-3 py-2.5 rounded-lg border text-sm transition-all capitalize"
               style={{
                 borderColor: resume.fontSize === size ? resume.themeColor : 'var(--border-color)',
@@ -205,7 +208,7 @@ export function DesignEditor() {
           ].map((style) => (
             <button
               key={style.id}
-              onClick={() => dispatch({ type: 'SET_SKILLS_DISPLAY_STYLE', payload: style.id as any })}
+              onClick={() => dispatch(setSkillsDisplayStyle(style.id as any))}
               className="px-3 py-2.5 rounded-lg border text-sm transition-all"
               style={{
                 borderColor: resume.skillsDisplayStyle === style.id ? resume.themeColor : 'var(--border-color)',
@@ -239,7 +242,7 @@ export function DesignEditor() {
           variant="danger"
           size="sm"
           className="w-full justify-center"
-          onClick={() => dispatch({ type: 'RESET' })}
+          onClick={() => dispatch(resetResume())}
         >
           Reset to Default
         </Button>

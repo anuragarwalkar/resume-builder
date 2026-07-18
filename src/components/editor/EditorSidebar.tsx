@@ -11,8 +11,10 @@ import {
   Upload,
   Download,
 } from 'lucide-react';
-import type { EditorSection } from '../../types/resume';
-import { useResume } from '../../context/ResumeContext';
+import type { EditorSection, ResumeData } from '../../types/resume';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { loadResumeData } from '../../store/resumeSlice';
 import { PersonalEditor } from './PersonalEditor';
 import { ExperienceEditor } from './ExperienceEditor';
 import { EducationEditor } from './EducationEditor';
@@ -25,7 +27,7 @@ interface SectionMeta {
   id: EditorSection;
   label: string;
   icon: React.ReactNode;
-  count?: (r: ReturnType<typeof useResume>['resume']) => number | undefined;
+  count?: (r: ResumeData) => number | undefined;
 }
 
 const sections: SectionMeta[] = [
@@ -76,7 +78,8 @@ const sectionComponents: Record<EditorSection, React.ReactNode> = {
 
 export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
   const [active, setActive] = useState<EditorSection>('personal');
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(resume, null, 2)], { type: 'application/json' });
@@ -95,7 +98,7 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
     reader.onload = (ev) => {
       try {
         const data = JSON.parse(ev.target?.result as string);
-        dispatch({ type: 'LOAD_RESUME', payload: data });
+        dispatch(loadResumeData(data));
       } catch {
         alert('Invalid resume JSON file.');
       }

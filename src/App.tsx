@@ -15,7 +15,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
-import { ResumeProvider, useResume } from './context/ResumeContext';
+import { useSelector } from 'react-redux';
 import { EditorSidebar } from './components/editor/EditorSidebar';
 import { ResumePreview } from './components/preview/ResumePreview';
 import { PortfolioView } from './components/portfolio/PortfolioView';
@@ -23,9 +23,11 @@ import { LoginButton } from './components/shared/LoginButton';
 import { usePdfExport } from './hooks/usePdfExport';
 import { useTheme } from './hooks/useTheme';
 import { useAuth } from './context/AuthContext';
+import { ResumeSyncProvider } from './components/providers/ResumeSyncProvider';
+import type { RootState } from './store';
 import type { AppMode } from './types/resume';
 import type { ThemeMode } from './hooks/useTheme';
-import type { SaveStatus } from './hooks/useAutoSave';
+import type { SaveStatus } from './store/resumeSlice';
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
@@ -181,7 +183,8 @@ function LoginPage({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme
 }
 
 function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
-  const { resume, saveStatus } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
   const { exportPdf } = usePdfExport();
   const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
@@ -273,7 +276,8 @@ function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setM
 
 function AppContent({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [mode, setMode] = useState<AppMode>('editor');
-  const { resume, dataLoading } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dataLoading = useSelector((state: RootState) => state.resume.dataLoading);
   const [panelWidth, setPanelWidth] = useState(320);
   const [isResizing, setIsResizing] = useState(false);
 
@@ -367,9 +371,9 @@ function App() {
   }
 
   return (
-    <ResumeProvider>
+    <ResumeSyncProvider>
       <AppContent themeMode={themeMode} cycleTheme={cycleTheme} />
-    </ResumeProvider>
+    </ResumeSyncProvider>
   );
 }
 

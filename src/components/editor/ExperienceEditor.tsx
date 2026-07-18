@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addExperience, updateExperience, deleteExperience, reorderExperience } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker, RichTextEditor, CommaInput } from '../shared/FormControls';
 import type { WorkExperience } from '../../types/resume';
 import {
@@ -185,7 +187,8 @@ function SortableExpCard({
 }
 
 export function ExperienceEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
   const [expanded, setExpanded] = useState<string | null>(resume.experience[0]?.id ?? null);
 
   const sensors = useSensors(
@@ -198,7 +201,7 @@ export function ExperienceEditor() {
     if (over && active.id !== over.id) {
       const oldIndex = resume.experience.findIndex((e) => e.id === active.id);
       const newIndex = resume.experience.findIndex((e) => e.id === over.id);
-      dispatch({ type: 'REORDER_EXPERIENCE', payload: arrayMove(resume.experience, oldIndex, newIndex) });
+      dispatch(reorderExperience(arrayMove(resume.experience, oldIndex, newIndex)));
     }
   };
 
@@ -210,7 +213,7 @@ export function ExperienceEditor() {
         icon={<Plus size={14} />}
         onClick={() => {
           const e = newExp();
-          dispatch({ type: 'ADD_EXPERIENCE', payload: e });
+          dispatch(addExperience(e));
           setExpanded(e.id);
         }}
       >
@@ -226,9 +229,9 @@ export function ExperienceEditor() {
                 exp={exp}
                 isExpanded={expanded === exp.id}
                 onToggle={() => setExpanded((prev) => (prev === exp.id ? null : exp.id))}
-                onUpdate={(e) => dispatch({ type: 'UPDATE_EXPERIENCE', payload: e })}
+                onUpdate={(e) => dispatch(updateExperience(e))}
                 onDelete={() => {
-                  dispatch({ type: 'DELETE_EXPERIENCE', payload: exp.id });
+                  dispatch(deleteExperience(exp.id));
                   if (expanded === exp.id) setExpanded(null);
                 }}
               />

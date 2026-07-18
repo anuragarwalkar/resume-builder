@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addCertification, updateCertification, deleteCertification } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker } from '../shared/FormControls';
 import type { Certification } from '../../types/resume';
 
@@ -9,10 +11,11 @@ function newCert(): Certification {
 }
 
 export function CertificationsEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const update = (c: Certification) => dispatch({ type: 'UPDATE_CERTIFICATION', payload: c });
+  const update = (c: Certification) => dispatch(updateCertification(c));
   const toggle = (id: string) => setExpanded((p) => (p === id ? null : id));
 
   return (
@@ -23,7 +26,7 @@ export function CertificationsEditor() {
         icon={<Plus size={14} />}
         onClick={() => {
           const c = newCert();
-          dispatch({ type: 'ADD_CERTIFICATION', payload: c });
+          dispatch(addCertification(c));
           setExpanded(c.id);
         }}
       >
@@ -57,7 +60,7 @@ export function CertificationsEditor() {
                 size="sm"
                 icon={<Trash2 size={13} />}
                 onClick={() => {
-                  dispatch({ type: 'DELETE_CERTIFICATION', payload: cert.id });
+                  dispatch(deleteCertification(cert.id));
                   if (expanded === cert.id) setExpanded(null);
                 }}
               >

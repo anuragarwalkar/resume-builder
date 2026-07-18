@@ -1,0 +1,164 @@
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type {
+  ResumeData,
+  PersonalInfo,
+  WorkExperience,
+  Education,
+  Skill,
+  Project,
+  Certification,
+  FontSize,
+  SkillsDisplayStyle,
+  SectionId,
+  ResumeTemplate,
+} from '../types/resume';
+import { defaultResume } from '../data/defaultResume';
+
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+interface ResumeState {
+  data: ResumeData;
+  dataLoading: boolean;
+  saveStatus: SaveStatus;
+}
+
+const initialState: ResumeState = {
+  data: defaultResume,
+  dataLoading: true,
+  saveStatus: 'idle',
+};
+
+export const resumeSlice = createSlice({
+  name: 'resume',
+  initialState,
+  reducers: {
+    setDataLoading: (state, action: PayloadAction<boolean>) => {
+      state.dataLoading = action.payload;
+    },
+    setSaveStatus: (state, action: PayloadAction<SaveStatus>) => {
+      state.saveStatus = action.payload;
+    },
+    setPersonal: (state, action: PayloadAction<Partial<PersonalInfo>>) => {
+      state.data.personal = { ...state.data.personal, ...action.payload };
+    },
+    addExperience: (state, action: PayloadAction<WorkExperience>) => {
+      state.data.experience.unshift(action.payload);
+    },
+    updateExperience: (state, action: PayloadAction<WorkExperience>) => {
+      const index = state.data.experience.findIndex((e) => e.id === action.payload.id);
+      if (index !== -1) {
+        state.data.experience[index] = action.payload;
+      }
+    },
+    deleteExperience: (state, action: PayloadAction<string>) => {
+      state.data.experience = state.data.experience.filter((e) => e.id !== action.payload);
+    },
+    reorderExperience: (state, action: PayloadAction<WorkExperience[]>) => {
+      state.data.experience = action.payload;
+    },
+    addEducation: (state, action: PayloadAction<Education>) => {
+      state.data.education.unshift(action.payload);
+    },
+    updateEducation: (state, action: PayloadAction<Education>) => {
+      const index = state.data.education.findIndex((e) => e.id === action.payload.id);
+      if (index !== -1) {
+        state.data.education[index] = action.payload;
+      }
+    },
+    deleteEducation: (state, action: PayloadAction<string>) => {
+      state.data.education = state.data.education.filter((e) => e.id !== action.payload);
+    },
+    addSkill: (state, action: PayloadAction<Skill>) => {
+      state.data.skills.push(action.payload);
+    },
+    updateSkill: (state, action: PayloadAction<Skill>) => {
+      const index = state.data.skills.findIndex((s) => s.id === action.payload.id);
+      if (index !== -1) {
+        state.data.skills[index] = action.payload;
+      }
+    },
+    deleteSkill: (state, action: PayloadAction<string>) => {
+      state.data.skills = state.data.skills.filter((s) => s.id !== action.payload);
+    },
+    addProject: (state, action: PayloadAction<Project>) => {
+      state.data.projects.unshift(action.payload);
+    },
+    updateProject: (state, action: PayloadAction<Project>) => {
+      const index = state.data.projects.findIndex((p) => p.id === action.payload.id);
+      if (index !== -1) {
+        state.data.projects[index] = action.payload;
+      }
+    },
+    deleteProject: (state, action: PayloadAction<string>) => {
+      state.data.projects = state.data.projects.filter((p) => p.id !== action.payload);
+    },
+    addCertification: (state, action: PayloadAction<Certification>) => {
+      state.data.certifications.unshift(action.payload);
+    },
+    updateCertification: (state, action: PayloadAction<Certification>) => {
+      const index = state.data.certifications.findIndex((c) => c.id === action.payload.id);
+      if (index !== -1) {
+        state.data.certifications[index] = action.payload;
+      }
+    },
+    deleteCertification: (state, action: PayloadAction<string>) => {
+      state.data.certifications = state.data.certifications.filter((c) => c.id !== action.payload);
+    },
+    setThemeColor: (state, action: PayloadAction<string>) => {
+      state.data.themeColor = action.payload;
+    },
+    setFontFamily: (state, action: PayloadAction<string>) => {
+      state.data.fontFamily = action.payload;
+    },
+    setFontSize: (state, action: PayloadAction<FontSize>) => {
+      state.data.fontSize = action.payload;
+    },
+    setSkillsDisplayStyle: (state, action: PayloadAction<SkillsDisplayStyle>) => {
+      state.data.skillsDisplayStyle = action.payload;
+    },
+    setTemplate: (state, action: PayloadAction<ResumeTemplate>) => {
+      state.data.template = action.payload;
+    },
+    reorderSections: (state, action: PayloadAction<SectionId[]>) => {
+      state.data.sectionOrder = action.payload;
+    },
+    loadResumeData: (state, action: PayloadAction<ResumeData>) => {
+      state.data = action.payload;
+    },
+    resetResume: (state) => {
+      state.data = defaultResume;
+    },
+  },
+});
+
+export const {
+  setDataLoading,
+  setSaveStatus,
+  setPersonal,
+  addExperience,
+  updateExperience,
+  deleteExperience,
+  reorderExperience,
+  addEducation,
+  updateEducation,
+  deleteEducation,
+  addSkill,
+  updateSkill,
+  deleteSkill,
+  addProject,
+  updateProject,
+  deleteProject,
+  addCertification,
+  updateCertification,
+  deleteCertification,
+  setThemeColor,
+  setFontFamily,
+  setFontSize,
+  setSkillsDisplayStyle,
+  setTemplate,
+  reorderSections,
+  loadResumeData,
+  resetResume,
+} = resumeSlice.actions;
+
+export default resumeSlice.reducer;

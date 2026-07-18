@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-import { useResume } from '../../context/ResumeContext';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '../../store';
+import { addEducation, updateEducation, deleteEducation } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker } from '../shared/FormControls';
 import type { Education } from '../../types/resume';
 
@@ -18,10 +20,11 @@ function newEdu(): Education {
 }
 
 export function EducationEditor() {
-  const { resume, dispatch } = useResume();
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const dispatch = useDispatch();
   const [expanded, setExpanded] = useState<string | null>(resume.education[0]?.id ?? null);
 
-  const update = (edu: Education) => dispatch({ type: 'UPDATE_EDUCATION', payload: edu });
+  const update = (edu: Education) => dispatch(updateEducation(edu));
   const toggle = (id: string) => setExpanded((p) => (p === id ? null : id));
 
   return (
@@ -32,7 +35,7 @@ export function EducationEditor() {
         icon={<Plus size={14} />}
         onClick={() => {
           const e = newEdu();
-          dispatch({ type: 'ADD_EDUCATION', payload: e });
+          dispatch(addEducation(e));
           setExpanded(e.id);
         }}
       >
@@ -102,7 +105,7 @@ export function EducationEditor() {
                 size="sm"
                 icon={<Trash2 size={13} />}
                 onClick={() => {
-                  dispatch({ type: 'DELETE_EDUCATION', payload: edu.id });
+                  dispatch(deleteEducation(edu.id));
                   if (expanded === edu.id) setExpanded(null);
                 }}
               >
