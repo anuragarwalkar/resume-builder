@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import {
+  FileEdit,
+  Eye,
+  Globe,
+  Download,
+  Layers,
+  ChevronRight,
+  Sun,
+  Moon,
+  Monitor,
+  Cloud,
+  CloudOff,
+} from 'lucide-react';
+import { useSelector } from 'react-redux';
+import { LoginButton } from '../shared/LoginButton';
+import { usePdfExport } from '../../hooks/usePdfExport';
+import { useAuth } from '../../context/AuthContext';
+import { SaveStatusIndicator } from './SaveStatusIndicator';
+import type { RootState } from '../../store';
+import type { AppMode } from '../../types/resume';
+import type { ThemeMode } from '../../hooks/useTheme';
+
+const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
+  system: <Monitor size={14} />,
+  dark: <Moon size={14} />,
+  light: <Sun size={14} />,
+};
+
+const THEME_LABELS: Record<ThemeMode, string> = {
+  system: 'System',
+  dark: 'Dark',
+  light: 'Light',
+};
+
+export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
+  const resume = useSelector((state: RootState) => state.resume.data);
+  const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
+  const { exportPdf } = usePdfExport();
+  const { user } = useAuth();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    await new Promise((r) => setTimeout(r, 300));
+    await exportPdf(resume, {
+      filename: `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`,
+    });
+    setDownloading(false);
+  };
+
+  const tabs: { id: AppMode; label: string; icon: React.ReactNode }[] = [
+    { id: 'editor', label: 'Editor', icon: <FileEdit size={14} /> },
+    { id: 'preview', label: 'Resume', icon: <Eye size={14} /> },
+    { id: 'portfolio', label: 'Portfolio', icon: <Globe size={14} /> },
+  ];
+
+  return (
+    <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
+      <div className="flex items-center gap-2.5">
+        <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
+          <Layers size={14} className="text-white" />
+        </div>
+        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">Portfolio Editor</span>
+        <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+        <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
+          {resume.personal.name || 'Untitled'}
+        </span>
+      </div>
+
+      <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setMode(tab.id)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+              mode === tab.id
+                ? 'bg-indigo-600 text-white shadow'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
+            }`}
+          >
+            {tab.icon}
+            <span className="hidden sm:inline">{tab.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-2">
+        {/* Cloud sync status */}
+        {user && (
+          <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-color)]">
+            {saveStatus === 'saving' ? (
+              <Cloud size={13} className="text-[var(--text-muted)] animate-pulse" />
+            ) : saveStatus === 'error' ? (
+              <CloudOff size={13} className="text-red-400" />
+            ) : (
+              <Cloud size={13} className="text-emerald-400" />
+            )}
+            <SaveStatusIndicator status={saveStatus} />
+          </div>
+        )}
+
+        {/* Login / user avatar */}
+        <LoginButton />
+
+        {/* Theme toggle */}
+        <button
+          onClick={cycleTheme}
+          title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
+        >
+          {THEME_ICONS[themeMode]}
+        </button>
+
+        <button
+          onClick={handleDownload}
+          disabled={downloading}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
+        >
+          <Download size={13} />
+          <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
+        </button>
+      </div>
+    </header>
+  );
+}
