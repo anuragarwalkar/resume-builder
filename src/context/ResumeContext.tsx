@@ -134,13 +134,16 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   const [dataLoading, setDataLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
+  // Stable uid string — avoids re-running the effect when the User object reference changes
+  const uid = user?.uid;
+
   // Auto-save to Firestore on every change (debounced)
   // Disabled while loading or if loading failed (to prevent overwriting Cloud data with defaults)
-  const { saveStatus } = useAutoSave(resume, user?.uid, !dataLoading && !loadError);
+  const { saveStatus } = useAutoSave(resume, uid, !dataLoading && !loadError);
 
   // Load resume from Firestore when provider mounts (user is always authenticated here)
   useEffect(() => {
-    if (!user) return;
+    if (!uid) return;
 
     let cancelled = false;
 
@@ -154,7 +157,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
         );
         
         const saved = await Promise.race([
-          loadResume(user!.uid),
+          loadResume(uid!),
           timeoutPromise
         ]);
 
@@ -195,7 +198,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
             personal: { ...defaultResume.personal, ...autofill },
           };
           // Don't await this so we don't block the UI if Firestore is hanging
-          saveResume(user!.uid, initialResume).catch(e => console.warn('Background save failed', e));
+          saveResume(uid!, initialResume).catch(e => console.warn('Background save failed', e));
         }
       } catch (err) {
         console.error('Failed to load resume from Firestore:', err);
@@ -214,7 +217,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
 
     load();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [uid]);
 
   return (
     <ResumeContext.Provider value={{ resume, dispatch, saveStatus, dataLoading }}>

@@ -11,7 +11,4 @@ createRoot(document.getElementById('root')!).render(
     </AuthProvider>
   </StrictMode>,
 )
-// trigger reload
-// trigger reload 2
-// trigger reload 3
-// trigger reload 4
+
