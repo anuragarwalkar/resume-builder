@@ -1,5 +1,5 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { loadResume, saveResume } from '../firebase/firestoreService';
+import { loadResume, saveResume, createPublicLink, loadResumeByPublicLink } from '../firebase/firestoreService';
 import type { ResumeData } from '../types/resume';
 
 export const resumeApi = createApi({
@@ -26,7 +26,27 @@ export const resumeApi = createApi({
         }
       },
     }),
+    generatePublicLink: builder.mutation<string, string>({
+      queryFn: async (uid) => {
+        try {
+          const linkId = await createPublicLink(uid);
+          return { data: linkId };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+    }),
+    getPublicResume: builder.query<ResumeData | null, string>({
+      queryFn: async (linkId) => {
+        try {
+          const data = await loadResumeByPublicLink(linkId);
+          return { data };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetResumeQuery, useSaveResumeDataMutation } = resumeApi;
+export const { useGetResumeQuery, useSaveResumeDataMutation, useGeneratePublicLinkMutation, useGetPublicResumeQuery } = resumeApi;

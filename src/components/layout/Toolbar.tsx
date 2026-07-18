@@ -12,6 +12,8 @@ import {
   Cloud,
   CloudOff,
   FileText,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
@@ -19,6 +21,7 @@ import { usePdfExport } from '../../hooks/usePdfExport';
 import { useAuth } from '../../context/AuthContext';
 import { SaveStatusIndicator } from './SaveStatusIndicator';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
+import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -44,6 +47,35 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const [previewing, setPreviewing] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
+
+  const handleShare = async () => {
+    if (!user) {
+      alert("Please login to share your resume.");
+      return;
+    }
+    
+    let linkId = resume.publicLink;
+    if (!linkId) {
+      try {
+        const result = await generatePublicLink(user.uid).unwrap();
+        linkId = result;
+      } catch (err) {
+        console.error("Failed to generate link", err);
+        alert("Failed to generate public link.");
+        return;
+      }
+    }
+
+    if (linkId) {
+      const url = `${window.location.origin}/p/${linkId}`;
+      navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const handlePreview = async () => {
     setPreviewing(true);
@@ -140,6 +172,20 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         </button>
 
         <div className="flex items-center gap-1.5">
+          <button
+            onClick={handleShare}
+            disabled={isGeneratingLink}
+            title="Share Resume"
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-sm border ${
+              copied 
+                ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' 
+                : 'text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border-[var(--border-color)]'
+            }`}
+          >
+            {copied ? <Check size={13} /> : <Share2 size={13} />}
+            <span className="hidden sm:inline">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
+          </button>
+
           <button
             onClick={handlePreview}
             disabled={previewing}

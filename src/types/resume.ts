@@ -81,6 +81,7 @@ export interface ResumeData {
   skillsDisplayStyle: SkillsDisplayStyle;
   template: ResumeTemplate;
   sectionOrder: SectionId[];
+  publicLink?: string;
 }
 
 export type AppMode = 'editor' | 'preview' | 'portfolio';

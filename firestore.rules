@@ -1,9 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only allow users to read and write their own resume data
+    // Allow users to write their own resume, and allow anyone to read it (for the public link feature)
     match /users/{userId}/data/resume {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow anyone to read a public link to resolve the owner's UID
+    // Only allow authenticated users to create a link
+    match /public_links/{linkId} {
+      allow read: if true;
+      allow write: if request.auth != null;
     }
     
     // Deny all other access by default
