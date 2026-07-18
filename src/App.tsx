@@ -84,12 +84,12 @@ function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setM
   return (
     <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
+        <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
           <Layers size={14} className="text-white" />
         </div>
-        <span className="text-sm font-semibold text-[var(--text-primary)] hidden sm:block">Portfolio Editor</span>
-        <ChevronRight size={12} className="text-[var(--text-muted)] hidden sm:block" />
-        <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-48">
+        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">Portfolio Editor</span>
+        <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+        <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
           {resume.personal.name || 'Untitled'}
         </span>
       </div>
@@ -114,7 +114,7 @@ function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setM
       <div className="flex items-center gap-2">
         {/* Cloud sync status */}
         {user && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-color)]">
+          <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-color)]">
             {saveStatus === 'saving' ? (
               <Cloud size={13} className="text-[var(--text-muted)] animate-pulse" />
             ) : saveStatus === 'error' ? (
@@ -193,17 +193,17 @@ function AppContent({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleThem
         )}
 
         {mode === 'editor' && (
-          <div className="flex h-full">
+          <div className="flex h-full flex-col md:flex-row">
             <EditorSidebar panelWidth={panelWidth} />
             {/* Resize Handle */}
             <div
-              className="group relative w-4 shrink-0 cursor-col-resize flex items-center justify-center z-20"
+              className="hidden md:flex group relative w-4 shrink-0 cursor-col-resize items-center justify-center z-20"
               onMouseDown={startResizing}
               style={{ userSelect: 'none' }}
             >
               <div className={`w-0.5 h-full transition-colors ${isResizing ? 'bg-indigo-500' : 'bg-transparent group-hover:bg-indigo-500/50'}`} />
             </div>
-            <div className={`flex-1 overflow-y-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
+            <div className={`hidden md:block flex-1 overflow-y-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
               <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
                 <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                 <div className="flex items-center gap-2">

@@ -108,7 +108,7 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
   };
 
   return (
-    <aside className="flex h-full bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
+    <aside className="flex h-full w-full md:w-auto bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
       {/* Nav rail */}
       <nav className="w-14 flex flex-col items-center py-4 gap-1 border-r border-[var(--border-color)] shrink-0">
         {sections.map((s) => (
@@ -145,7 +145,10 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
       </nav>
 
       {/* Panel */}
-      <div style={{ width: panelWidth }} className="flex flex-col min-w-0 shrink-0">
+      <div 
+        style={{ '--panel-width': `${panelWidth}px` } as React.CSSProperties} 
+        className="flex flex-col min-w-0 shrink-0 flex-1 md:flex-none md:w-[var(--panel-width)]"
+      >
         <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[var(--border-color)] shrink-0">
           <span className="text-[var(--text-secondary)]">
             {sections.find((s) => s.id === active)?.icon}
