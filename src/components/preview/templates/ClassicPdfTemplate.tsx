@@ -18,7 +18,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   name: {
     fontSize: 24 * scale,
     fontWeight: 'bold',
-    color: '#111827', // gray-900
+    color: '#000000', // black
     marginBottom: 4,
   },
   title: {
@@ -33,7 +33,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   contactItem: {
     fontSize: 9 * scale,
-    color: '#4b5563', // darker than before
+    color: '#374151', // gray-700
     textDecoration: 'none',
   },
   section: {
@@ -46,7 +46,7 @@ const createStyles = (scale: number) => StyleSheet.create({
     fontSize: 10 * scale,
     fontWeight: 'bold',
     textTransform: 'uppercase',
-    color: '#374151', // gray-700
+    color: '#111827', // gray-900
     marginBottom: 4,
   },
   sectionHeadingLine: {
@@ -63,7 +63,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   role: {
     fontSize: 11 * scale,
     fontWeight: 'bold',
-    color: '#1f2937', // gray-800
+    color: '#111827', // gray-900
   },
   company: {
     fontSize: 9 * scale,
@@ -71,17 +71,17 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   date: {
     fontSize: 9 * scale,
-    color: '#6b7280',
+    color: '#4b5563', // gray-600
   },
   description: {
     fontSize: 9 * scale,
-    color: '#374151', // gray-700
+    color: '#1f2937', // gray-800
     marginTop: 4,
     lineHeight: 1.4,
   },
   htmlContainer: {
     fontSize: 9 * scale,
-    color: '#374151',
+    color: '#1f2937', // gray-800
     lineHeight: 1.4,
   },
   technologies: {
@@ -105,12 +105,12 @@ const createStyles = (scale: number) => StyleSheet.create({
     width: 100,
     fontSize: 9 * scale,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#111827', // gray-900
   },
   skillList: {
     flex: 1,
     fontSize: 9 * scale,
-    color: '#374151',
+    color: '#1f2937', // gray-800
   }
 });
 
@@ -152,28 +152,16 @@ function getLighterColor(hex: string, alpha: number) {
   return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
 }
 
-function getDarkerColor(hex: string, amount: number = 0.2) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  
-  const darkerR = Math.max(0, Math.round(r * (1 - amount)));
-  const darkerG = Math.max(0, Math.round(g * (1 - amount)));
-  const darkerB = Math.max(0, Math.round(b * (1 - amount)));
-  
-  return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
-}
 
 interface Props {
   resume: ResumeData;
 }
 
 export function ClassicPdfTemplate({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor: originalThemeColor, fontSize } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, themeColor, fontSize } = resume;
   const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
   const styles = createStyles(scale);
   
-  const themeColor = getDarkerColor(originalThemeColor, 0.2); // Darken 20% for better PDF contrast
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
   return (

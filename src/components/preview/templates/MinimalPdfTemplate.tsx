@@ -15,7 +15,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   name: {
     fontSize: 28 * scale,
     fontWeight: 'normal',
-    color: '#111827',
+    color: '#000000', // black
     marginBottom: 4,
   },
   title: {
@@ -32,7 +32,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   contactItem: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
     textDecoration: 'none',
   },
   section: {
@@ -47,7 +47,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   htmlContainer: {
     fontSize: 9 * scale,
-    color: '#4b5563', // gray-600 (was 500)
+    color: '#1f2937', // gray-800
     lineHeight: 1.5,
     fontStyle: 'italic',
   },
@@ -67,22 +67,22 @@ const createStyles = (scale: number) => StyleSheet.create({
   role: {
     fontSize: 10 * scale,
     fontWeight: 'bold',
-    color: '#1f2937', // gray-800
+    color: '#111827', // gray-900
   },
   company: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
     marginTop: 2,
   },
   descriptionContainer: {
     marginTop: 6,
     fontSize: 8 * scale,
-    color: '#4b5563',
+    color: '#1f2937', // gray-800
     lineHeight: 1.4,
   },
   date: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
   },
   technologies: {
     flexDirection: 'row',
@@ -92,7 +92,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   techBadge: {
     fontSize: 7 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
   },
   skillRow: {
     flexDirection: 'row',
@@ -101,12 +101,12 @@ const createStyles = (scale: number) => StyleSheet.create({
   skillCat: {
     width: 80,
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
   },
   skillList: {
     flex: 1,
     fontSize: 8 * scale,
-    color: '#374151',
+    color: '#1f2937', // gray-800
   },
   certItem: {
     flexDirection: 'row',
@@ -116,11 +116,11 @@ const createStyles = (scale: number) => StyleSheet.create({
   certName: {
     fontSize: 8 * scale,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#111827', // gray-900
   },
   certIssuer: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
     marginLeft: 4,
   }
 });
@@ -151,28 +151,16 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-function getDarkerColor(hex: string, amount: number = 0.2) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  
-  const darkerR = Math.max(0, Math.round(r * (1 - amount)));
-  const darkerG = Math.max(0, Math.round(g * (1 - amount)));
-  const darkerB = Math.max(0, Math.round(b * (1 - amount)));
-  
-  return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
-}
 
 interface Props {
   resume: ResumeData;
 }
 
 export function MinimalPdfTemplate({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor: originalThemeColor, fontSize } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, themeColor, fontSize } = resume;
   const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
   const styles = createStyles(scale);
   
-  const themeColor = getDarkerColor(originalThemeColor, 0.2); // Darken 20% for better PDF contrast
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
   return (

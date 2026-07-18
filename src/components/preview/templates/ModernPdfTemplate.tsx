@@ -64,7 +64,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   htmlContainer: {
     fontSize: 9 * scale,
-    color: '#374151',
+    color: '#1f2937', // gray-800
     lineHeight: 1.4,
   },
   experienceItem: {
@@ -100,7 +100,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   role: {
     fontSize: 11 * scale,
     fontWeight: 'bold',
-    color: '#1f2937', // gray-800
+    color: '#111827', // gray-900
   },
   company: {
     fontSize: 9 * scale,
@@ -109,11 +109,11 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   date: {
     fontSize: 9 * scale,
-    color: '#6b7280',
+    color: '#4b5563', // gray-600
   },
   location: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
     marginTop: 2,
     textAlign: 'right',
   },
@@ -138,7 +138,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   sidebarCat: {
     fontSize: 8 * scale,
     fontWeight: 'bold',
-    color: '#6b7280', // gray-500
+    color: '#4b5563', // gray-600
     textTransform: 'uppercase',
     marginBottom: 4,
   },
@@ -147,7 +147,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   skillName: {
     fontSize: 9 * scale,
-    color: '#374151',
+    color: '#111827', // gray-900
     fontWeight: 'bold',
     marginBottom: 2,
   },
@@ -166,16 +166,16 @@ const createStyles = (scale: number) => StyleSheet.create({
   eduInst: {
     fontSize: 10 * scale,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: '#111827', // gray-900
   },
   eduDeg: {
     fontSize: 9 * scale,
-    color: '#4b5563',
+    color: '#1f2937', // gray-800
     marginTop: 2,
   },
   eduDate: {
     fontSize: 8 * scale,
-    color: '#9ca3af',
+    color: '#6b7280', // gray-500
     marginTop: 2,
   },
   certItem: {
@@ -183,7 +183,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   certIssuer: {
     fontSize: 9 * scale,
-    color: '#6b7280',
+    color: '#4b5563', // gray-600
     marginTop: 2,
   },
 });
@@ -226,28 +226,16 @@ function getLighterColor(hex: string, alpha: number) {
   return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
 }
 
-function getDarkerColor(hex: string, amount: number = 0.2) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  
-  const darkerR = Math.max(0, Math.round(r * (1 - amount)));
-  const darkerG = Math.max(0, Math.round(g * (1 - amount)));
-  const darkerB = Math.max(0, Math.round(b * (1 - amount)));
-  
-  return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
-}
 
 interface Props {
   resume: ResumeData;
 }
 
 export function ModernPdfTemplate({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor: originalThemeColor, fontSize } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, themeColor, fontSize } = resume;
   const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
   const styles = createStyles(scale);
   
-  const themeColor = getDarkerColor(originalThemeColor, 0.2); // Darken 20% for better PDF contrast
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
   return (
@@ -396,7 +384,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             </View>
                           )}
                           {resume.skillsDisplayStyle === 'comma' && (
-                            <Text style={{ fontSize: 9 * scale, color: '#374151', lineHeight: 1.4, marginTop: 2 }}>
+                            <Text style={{ fontSize: 9 * scale, color: '#1f2937', lineHeight: 1.4, marginTop: 2 }}>
                               {skills.filter((s) => s.category === cat).map((s) => s.name).join(', ')}
                             </Text>
                           )}
@@ -435,7 +423,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
                       {certifications.map((c) => (
                         <View key={c.id} style={styles.certItem}>
-                          <Text style={{ fontSize: 9 * scale, fontWeight: 'bold', color: '#374151' }}>{c.name}</Text>
+                          <Text style={{ fontSize: 9 * scale, fontWeight: 'bold', color: '#111827' }}>{c.name}</Text>
                           <Text style={styles.certIssuer}>{c.issuer}</Text>
                           <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
                         </View>
