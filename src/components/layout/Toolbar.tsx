@@ -4,7 +4,6 @@ import {
   Eye,
   Globe,
   Download,
-  Layers,
   ChevronRight,
   Sun,
   Moon,
@@ -120,8 +119,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   return (
     <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
-          <Layers size={14} className="text-white" />
+        <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
+          <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
         </div>
         <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
         <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
