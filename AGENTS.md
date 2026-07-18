@@ -231,7 +231,16 @@ await exportPdf('resume-preview', { filename: 'my-resume.pdf' });
 
 ---
 
-## 8. Common Coding Patterns
+## 8. Common Coding Patterns & Standards
+
+### Architecture & Logic Rules
+- **Functional Programming**: Follow functional programming principles throughout the codebase.
+- **Function Length**: Functions must have a **maximum length of 200 lines**.
+- **Component Architecture**: Use **container and presentational components** exclusively. Each and every component should have a corresponding custom hook.
+- **Data Sharing & State**: Do not do prop drilling. Use **Redux Toolkit (RTK)** only for data sharing.
+- **Logic Placement**: All business logic and state management should reside in **Redux Toolkit (RTK)** and **RTK Query**, and then be consumed via **custom hooks**.
+
+### Code Examples
 
 ```tsx
 // Every editor component — no prop drilling, direct context access
