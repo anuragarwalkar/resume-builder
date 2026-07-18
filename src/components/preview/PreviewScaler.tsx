@@ -25,7 +25,7 @@ export function PreviewScaler({ children, maxWidth = 800 }: Props) {
       if (newScale < 0.2) newScale = 0.2; // Sensible minimum
 
       setScale(newScale);
-      setScaledHeight(content.offsetHeight * newScale);
+      setScaledHeight(content.scrollHeight * newScale);
     });
 
     observer.observe(container);

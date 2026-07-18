@@ -6,6 +6,7 @@ import { EditorSidebar } from '../editor/EditorSidebar';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
 import { PreviewScaler } from '../preview/PreviewScaler';
+import { AppFooter } from './AppFooter';
 import { usePanelResize } from '../../hooks/usePanelResize';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
@@ -52,7 +53,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
               </div>
               <div className="py-6 flex justify-center w-full">
                 <PreviewScaler maxWidth={800}>
-                  <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full h-full">
+                  <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px]">
                     <ResumePreview resume={resume} />
                   </div>
                 </PreviewScaler>
@@ -64,7 +65,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
         {mode === 'preview' && (
           <div className="h-full overflow-auto bg-[var(--content-bg)] py-10">
             <PreviewScaler maxWidth={800}>
-              <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full h-full mx-auto">
+              <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px] mx-auto">
                 <ResumePreview resume={resume} />
               </div>
             </PreviewScaler>
@@ -77,6 +78,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
           </div>
         )}
       </main>
+      <AppFooter />
     </div>
   );
 }
