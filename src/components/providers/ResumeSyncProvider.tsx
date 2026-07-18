@@ -9,12 +9,12 @@ import type { ResumeData, PersonalInfo } from '../../types/resume';
 import { localSyncService } from '../../services/localSyncService';
 
 export function ResumeSyncProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const uid = user?.uid;
   const dispatch = useDispatch();
 
   const { data: savedResume, isError: loadError, isSuccess: loadSuccess } = useGetResumeQuery(uid as string, {
-    skip: !uid,
+    skip: !uid || authLoading,
   });
 
   const [saveResumeMutation, { isLoading: isSaving, isError: isSaveError, isSuccess: isSaveSuccess }] = useSaveResumeDataMutation();
@@ -25,6 +25,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
   // 1. Initial Load Logic
   useEffect(() => {
+    if (authLoading) return;
     if (initializedUid === uid) return;
 
     const initializeData = async () => {
@@ -105,7 +106,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     };
 
     initializeData();
-  }, [user, uid, loadSuccess, loadError, savedResume, initializedUid, dispatch, saveResumeMutation]);
+  }, [user, uid, loadSuccess, loadError, savedResume, initializedUid, dispatch, saveResumeMutation, authLoading]);
 
   // Update save status for Firebase saves
   useEffect(() => {
