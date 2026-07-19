@@ -48,8 +48,16 @@ interface MonthPickerProps {
 }
 
 export function MonthPicker({ label, value, onChange, className = '', disabled }: MonthPickerProps) {
-  // Parse 'YYYY-MM' back into a Date object for the picker
-  const selectedDate = value ? new Date(value + '-01T00:00:00') : null;
+  let selectedDate = null;
+  if (value) {
+    const parts = value.split('-');
+    if (parts.length >= 2) {
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      if (!isNaN(d.getTime())) {
+        selectedDate = d;
+      }
+    }
+  }
 
   return (
     <div className="flex flex-col gap-1 w-full">
@@ -60,6 +68,7 @@ export function MonthPicker({ label, value, onChange, className = '', disabled }
       )}
       <DatePicker
         selected={selectedDate}
+        value={!selectedDate && value ? value : undefined}
         onChange={(date: Date | null) => {
           if (!date) {
             onChange('');
@@ -68,6 +77,9 @@ export function MonthPicker({ label, value, onChange, className = '', disabled }
             const m = String(date.getMonth() + 1).padStart(2, '0');
             onChange(`${y}-${m}`);
           }
+        }}
+        onChangeRaw={(e: React.FocusEvent<HTMLInputElement>) => {
+           onChange(e.target.value);
         }}
         dateFormat="MM/yyyy"
         showMonthYearPicker

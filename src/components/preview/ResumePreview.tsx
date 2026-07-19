@@ -5,9 +5,10 @@ import { MinimalTemplate } from './templates/MinimalTemplate';
 
 interface Props {
   resume: ResumeData;
+  isEditable?: boolean;
 }
 
-export function ResumePreview({ resume }: Props) {
+export function ResumePreview({ resume, isEditable = false }: Props) {
   const scale = resume.fontSize === 'small' ? 0.9 : resume.fontSize === 'large' ? 1.1 : 1;
 
   return (
@@ -31,9 +32,9 @@ export function ResumePreview({ resume }: Props) {
           #resume-preview .text-4xl { font-size: calc(2.25rem * var(--scale)) !important; line-height: calc(2.5rem * var(--scale)) !important; }
         `}</style>
       )}
-      {resume.template === 'classic' && <ClassicTemplate resume={resume} />}
-      {resume.template === 'minimal' && <MinimalTemplate resume={resume} />}
-      {(resume.template === 'modern' || !resume.template) && <ModernTemplate resume={resume} />}
+      {resume.template === 'classic' && <ClassicTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'minimal' && <MinimalTemplate resume={resume} isEditable={isEditable} />}
+      {(resume.template === 'modern' || !resume.template) && <ModernTemplate resume={resume} isEditable={isEditable} />}
     </div>
   );
 }

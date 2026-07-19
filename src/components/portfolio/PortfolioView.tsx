@@ -23,7 +23,9 @@ interface Props {
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
+  if (!month) return dateStr;
   const d = new Date(Number(year), Number(month) - 1);
+  if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 

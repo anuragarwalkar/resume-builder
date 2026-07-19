@@ -14,7 +14,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   name: {
     fontSize: 24 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#ffffff',
     marginBottom: 4,
   },
@@ -53,7 +53,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 9 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
@@ -99,12 +99,12 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   role: {
     fontSize: 11 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   company: {
     fontSize: 9 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     marginTop: 2,
   },
   date: {
@@ -137,7 +137,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   sidebarCat: {
     fontSize: 8 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#4b5563', // gray-600
     textTransform: 'uppercase',
     marginBottom: 4,
@@ -148,7 +148,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   skillName: {
     fontSize: 9 * scale,
     color: '#111827', // gray-900
-    fontWeight: 'bold',
+    fontWeight: 700,
     marginBottom: 2,
   },
   dotsRow: {
@@ -165,7 +165,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   eduInst: {
     fontSize: 10 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   eduDeg: {
@@ -210,8 +210,15 @@ const htmlStylesheet = StyleSheet.create({
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
+  if (!month) return dateStr;
   const d = new Date(Number(year), Number(month) - 1);
+  if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function cleanHtml(html: string) {
+  if (!html) return '';
+  return html.replace(/style=["'][^"']*["']/gi, '').replace(/class=["'][^"']*["']/gi, '');
 }
 
 function getLighterColor(hex: string, alpha: number) {
@@ -265,7 +272,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                     <View key="summary" style={styles.section}>
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Summary</Text>
                       <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-                      <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
+                      <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                     </View>
                   ) : null;
                 case 'experience':
@@ -295,7 +302,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             </View>
                             {exp.description && (
                               <View style={{ marginTop: 6 }}>
-                                <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{exp.description}</Html>
+                                <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                               </View>
                             )}
                             {exp.technologies.length > 0 && (
@@ -328,7 +335,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                           </View>
                           {proj.description && (
                             <View style={{ marginTop: 4 }}>
-                              <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{proj.description}</Html>
+                              <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                             </View>
                           )}
                           {proj.technologies.length > 0 && (
@@ -423,7 +430,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
                       {certifications.map((c) => (
                         <View key={c.id} style={styles.certItem}>
-                          <Text style={{ fontSize: 9 * scale, fontWeight: 'bold', color: '#111827' }}>{c.name}</Text>
+                          <Text style={{ fontSize: 9 * scale, fontWeight: 700, color: '#111827' }}>{c.name}</Text>
                           <Text style={styles.certIssuer}>{c.issuer}</Text>
                           <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
                         </View>

@@ -5,6 +5,8 @@ interface PdfOptions {
   filename?: string;
 }
 
+const registeredFontsSet = new Set<string>();
+
 export function usePdfExport() {
   const generatePdfUrl = useCallback(async (resume: ResumeData): Promise<string | null> => {
     try {
@@ -55,14 +57,17 @@ export function usePdfExport() {
 
       const selectedFont = resume.fontFamily || 'Inter';
       
-      if (fontUrls[selectedFont]) {
+      if (!registeredFontsSet.has(selectedFont) && fontUrls[selectedFont]) {
         Font.register({
           family: selectedFont,
           fonts: [
-            { src: fontUrls[selectedFont].regular },
-            { src: fontUrls[selectedFont].bold, fontWeight: 'bold' }
+            { src: fontUrls[selectedFont].regular, fontWeight: 400 },
+            { src: fontUrls[selectedFont].regular, fontStyle: 'italic', fontWeight: 400 },
+            { src: fontUrls[selectedFont].bold, fontWeight: 700 },
+            { src: fontUrls[selectedFont].bold, fontStyle: 'italic', fontWeight: 700 }
           ]
         });
+        registeredFontsSet.add(selectedFont);
       }
 
       let TemplateComponent;

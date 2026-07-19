@@ -14,13 +14,13 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   name: {
     fontSize: 28 * scale,
-    fontWeight: 'normal',
+    fontWeight: 400,
     color: '#000000', // black
     marginBottom: 4,
   },
   title: {
     fontSize: 10 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 12,
@@ -40,7 +40,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 8 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 2,
     marginBottom: 12,
@@ -66,7 +66,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   role: {
     fontSize: 10 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   company: {
@@ -115,7 +115,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   certName: {
     fontSize: 8 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   certIssuer: {
@@ -147,8 +147,15 @@ const htmlStylesheet = StyleSheet.create({
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
+  if (!month) return dateStr;
   const d = new Date(Number(year), Number(month) - 1);
+  if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function cleanHtml(html: string) {
+  if (!html) return '';
+  return html.replace(/style=["'][^"']*["']/gi, '').replace(/class=["'][^"']*["']/gi, '');
 }
 
 
@@ -186,7 +193,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
             case 'summary':
               return p.summary ? (
                 <View key="summary" style={styles.section}>
-                  <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
+                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                 </View>
               ) : null;
             
@@ -203,7 +210,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                         </Text>
                         {exp.description && (
                           <View style={styles.descriptionContainer}>
-                            <Html stylesheet={htmlStylesheet}>{exp.description}</Html>
+                            <Html style={{ fontFamily: resume.fontFamily || 'Inter' }} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                           </View>
                         )}
                         {exp.technologies.length > 0 && (
@@ -283,7 +290,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                       </View>
                       {proj.description && (
                         <View style={styles.descriptionContainer}>
-                          <Html stylesheet={htmlStylesheet}>{proj.description}</Html>
+                          <Html style={{ fontFamily: resume.fontFamily || 'Inter' }} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                         </View>
                       )}
                       {proj.technologies.length > 0 && (

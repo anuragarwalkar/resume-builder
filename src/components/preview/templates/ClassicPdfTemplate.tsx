@@ -17,7 +17,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   name: {
     fontSize: 24 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#000000', // black
     marginBottom: 4,
   },
@@ -44,7 +44,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 10 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     textTransform: 'uppercase',
     color: '#111827', // gray-900
     marginBottom: 4,
@@ -62,7 +62,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   role: {
     fontSize: 11 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   company: {
@@ -104,7 +104,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   skillCat: {
     width: 100,
     fontSize: 9 * scale,
-    fontWeight: 'bold',
+    fontWeight: 700,
     color: '#111827', // gray-900
   },
   skillList: {
@@ -136,8 +136,15 @@ const htmlStylesheet = StyleSheet.create({
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
+  if (!month) return dateStr;
   const d = new Date(Number(year), Number(month) - 1);
+  if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function cleanHtml(html: string) {
+  if (!html) return '';
+  return html.replace(/style=["'][^"']*["']/gi, '').replace(/class=["'][^"']*["']/gi, '');
 }
 
 function getLighterColor(hex: string, alpha: number) {
@@ -193,7 +200,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                     <Text style={styles.sectionHeading}>Summary</Text>
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                  <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{p.summary}</Html>
+                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                 </View>
               ) : null;
 
@@ -246,7 +253,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </Text>
                       </View>
                       {exp.description && (
-                        <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{exp.description}</Html>
+                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                       )}
                       {exp.technologies.length > 0 && (
                         <View style={styles.technologies}>
@@ -305,7 +312,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </View>
                       </View>
                       {proj.description && (
-                        <Html style={styles.htmlContainer} stylesheet={htmlStylesheet}>{proj.description}</Html>
+                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                       )}
                       {proj.technologies.length > 0 && (
                         <View style={styles.technologies}>

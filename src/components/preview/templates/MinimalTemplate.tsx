@@ -1,51 +1,57 @@
 import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
+import { useDispatch } from 'react-redux';
 import { GithubIcon, LinkedinIcon } from '../../shared/SocialIcons';
+import { InlineEditor } from '../InlineEditor';
+import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill } from '../../../store/resumeSlice';
 import type { ResumeData } from '../../../types/resume';
 
 interface Props {
   resume: ResumeData;
+  isEditable?: boolean;
 }
 
 function formatDate(dateStr: string) {
   if (!dateStr) return '';
   const [year, month] = dateStr.split('-');
+  if (!month) return dateStr;
   const d = new Date(Number(year), Number(month) - 1);
+  if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-export function MinimalTemplate({ resume }: Props) {
+export function MinimalTemplate({ resume, isEditable = false }: Props) {
   const { personal: p, experience, education, skills, projects, certifications, themeColor, fontFamily } = resume;
+  const dispatch = useDispatch();
   const skillCategories = [...new Set(skills.map((s) => s.category))];
+  const setP = (field: string, val: string) => dispatch(setPersonal({ [field]: val }));
 
   return (
     <div style={{ fontFamily }} className="px-12 py-10">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-4xl font-light text-gray-900 tracking-tight">{p.name || 'Your Name'}</h1>
+        <InlineEditor as="h1" value={p.name} onChange={v => setP('name', v)} isEditable={isEditable} placeholder="Your Name" className="text-4xl font-light text-gray-900 tracking-tight" />
         {p.title && (
-          <p className="text-sm mt-1 font-medium tracking-wide uppercase" style={{ color: themeColor }}>
-            {p.title}
-          </p>
+          <InlineEditor as="p" value={p.title} onChange={v => setP('title', v)} isEditable={isEditable} placeholder="Professional Title" className="text-sm mt-1 font-medium tracking-wide uppercase block" style={{ color: themeColor }} />
         )}
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-gray-400">
           {p.email && (
             <a href={`mailto:${p.email}`} className="flex items-center gap-1.5 hover:text-gray-600">
-              <Mail size={10} className="shrink-0" /> <span>{p.email}</span>
+              <Mail size={10} className="shrink-0" /> <InlineEditor as="span" value={p.email} onChange={v => setP('email', v)} isEditable={isEditable} />
             </a>
           )}
           {p.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone size={10} className="shrink-0" /> <span>{p.phone}</span>
+              <Phone size={10} className="shrink-0" /> <InlineEditor as="span" value={p.phone} onChange={v => setP('phone', v)} isEditable={isEditable} />
             </span>
           )}
           {p.location && (
             <span className="flex items-center gap-1.5">
-              <MapPin size={10} className="shrink-0" /> <span>{p.location}</span>
+              <MapPin size={10} className="shrink-0" /> <InlineEditor as="span" value={p.location} onChange={v => setP('location', v)} isEditable={isEditable} />
             </span>
           )}
           {p.website && (
             <a href={p.website} className="flex items-center gap-1.5 hover:text-gray-600">
-              <Globe size={10} className="shrink-0" /> <span>{p.website.replace(/^https?:\/\//, '')}</span>
+              <Globe size={10} className="shrink-0" /> <InlineEditor as="span" value={p.website.replace(/^https?:\/\//, '')} onChange={v => setP('website', v)} isEditable={isEditable} />
             </a>
           )}
           {p.linkedin && (
@@ -67,7 +73,7 @@ export function MinimalTemplate({ resume }: Props) {
           case 'summary':
             return p.summary ? (
               <section key="summary" className="mb-7">
-                <div className="text-sm text-gray-500 leading-relaxed italic [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" dangerouslySetInnerHTML={{ __html: p.summary }} />
+                <InlineEditor as="div" rich value={p.summary} onChange={v => setP('summary', v)} isEditable={isEditable} className="text-sm text-gray-500 leading-relaxed italic [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" />
               </section>
             ) : null;
           
@@ -84,36 +90,46 @@ export function MinimalTemplate({ resume }: Props) {
                   {experience.map((exp) => (
                     <div key={exp.id} className="grid grid-cols-[1fr_auto] gap-x-6">
                       <div>
-                        <div className="text-sm font-semibold text-gray-800">{exp.role}</div>
+                        <div className="text-sm font-semibold text-gray-800">
+                          <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} />
+                        </div>
                         <div className="text-xs text-gray-400 mt-0.5">
-                          {exp.company}{exp.location ? ` · ${exp.location}` : ''}
+                          <InlineEditor as="span" value={exp.company} onChange={v => dispatch(updateExperience({ ...exp, company: v }))} isEditable={isEditable} />{exp.location ? <span> · <InlineEditor as="span" value={exp.location} onChange={v => dispatch(updateExperience({ ...exp, location: v }))} isEditable={isEditable} /></span> : ''}
                         </div>
                         {exp.description && (
-                          <div className="text-xs text-gray-500 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: exp.description }} />
+                          <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                         )}
                         {exp.highlights.filter(Boolean).length > 0 && (
                           <ul className="mt-2 flex flex-col gap-1">
                             {exp.highlights.filter(Boolean).map((h, i) => (
                               <li key={i} className="text-xs text-gray-500 flex gap-2">
                                 <span className="shrink-0 mt-1.5 w-0.5 h-0.5 rounded-full bg-gray-400" />
-                                {h}
+                                <InlineEditor as="span" value={h} onChange={v => {
+                                  const newH = [...exp.highlights];
+                                  newH[i] = v;
+                                  dispatch(updateExperience({ ...exp, highlights: newH }));
+                                }} isEditable={isEditable} className="[overflow-wrap:anywhere] flex-1" />
                               </li>
                             ))}
                           </ul>
                         )}
                         {exp.technologies.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            {exp.technologies.map((t) => (
-                              <span key={t} className="text-[10px] text-gray-400">
-                                {t}
+                            {exp.technologies.map((t, i) => (
+                              <span key={i} className="text-[10px] text-gray-400">
+                                <InlineEditor as="span" value={t} onChange={v => {
+                                  const newT = [...exp.technologies];
+                                  newT[i] = v;
+                                  dispatch(updateExperience({ ...exp, technologies: newT }));
+                                }} isEditable={isEditable} />
                               </span>
                             ))}
                           </div>
                         )}
                       </div>
                       <div className="text-[10px] text-gray-400 whitespace-nowrap text-right pt-0.5">
-                        {formatDate(exp.startDate)}<br />
-                        {exp.current ? 'Present' : formatDate(exp.endDate)}
+                        <InlineEditor as="div" value={formatDate(exp.startDate)} onChange={v => dispatch(updateExperience({ ...exp, startDate: v }))} isEditable={isEditable} /><br />
+                        {exp.current ? 'Present' : <InlineEditor as="div" value={formatDate(exp.endDate)} onChange={v => dispatch(updateExperience({ ...exp, endDate: v }))} isEditable={isEditable} />}
                       </div>
                     </div>
                   ))}
@@ -134,15 +150,17 @@ export function MinimalTemplate({ resume }: Props) {
                   {education.map((edu) => (
                     <div key={edu.id} className="grid grid-cols-[1fr_auto] gap-x-6">
                       <div>
-                        <div className="text-sm font-semibold text-gray-800">{edu.institution}</div>
+                        <div className="text-sm font-semibold text-gray-800">
+                          <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} />
+                        </div>
                         <div className="text-xs text-gray-400 mt-0.5">
-                          {edu.degree}{edu.field ? ` · ${edu.field}` : ''}
-                          {edu.gpa ? ` · GPA ${edu.gpa}` : ''}
+                          <InlineEditor as="span" value={edu.degree} onChange={v => dispatch(updateEducation({ ...edu, degree: v }))} isEditable={isEditable} />{edu.field ? <span> · <InlineEditor as="span" value={edu.field} onChange={v => dispatch(updateEducation({ ...edu, field: v }))} isEditable={isEditable} /></span> : ''}
+                          {edu.gpa ? <span> · GPA <InlineEditor as="span" value={edu.gpa} onChange={v => dispatch(updateEducation({ ...edu, gpa: v }))} isEditable={isEditable} /></span> : ''}
                         </div>
                       </div>
                       <div className="text-[10px] text-gray-400 whitespace-nowrap text-right pt-0.5">
-                        {formatDate(edu.startDate)}<br />
-                        {formatDate(edu.endDate)}
+                        <InlineEditor as="div" value={formatDate(edu.startDate)} onChange={v => dispatch(updateEducation({ ...edu, startDate: v }))} isEditable={isEditable} /><br />
+                        <InlineEditor as="div" value={formatDate(edu.endDate)} onChange={v => dispatch(updateEducation({ ...edu, endDate: v }))} isEditable={isEditable} />
                       </div>
                     </div>
                   ))}
@@ -166,12 +184,19 @@ export function MinimalTemplate({ resume }: Props) {
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <div className="flex flex-wrap gap-1">
                           {skills.filter((s) => s.category === cat).map((s) => (
-                            <span key={s.id} className="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] text-gray-500">{s.name}</span>
+                            <span key={s.id} className="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] text-gray-500">
+                              <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
+                            </span>
                           ))}
                         </div>
                       ) : (
                         <span className="text-gray-600">
-                          {skills.filter((s) => s.category === cat).map((s) => s.name).join(resume.skillsDisplayStyle === 'dots' ? ' · ' : ', ')}
+                          {skills.filter((s) => s.category === cat).map((s, idx, arr) => (
+                            <span key={s.id}>
+                              <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
+                              {idx < arr.length - 1 ? (resume.skillsDisplayStyle === 'dots' ? ' · ' : ', ') : ''}
+                            </span>
+                          ))}
                         </span>
                       )}
                     </div>
@@ -193,7 +218,7 @@ export function MinimalTemplate({ resume }: Props) {
                   {projects.map((proj) => (
                     <div key={proj.id}>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-800">{proj.name}</span>
+                        <InlineEditor as="span" value={proj.name} onChange={v => dispatch(updateProject({ ...proj, name: v }))} isEditable={isEditable} className="text-sm font-semibold text-gray-800" />
                         {proj.liveUrl && (
                           <a href={proj.liveUrl} className="text-gray-300 hover:text-gray-500">
                             <ExternalLink size={10} />
@@ -206,12 +231,18 @@ export function MinimalTemplate({ resume }: Props) {
                         )}
                       </div>
                       {proj.description && (
-                        <div className="text-xs text-gray-500 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" dangerouslySetInnerHTML={{ __html: proj.description }} />
+                        <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                       )}
                       {proj.technologies.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-1">
-                          {proj.technologies.map((t) => (
-                            <span key={t} className="text-[10px] text-gray-400">{t}</span>
+                          {proj.technologies.map((t, i) => (
+                            <span key={i} className="text-[10px] text-gray-400">
+                              <InlineEditor as="span" value={t} onChange={v => {
+                                const newT = [...proj.technologies];
+                                newT[i] = v;
+                                dispatch(updateProject({ ...proj, technologies: newT }));
+                              }} isEditable={isEditable} />
+                            </span>
                           ))}
                         </div>
                       )}
@@ -234,10 +265,10 @@ export function MinimalTemplate({ resume }: Props) {
                   {certifications.map((c) => (
                     <div key={c.id} className="flex items-center justify-between text-xs">
                       <div>
-                        <span className="font-medium text-gray-700">{c.name}</span>
-                        {c.issuer && <span className="text-gray-400 ml-2">· {c.issuer}</span>}
+                        <InlineEditor as="span" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="font-medium text-gray-700" />
+                        {c.issuer && <span className="text-gray-400 ml-2">· <InlineEditor as="span" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} /></span>}
                       </div>
-                      <span className="text-gray-400 text-[10px]">{formatDate(c.date)}</span>
+                      <InlineEditor as="span" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-gray-400 text-[10px]" />
                     </div>
                   ))}
                 </div>

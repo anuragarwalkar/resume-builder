@@ -6,6 +6,7 @@ import { EditorSidebar } from '../editor/EditorSidebar';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
 import { PreviewScaler } from '../preview/PreviewScaler';
+import { DesignToolbar } from '../preview/DesignToolbar';
 import { AppFooter } from './AppFooter';
 import { usePanelResize } from '../../hooks/usePanelResize';
 import type { RootState } from '../../store';
@@ -45,16 +46,21 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
             </div>
             <div className={`hidden md:block flex-1 overflow-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}>
               <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
-                <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
-                <div className="flex items-center gap-2">
+                <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest w-[140px]">Live Preview</span>
+                
+                <div className="flex-1 flex justify-center">
+                  <DesignToolbar />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 w-[140px]">
                   <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                   <span className="text-xs text-[var(--text-muted)]">Auto-updating</span>
                 </div>
               </div>
-              <div className="py-6 flex justify-center w-full">
+              <div className="py-6 flex justify-center w-full relative">
                 <PreviewScaler maxWidth={800}>
                   <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px]">
-                    <ResumePreview resume={resume} />
+                    <ResumePreview resume={resume} isEditable />
                   </div>
                 </PreviewScaler>
               </div>
