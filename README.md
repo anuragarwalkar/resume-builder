@@ -1,116 +1,77 @@
-# Portfolio/Resume Editor — Project Memory Bank
+# zapCV — AI-Powered Resume & Portfolio Builder
 
-## Project Identity
-- **Repo**: `anuragarwalkar.github.io` (GitHub Pages site)
-- **Path**: `/Users/anurag.arwalkar/Documents/personal-projects/anuragarwalkar.github.io`
-- **Purpose**: Full-featured software engineer portfolio + resume editor with live preview, PDF export, and deployable web portfolio view.
+zapCV is a completely free, highly customizable, and powerful professional CV and resume builder. It allows you to create, customize, and share your live CV as well as a professional web portfolio instantly.
 
-## Tech Stack
-| Layer | Choice |
-|---|---|
-| Framework | React 18 + TypeScript (Vite) |
-| Styling | Tailwind CSS v4 via `@tailwindcss/vite` plugin |
-| Routing | react-router-dom |
-| Animations | framer-motion |
-| Drag & Drop | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities |
-| Icons | lucide-react |
-| PDF Export | html2pdf.js (dynamic import, FE-only, no backend) |
-| State | React Context + useReducer (ResumeContext) |
+## ✨ Features
 
-## Key Architecture Decisions
-- **No backend** — all data is in-memory (React state), importable/exportable as JSON
-- **PDF is rendered from the DOM** — `#resume-preview` element is the source; html2pdf.js clones it
-- **Two output modes**: (1) PDF download, (2) deployable static web portfolio page
-- **Three app views**: `editor` (split: sidebar + preview), `preview` (full resume), `portfolio` (web portfolio)
-- **State shape** lives in `src/types/resume.ts` — `ResumeData` is the root type
-- **Tailwind v4** uses `@import "tailwindcss"` in CSS, NOT `@tailwind base/components/utilities` directives
+- **AI Resume Generation**: Simply type a few sentences describing your experience, and our AI (powered by LangChain and Zod) will instantly generate a perfectly formatted, professional resume for you.
+- **Three Distinct Views**:
+  - `Editor`: Split-pane dark mode editor with a live A4 preview.
+  - `Preview`: Full-page A4 resume view (what you see is what you get for PDF).
+  - `Portfolio`: A deployable, dark-themed web portfolio showcasing your work, timeline, and projects.
+- **PDF Export**: Generate high-quality, pixel-perfect PDFs directly from the browser (no backend required).
+- **Cloud Sync**: Log in with Google to automatically save your resume to the cloud. Your progress is synced securely and available across devices.
+- **Shareable Links**: Generate a public, custom URL to share your live portfolio with recruiters or clients.
+- **Bring Your Own AI**: Connect directly to OpenAI, Anthropic, Google Gemini, or local Ollama instances. API keys never leave your browser.
 
-## Directory Structure
-```
-src/
-  types/resume.ts              # All TypeScript interfaces
-  data/defaultResume.ts        # Sample resume (Alex Johnson)
-  context/ResumeContext.tsx    # Context + useReducer + all Action types
-  hooks/usePdfExport.ts        # PDF export hook (dynamic import of html2pdf.js)
-  components/
-    shared/FormControls.tsx    # Input, Textarea, Button, Divider
-    editor/
-      EditorSidebar.tsx        # Left sidebar with nav rail + section panels
-      PersonalEditor.tsx
-      ExperienceEditor.tsx
-      EducationEditor.tsx
-      SkillsEditor.tsx
-      ProjectsEditor.tsx
-      CertificationsEditor.tsx
-      DesignEditor.tsx         # Theme color + font family pickers
-    preview/
-      ResumePreview.tsx        # A4 white resume (id="resume-preview" for PDF)
-    portfolio/
-      PortfolioView.tsx        # Full-page web portfolio (hero, timeline, projects)
-  App.tsx                      # Mode switcher + top toolbar + routing
-  main.tsx
-  index.css                    # @import "tailwindcss" + CSS variables + scrollbar
-```
+## 🛠️ Tech Stack
 
-## ResumeData Shape
-```ts
-{
-  personal: { name, title, email, phone, location, website, linkedin, github, summary, avatar }
-  experience: WorkExperience[]  // { id, company, role, startDate, endDate, current, location, description, highlights[], technologies[] }
-  education: Education[]        // { id, institution, degree, field, startDate, endDate, gpa, achievements[] }
-  skills: Skill[]               // { id, name, level(1-5), category }
-  projects: Project[]           // { id, name, description, technologies[], liveUrl, githubUrl, highlights[], featured }
-  certifications: Certification[] // { id, name, issuer, date, credentialUrl, expiryDate }
-  themeColor: string            // hex color
-  fontFamily: string
-}
-```
+This project is built using modern frontend technologies:
 
-## Context Actions (ResumeContext)
-- `SET_PERSONAL`, `ADD/UPDATE/DELETE_EXPERIENCE`, `REORDER_EXPERIENCE`
-- `ADD/UPDATE/DELETE_EDUCATION`, `ADD/UPDATE/DELETE_SKILL`
-- `ADD/UPDATE/DELETE_PROJECT`, `ADD/UPDATE/DELETE_CERTIFICATION`
-- `SET_THEME_COLOR`, `SET_FONT_FAMILY`, `LOAD_RESUME`, `RESET`
+- **Framework**: React 18 + TypeScript (Vite)
+- **Styling**: Tailwind CSS v4
+- **State Management**: Redux Toolkit (RTK) & RTK Query
+- **Authentication & DB**: Firebase Auth + Cloud Firestore
+- **AI Integration**: LangChain.js + Zod for strict structured JSON outputs
+- **PDF Generation**: `html2pdf.js` (client-side)
+- **Icons**: `lucide-react`
 
-## PDF Export
-- Hook: `usePdfExport()` → `exportPdf(elementId, options)`
-- Target element: `id="resume-preview"` in `ResumePreview.tsx`
-- html2pdf.js is dynamically imported to avoid SSR issues
-- Settings: A4, portrait, 2x scale, jpeg quality 0.98
+## 🚀 Getting Started
 
-## Design System
-- Dark editor UI: `#0f0f14` bg, `#16161d` sidebar, `#2d2d3d` borders
-- CSS vars: `--editor-bg`, `--sidebar-bg`, `--panel-bg`, `--accent`, `--text-primary`, etc.
-- Resume preview: white bg, clean typography, accent color applied dynamically via inline style
-- Theme colors: Indigo (#6366f1), Violet, Blue, Cyan, Emerald, Rose, Amber, Slate
-- Fonts: Inter, Georgia, Merriweather, Roboto, Lato, Playfair Display
+### Prerequisites
 
-## App Modes (AppMode)
-- `editor`: 3-column layout — EditorSidebar (left) + ResumePreview (center/right)
-- `preview`: Full-screen ResumePreview with download button
-- `portfolio`: Full-page PortfolioView (web-deployable version)
+- Node.js (v18+)
+- A Firebase project (for Auth and Firestore)
 
-## Import/Export
-- Export: JSON download of full `ResumeData` from EditorSidebar
-- Import: JSON file upload → `LOAD_RESUME` action
+### Installation
 
-## Build & Dev
-```bash
-npm run dev      # Vite dev server on localhost:5173
-npm run build    # Production build to dist/
-npm run preview  # Preview production build
-```
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/anuragarwalkar/resume-builder.git
+   cd resume-builder
+   ```
 
-## Deployment
-- Target: GitHub Pages (`anuragarwalkar.github.io`)
-- Build output: `dist/` folder
-- For subfolder deploys, set `base` in `vite.config.ts`
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Linter
-- Oxlint (selected during scaffold, config in `.oxlintrc.json`)
+3. **Configure Environment Variables:**
+   Copy `.env.example` to `.env` and fill in your Firebase configuration:
+   ```bash
+   cp .env.example .env
+   ```
+   Add your Firebase details:
+   ```env
+   VITE_FIREBASE_API_KEY="..."
+   VITE_FIREBASE_AUTH_DOMAIN="..."
+   VITE_FIREBASE_PROJECT_ID="..."
+   VITE_FIREBASE_STORAGE_BUCKET="..."
+   VITE_FIREBASE_MESSAGING_SENDER_ID="..."
+   VITE_FIREBASE_APP_ID="..."
+   ```
 
-## Common Patterns
-- All editor sub-components call `useResume()` directly — no prop drilling
-- Accordion expand/collapse with local `useState` in each editor
-- `id` generation: `\`${type}-${Date.now()}\`` (e.g. `exp-1720000000000`)
-- Skill levels 1-5 map to: Beginner, Elementary, Intermediate, Advanced, Expert
+4. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+## 🏗️ Architecture Highlights
+
+- **Client-Side Processing**: The PDF is rendered directly from the DOM, avoiding complex server-side headless browsers.
+- **Zod + LangChain**: Ensures the AI outputs conform strictly to the application's internal data model (`ResumeData`) via `.withStructuredOutput()`.
+- **Debounced Cloud Saves**: The app utilizes debounced auto-saving to Firestore to prevent write-flooding while maintaining a seamless user experience.
+
+## 📄 License
+
+This project is open-source and available under the [MIT License](LICENSE).
