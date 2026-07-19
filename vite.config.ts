@@ -59,6 +59,9 @@ export default defineConfig({
             if (id.includes('react-quill-new')) {
               return 'react-quill';
             }
+            if (id.includes('@langchain') || id.includes('langchain')) {
+              return 'langchain';
+            }
             return 'vendor'; // all other dependencies
           }
         }

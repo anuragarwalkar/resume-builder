@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import {
   FileEdit,
   Eye,
@@ -11,11 +11,13 @@ import {
   FileText,
   Share2,
   Check,
+  Bot,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useAuth } from '../../context/AuthContext';
+import { useAISettings } from '../../hooks/useAISettings';
 import { NetworkSyncStatus } from './NetworkSyncStatus';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import { ShareModal } from '../shared/ShareModal';
@@ -24,6 +26,10 @@ import { setPublicLink } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
+
+const AISettingsModal = lazy(() =>
+  import('../shared/AISettingsModal').then((m) => ({ default: m.AISettingsModal }))
+);
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
@@ -42,12 +48,15 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const resume = useSelector((state: RootState) => state.resume.data);
   const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user } = useAuth();
+  const { providers, isModalOpen, openSettings } = useAISettings();
   const [downloading, setDownloading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const hasConnectedProvider = providers.some((p) => p.isConnected);
+  const hasProviders = providers.length > 0;
 
   const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
 
@@ -150,6 +159,22 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {/* Login / user avatar */}
         <LoginButton />
 
+        {/* AI Settings */}
+        <button
+          onClick={openSettings}
+          title="AI Model Settings"
+          className="relative w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
+        >
+          <Bot size={14} />
+          {hasProviders && (
+            <span
+              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-[var(--sidebar-bg)] ${
+                hasConnectedProvider ? 'bg-emerald-400' : 'bg-amber-400'
+              }`}
+            />
+          )}
+        </button>
+
         {/* Theme toggle */}
         <button
           onClick={cycleTheme}
@@ -209,6 +234,17 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         initialSuggestion={resume.personal.name}
         currentLink={resume.publicLink}
       />
+      {isModalOpen && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+              <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
+          <AISettingsModal />
+        </Suspense>
+      )}
     </header>
   );
 }

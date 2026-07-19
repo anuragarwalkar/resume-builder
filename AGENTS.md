@@ -29,9 +29,11 @@ It has three modes:
 | Styling | **Tailwind CSS v4** via `@tailwindcss/vite` plugin |
 | Icons | lucide-react (`Github` / `Linkedin` icons do NOT exist — use `src/components/shared/SocialIcons.tsx`) |
 | PDF export | html2pdf.js — **dynamically imported** in `usePdfExport.ts` |
-| State | React Context + `useReducer` — `ResumeContext.tsx` |
+| State | Redux Toolkit (RTK) — `resumeSlice.ts` + `aiSlice.ts`, RTK Query for async |
 | Auth | **Firebase Auth** — Google OAuth popup via `AuthContext.tsx` |
 | Database | **Cloud Firestore** — resume JSON at `users/{uid}/data/resume` |
+| AI integration | **LangChain.js** — `@langchain/openai`, `@langchain/anthropic`, `@langchain/google-genai`, `@langchain/ollama` |
+| AI state | RTK slice (`aiSlice.ts`) — provider configs persisted to `localStorage` |
 | Animations | framer-motion (installed, available) |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable (installed, not yet wired) |
 | Linter | Oxlint (`.oxlintrc.json` at root) |
@@ -53,14 +55,27 @@ anuragarwalkar.github.io/
 │   ├── App.css                      ← Empty (kept for Vite scaffold compat)
 │   │
 │   ├── types/
-│   │   └── resume.ts                ← ALL TypeScript interfaces (ResumeData, WorkExperience, etc.)
+│   │   ├── resume.ts                ← ALL TypeScript interfaces (ResumeData, WorkExperience, etc.)
+│   │   └── ai.ts                    ← AI provider types (AIProviderConfig, AISettingsState, ProviderMeta)
 │   │
 │   ├── data/
-│   │   └── defaultResume.ts         ← Pre-filled sample data (Alex Johnson)
+│   │   ├── defaultResume.ts         ← Pre-filled sample data (Alex Johnson)
+│   │   └── aiProviders.ts           ← Static provider metadata (models, URLs, icons)
+│   │
+│   ├── store/
+│   │   ├── index.ts                 ← Redux store — registers resumeSlice, aiSlice, resumeApi
+│   │   ├── resumeSlice.ts           ← RTK slice for resume data
+│   │   ├── aiSlice.ts               ← RTK slice for AI provider configs (persisted to localStorage)
+│   │   └── resumeApi.ts             ← RTK Query API (Firestore CRUD + public links)
 │   │
 │   ├── firebase/
 │   │   ├── firebaseConfig.ts        ← Firebase app init — exports auth, db, googleProvider
 │   │   └── firestoreService.ts      ← saveResume() / loadResume() — Firestore CRUD
+│   │
+│   ├── services/
+│   │   ├── langchainService.ts      ← LangChain factory, model fetching, test connection (lazy-loaded)
+│   │   ├── aiStorageService.ts      ← localStorage CRUD for AI provider configs
+│   │   └── localSyncService.ts      ← IndexedDB sync for offline resume data
 │   │
 │   ├── context/
 │   │   ├── AuthContext.tsx           ← Firebase Auth provider + useAuth() hook
@@ -69,13 +84,18 @@ anuragarwalkar.github.io/
 │   ├── hooks/
 │   │   ├── usePdfExport.ts           ← exportPdf(elementId, options) — dynamic html2pdf.js import
 │   │   ├── useAutoSave.ts            ← Debounced auto-save to Firestore (1.5s)
-│   │   └── useTheme.ts              ← Theme mode (system/dark/light) with localStorage
+│   │   ├── useTheme.ts              ← Theme mode (system/dark/light) with localStorage
+│   │   ├── useAISettings.ts         ← Container hook for AI provider CRUD + connection testing
+│   │   ├── useAISettingsModal.ts    ← Modal form state, validation, model fetching
+│   │   └── useProviderCard.ts       ← Presentational hook for provider card component
 │   │
 │   └── components/
 │       ├── shared/
 │       │   ├── FormControls.tsx      ← <Input>, <Textarea>, <Button>, <Divider>
 │       │   ├── SocialIcons.tsx       ← <GithubIcon>, <LinkedinIcon> (inline SVG — lucide has no these)
-│       │   └── LoginButton.tsx       ← Google sign-in button + user avatar dropdown
+│       │   ├── LoginButton.tsx       ← Google sign-in button + user avatar dropdown
+│       │   ├── AISettingsModal.tsx   ← AI provider config modal (lazy-loaded via React.lazy)
+│       │   └── ProviderCard.tsx      ← Provider list item with status + edit/delete actions
 │       │
 │       ├── editor/
 │       │   ├── EditorSidebar.tsx     ← Icon nav rail (14px wide) + section panel (288px)
@@ -146,6 +166,25 @@ type EditorSection =
   | 'skills' | 'projects' | 'certifications' | 'design';
 ```
 
+### AI Data Model (`src/types/ai.ts`)
+
+```ts
+type AIProvider = 'openai' | 'anthropic' | 'google' | 'ollama';
+
+interface AIProviderConfig {
+  id; provider: AIProvider; label; apiKey; baseUrl; model;
+  isDefault: boolean; isConnected: boolean;
+}
+
+interface AISettingsState {
+  providers: AIProviderConfig[];
+  activeProviderId: string | null;
+  settingsModalOpen: boolean;
+  availableModels: Record<string, string[]>;   // keyed by "provider:baseUrl"
+  modelsFetching: Record<string, boolean>;
+}
+```
+
 ---
 
 ## 5. State Management (`src/context/ResumeContext.tsx`)
@@ -178,6 +217,19 @@ const { resume, dispatch, saveStatus, dataLoading } = useResume();
 { type: 'LOAD_RESUME',           payload: ResumeData }   // full replace (JSON import)
 { type: 'RESET' }                                        // back to defaultResume
 ```
+
+### AI State (`src/store/aiSlice.ts`)
+
+```ts
+import { useAISettings } from '../hooks/useAISettings';
+const { providers, activeProvider, addProvider, testConnection, fetchModels } = useAISettings();
+```
+
+Actions: `addProvider`, `updateProvider`, `removeProvider`, `setActiveProvider`,
+`setConnectionStatus`, `toggleSettingsModal`, `setAvailableModels`, `setModelsFetching`, `loadProviders`.
+
+All provider configs auto-persist to `localStorage` on every mutation via `aiStorageService.ts`.
+API keys are **never** sent to Firebase — they stay in `localStorage` only.
 
 ---
 
@@ -290,6 +342,12 @@ npm run preview   # Serve dist/ locally
 | `framer-motion` is installed | Not yet applied — available for future animation enhancement |
 | `@dnd-kit/*` is installed | Not yet wired — available for drag-to-reorder experience/projects lists |
 | Build warning: chunk > 500 kB | html2pdf.js chunk — already lazy-loaded, expected and acceptable |
+| LangChain bundle ~1 MB | Lazy-loaded via `React.lazy` + dynamic `import()` — only fetched when AI settings modal opens |
+| AI API keys in localStorage | By design — keys never leave the browser except as direct API calls to providers. Never stored in Firebase. |
+| Ollama requires CORS | Users must start Ollama with `OLLAMA_ORIGINS=*` for browser access |
+| Anthropic browser access | Requires `anthropic-dangerous-direct-browser-access: true` header |
+| AI models auto-fetched | `fetchAvailableModels()` calls each provider's model-list API; falls back to hardcoded list on failure |
+| `@anthropic-ai/sdk` node modules | Build warns about externalized `node:fs`, `node:path` etc. — expected, does not affect runtime |
 | Firebase config must be in `.env` | Copy `.env.example` → `.env` and fill in your Firebase project credentials |
 | Firebase Auth requires a real project | Google OAuth popup won't work without valid Firebase config |
 | Firestore data path | Resume stored at `users/{uid}/data/resume` — one doc per user |
