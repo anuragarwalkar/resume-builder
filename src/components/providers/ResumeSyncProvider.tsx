@@ -145,7 +145,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
           dispatch(setDataLoading(false));
           
           // If we came online and have pending changes, trigger a sync
-          if (hasPendingLocalSync && !isOffline) {
+          if (hasPendingLocalSync && !isOffline && uid) {
             saveResumeMutation({ uid, data: dataToLoad }).catch(console.error);
           }
         } else {
