@@ -12,6 +12,7 @@ import {
   Share2,
   Check,
   Bot,
+  Sparkles,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
@@ -23,12 +24,17 @@ import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import { ShareModal } from '../shared/ShareModal';
 import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
 import { setPublicLink } from '../../store/resumeSlice';
+import { toggleGenerateModal } from '../../store/aiSlice';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
 
 const AISettingsModal = lazy(() =>
   import('../shared/AISettingsModal').then((m) => ({ default: m.AISettingsModal }))
+);
+
+const AIResumeModal = lazy(() =>
+  import('../shared/AIResumeModal').then((m) => ({ default: m.AIResumeModal }))
 );
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
@@ -159,6 +165,18 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {/* Login / user avatar */}
         <LoginButton />
 
+        {/* AI Generate */}
+        {hasProviders && (
+          <button
+            onClick={() => dispatch(toggleGenerateModal(true))}
+            title="Generate Resume with AI"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all cursor-pointer shadow-sm"
+          >
+            <Sparkles size={13} />
+            <span className="hidden sm:inline">AI Generate</span>
+          </button>
+        )}
+
         {/* AI Settings */}
         <button
           onClick={openSettings}
@@ -245,6 +263,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           <AISettingsModal />
         </Suspense>
       )}
+      <Suspense fallback={null}>
+        <AIResumeModal />
+      </Suspense>
     </header>
   );
 }

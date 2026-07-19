@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import type { AIProvider, AIProviderConfig } from '../types/ai';
+import type { ResumeData } from '../types/resume';
 
 /**
  * Creates a LangChain BaseChatModel instance for the given provider config.
@@ -150,4 +152,108 @@ async function fetchOllamaModels(baseUrl: string): Promise<string[]> {
     .map((m: any) => m.name as string)
     .sort();
   return models;
+}
+
+const resumeSchema = z.object({
+  personal: z.object({
+    name: z.string().describe("Full name"),
+    title: z.string().describe("Professional title"),
+    email: z.string().describe("Email address"),
+    phone: z.string().describe("Phone number"),
+    location: z.string().describe("City, State, Country"),
+    website: z.string().describe("Personal website URL"),
+    linkedin: z.string().describe("LinkedIn URL"),
+    github: z.string().describe("GitHub URL"),
+    summary: z.string().describe("Professional summary"),
+    avatar: z.string().optional(),
+  }),
+  experience: z.array(z.object({
+    id: z.string().describe("Unique identifier"),
+    company: z.string(),
+    role: z.string(),
+    startDate: z.string().describe("YYYY-MM"),
+    endDate: z.string().describe("YYYY-MM or Present"),
+    current: z.boolean(),
+    location: z.string(),
+    description: z.string(),
+    highlights: z.array(z.string()).describe("Key achievements"),
+    technologies: z.array(z.string()).describe("Technologies used"),
+  })),
+  education: z.array(z.object({
+    id: z.string().describe("Unique identifier"),
+    institution: z.string(),
+    degree: z.string(),
+    field: z.string(),
+    startDate: z.string().describe("YYYY-MM"),
+    endDate: z.string().describe("YYYY-MM or Present"),
+    gpa: z.string(),
+    achievements: z.array(z.string()),
+  })),
+  skills: z.array(z.object({
+    id: z.string().describe("Unique identifier"),
+    name: z.string(),
+    level: z.number().min(1).max(5).describe("Skill level 1-5"),
+    category: z.string(),
+  })),
+  projects: z.array(z.object({
+    id: z.string().describe("Unique identifier"),
+    name: z.string(),
+    description: z.string(),
+    technologies: z.array(z.string()),
+    liveUrl: z.string(),
+    githubUrl: z.string(),
+    highlights: z.array(z.string()),
+    featured: z.boolean(),
+  })),
+  certifications: z.array(z.object({
+    id: z.string().describe("Unique identifier"),
+    name: z.string(),
+    issuer: z.string(),
+    date: z.string().describe("YYYY-MM"),
+    credentialUrl: z.string(),
+    expiryDate: z.string().describe("YYYY-MM or empty"),
+  })),
+}).describe("A complete professional resume structure");
+
+export async function generateResume(
+  config: AIProviderConfig,
+  promptText: string
+): Promise<Partial<ResumeData>> {
+  const model = await createChatModel(config);
+  
+  try {
+    // Attempt to use structured output (works well with modern OpenAI, Anthropic, Gemini models)
+    if (typeof model.withStructuredOutput === 'function') {
+      const structuredLlm = model.withStructuredOutput(resumeSchema);
+      const result = await structuredLlm.invoke([
+        { role: 'system', content: 'You are an expert resume writer. Generate a highly professional resume based on the following text.' },
+        { role: 'user', content: promptText }
+      ]);
+      return result as Partial<ResumeData>;
+    }
+  } catch (err) {
+    console.warn("Structured output failed or not supported by provider, falling back to JSON parsing", err);
+  }
+
+  // Fallback for providers that don't support .withStructuredOutput() natively
+  const fallbackPrompt = `
+You are an expert resume writer. Generate a highly professional resume based on the following text.
+You MUST output valid JSON matching the following schema. Return ONLY the JSON, without markdown formatting or code blocks.
+
+Schema:
+${JSON.stringify(resumeSchema.shape, null, 2)}
+
+User text:
+${promptText}
+  `;
+
+  const response = await model.invoke(fallbackPrompt);
+  const content = typeof response.content === 'string' ? response.content : JSON.stringify(response.content);
+  
+  try {
+    const cleaned = content.replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();
+    return JSON.parse(cleaned) as Partial<ResumeData>;
+  } catch (err) {
+    throw new Error("Failed to parse AI response as valid JSON.");
+  }
 }

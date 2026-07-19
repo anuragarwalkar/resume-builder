@@ -16,6 +16,9 @@ const initialState: AISettingsState = {
   settingsModalOpen: false,
   availableModels: {},
   modelsFetching: {},
+  generateModalOpen: false,
+  generateStatus: 'idle',
+  generateError: null,
 };
 
 export const aiSlice = createSlice({
@@ -82,6 +85,22 @@ export const aiSlice = createSlice({
       state.providers = loadAIProviders();
       state.activeProviderId = loadActiveProviderId();
     },
+
+    toggleGenerateModal: (state, action: PayloadAction<boolean>) => {
+      state.generateModalOpen = action.payload;
+      if (!action.payload) {
+        state.generateStatus = 'idle';
+        state.generateError = null;
+      }
+    },
+    
+    setGenerateStatus: (state, action: PayloadAction<'idle' | 'generating' | 'success' | 'error'>) => {
+      state.generateStatus = action.payload;
+    },
+    
+    setGenerateError: (state, action: PayloadAction<string | null>) => {
+      state.generateError = action.payload;
+    },
   },
 });
 
@@ -95,6 +114,9 @@ export const {
   setAvailableModels,
   setModelsFetching,
   loadProviders,
+  toggleGenerateModal,
+  setGenerateStatus,
+  setGenerateError,
 } = aiSlice.actions;
 
 export default aiSlice.reducer;

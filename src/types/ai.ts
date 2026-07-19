@@ -20,6 +20,9 @@ export interface AISettingsState {
   settingsModalOpen: boolean;
   availableModels: Record<string, string[]>;
   modelsFetching: Record<string, boolean>;
+  generateModalOpen: boolean;
+  generateStatus: 'idle' | 'generating' | 'success' | 'error';
+  generateError: string | null;
 }
 
 /** Static metadata for each provider type (used in UI) */
