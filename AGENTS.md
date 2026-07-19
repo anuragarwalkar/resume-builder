@@ -190,7 +190,6 @@ const { exportPdf } = usePdfExport();
 await exportPdf('resume-preview', { filename: 'my-resume.pdf' });
 ```
 
-- html2pdf.js is **dynamically imported** (`await import('html2pdf.js')`) — never statically imported.
 - The target element **must be in the DOM** when `exportPdf` is called.
 - Settings: A4, portrait, jpeg quality 0.98, html2canvas scale 2.
 - The `margin`, `image.type`, and `jsPDF.orientation` options use `as const` to satisfy TypeScript types.
@@ -239,7 +238,7 @@ await exportPdf('resume-preview', { filename: 'my-resume.pdf' });
 - **Component Architecture**: Use **container and presentational components** exclusively. Each and every component should have a corresponding custom hook.
 - **Data Sharing & State**: Do not do prop drilling. Use **Redux Toolkit (RTK)** only for data sharing.
 - **Logic Placement**: All business logic and state management should reside in **Redux Toolkit (RTK)** and **RTK Query**, and then be consumed via **custom hooks**.
-
+- **do not use nested if conditions** use early return make code as flat as possible
 ### Code Examples
 
 ```tsx
