@@ -78,8 +78,10 @@ export function MonthPicker({ label, value, onChange, className = '', disabled }
             onChange(`${y}-${m}`);
           }
         }}
-        onChangeRaw={(e: React.FocusEvent<HTMLInputElement>) => {
-           onChange(e.target.value);
+        onChangeRaw={(e: any) => {
+           if (e?.target?.value !== undefined) {
+             onChange(e.target.value);
+           }
         }}
         dateFormat="MM/yyyy"
         showMonthYearPicker

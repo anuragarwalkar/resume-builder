@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
-import { RichTextEditor, Button } from '../shared/FormControls';
+import React, { useState, useEffect, useRef } from 'react';
+import type { ElementType } from 'react';
+import { RichTextEditor } from '../shared/FormControls';
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  as?: keyof JSX.IntrinsicElements;
+  as?: ElementType;
   rich?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -15,7 +16,7 @@ interface Props {
 export function InlineEditor({
   value,
   onChange,
-  as: Tag = 'span' as any,
+  as: Tag = 'span',
   rich = false,
   className = '',
   style,
