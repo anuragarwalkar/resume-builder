@@ -2,9 +2,27 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^node:util$/, replacement: path.resolve(__dirname, 'src/polyfills/util.ts') },
+      { find: /^node:fs\/promises$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:fs$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:path$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:crypto$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:readline$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:child_process$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:stream$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+      { find: /^node:stream\/promises$/, replacement: path.resolve(__dirname, 'src/polyfills/empty.ts') },
+    ],
+  },
   plugins: [
     react(),
     tailwindcss(),
