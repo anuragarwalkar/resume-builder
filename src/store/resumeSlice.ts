@@ -20,18 +20,28 @@ interface ResumeState {
   data: ResumeData;
   dataLoading: boolean;
   saveStatus: SaveStatus;
+  isOffline: boolean;
+  hasUnsyncedChanges: boolean;
 }
 
 const initialState: ResumeState = {
   data: defaultResume,
   dataLoading: true,
   saveStatus: 'idle',
+  isOffline: !navigator.onLine,
+  hasUnsyncedChanges: false,
 };
 
 export const resumeSlice = createSlice({
   name: 'resume',
   initialState,
   reducers: {
+    setIsOffline: (state, action: PayloadAction<boolean>) => {
+      state.isOffline = action.payload;
+    },
+    setHasUnsyncedChanges: (state, action: PayloadAction<boolean>) => {
+      state.hasUnsyncedChanges = action.payload;
+    },
     setDataLoading: (state, action: PayloadAction<boolean>) => {
       state.dataLoading = action.payload;
     },
@@ -146,6 +156,8 @@ export const resumeSlice = createSlice({
 });
 
 export const {
+  setIsOffline,
+  setHasUnsyncedChanges,
   setDataLoading,
   setSaveStatus,
   setPersonal,
@@ -177,3 +189,4 @@ export const {
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;
+

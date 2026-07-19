@@ -8,8 +8,6 @@ import {
   Sun,
   Moon,
   Monitor,
-  Cloud,
-  CloudOff,
   FileText,
   Share2,
   Check,
@@ -18,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useAuth } from '../../context/AuthContext';
-import { SaveStatusIndicator } from './SaveStatusIndicator';
+import { NetworkSyncStatus } from './NetworkSyncStatus';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import { ShareModal } from '../shared/ShareModal';
 import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
@@ -42,7 +40,6 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMode; setMode: (m: AppMode) => void; themeMode: ThemeMode; cycleTheme: () => void }) {
   const dispatch = useDispatch();
   const resume = useSelector((state: RootState) => state.resume.data);
-  const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
   const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
@@ -147,19 +144,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       </nav>
 
       <div className="flex items-center gap-2">
-        {/* Cloud sync status */}
-        {user && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-color)]">
-            {saveStatus === 'saving' ? (
-              <Cloud size={13} className="text-[var(--text-muted)] animate-pulse" />
-            ) : saveStatus === 'error' ? (
-              <CloudOff size={13} className="text-red-400" />
-            ) : (
-              <Cloud size={13} className="text-emerald-400" />
-            )}
-            <SaveStatusIndicator status={saveStatus} />
-          </div>
-        )}
+        {/* Network & Cloud sync status */}
+        {user && <NetworkSyncStatus />}
 
         {/* Login / user avatar */}
         <LoginButton />

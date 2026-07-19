@@ -3,20 +3,43 @@ import type { ResumeData } from '../types/resume';
 
 const RESUME_KEY = 'local_resume_data';
 
+export interface LocalSyncPayload {
+  data: ResumeData;
+  updatedAt: number;
+  isPendingSync: boolean;
+}
+
 export const localSyncService = {
-  async saveLocalResume(data: ResumeData): Promise<void> {
+  async saveLocalResume(data: ResumeData, isPendingSync: boolean = false): Promise<void> {
     try {
-      await set(RESUME_KEY, data);
+      const payload: LocalSyncPayload = {
+        data,
+        updatedAt: Date.now(),
+        isPendingSync,
+      };
+      await set(RESUME_KEY, payload);
     } catch (error) {
       console.error('Failed to save resume locally:', error);
       throw error;
     }
   },
 
-  async loadLocalResume(): Promise<ResumeData | null> {
+  async loadLocalResume(): Promise<LocalSyncPayload | null> {
     try {
-      const data = await get<ResumeData>(RESUME_KEY);
-      return data || null;
+      const payload = await get<LocalSyncPayload | ResumeData>(RESUME_KEY);
+      
+      if (!payload) return null;
+
+      // Handle backwards compatibility for users who have old raw ResumeData in IndexedDB
+      if (!('isPendingSync' in payload)) {
+        return {
+          data: payload as ResumeData,
+          updatedAt: Date.now(),
+          isPendingSync: false,
+        };
+      }
+
+      return payload as LocalSyncPayload;
     } catch (error) {
       console.error('Failed to load local resume:', error);
       return null;
