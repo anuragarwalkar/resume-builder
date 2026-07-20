@@ -4,14 +4,12 @@ import { setThemeColor, setFontFamily, setTemplate } from '../store/resumeSlice'
 import type { RootState } from '../store';
 import type { ResumeTemplate } from '../types/resume';
 
-export const THEME_COLORS = ['#6366f1', '#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#f43f5e', '#f59e0b', '#475569'];
-export const FONTS = ['Inter', 'Ubuntu', 'Georgia', 'Merriweather', 'Roboto', 'Lato', 'Playfair Display'];
-export const TEMPLATES: ResumeTemplate[] = ['modern', 'classic', 'minimal'];
+export type ToolbarMenu = 'colors' | 'fonts' | 'templates' | 'size' | 'layout' | null;
 
 export function useDesignToolbar() {
   const dispatch = useDispatch();
   const resume = useSelector((state: RootState) => state.resume.data);
-  const [activeMenu, setActiveMenu] = useState<'colors' | 'fonts' | 'templates' | null>(null);
+  const [activeMenu, setActiveMenu] = useState<ToolbarMenu>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,7 +27,7 @@ export function useDesignToolbar() {
     };
   }, [activeMenu]);
 
-  const toggleMenu = (menu: 'colors' | 'fonts' | 'templates') => {
+  const toggleMenu = (menu: ToolbarMenu) => {
     setActiveMenu(activeMenu === menu ? null : menu);
   };
 
