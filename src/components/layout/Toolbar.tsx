@@ -129,8 +129,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   ];
 
   return (
-    <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
-      <div className="flex items-center gap-2.5">
+    <header className="min-h-14 h-auto py-2 sm:py-0 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-2">
+      <div className="flex items-center gap-2.5 min-w-fit">
         <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
           <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
         </div>
@@ -141,7 +141,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         </span>
       </div>
 
-      <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
+      <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center md:order-none md:w-auto mt-2 md:mt-0">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -158,7 +158,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         ))}
       </nav>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end order-2 md:order-none">
         {/* Network & Cloud sync status */}
         {user && <NetworkSyncStatus />}
 
