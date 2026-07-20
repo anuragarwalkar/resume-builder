@@ -247,7 +247,7 @@ export function ModernPdfTemplate({ resume }: Props) {
 
   return (
     <Document>
-      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Inter' }]}>
+      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Ubuntu' }]}>
         {/* Header */}
         <View style={[styles.header, { backgroundColor: themeColor }]}>
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
@@ -272,7 +272,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                     <View key="summary" style={styles.section}>
                       <Text style={[styles.sectionHeading, { color: themeColor }]}>Summary</Text>
                       <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
-                      <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
+                      <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                     </View>
                   ) : null;
                 case 'experience':
@@ -302,7 +302,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                             </View>
                             {exp.description && (
                               <View style={{ marginTop: 6 }}>
-                                <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
+                                <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                               </View>
                             )}
                             {exp.technologies.length > 0 && (
@@ -335,7 +335,7 @@ export function ModernPdfTemplate({ resume }: Props) {
                           </View>
                           {proj.description && (
                             <View style={{ marginTop: 4 }}>
-                              <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
+                              <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                             </View>
                           )}
                           {proj.technologies.length > 0 && (

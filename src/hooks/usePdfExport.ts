@@ -55,7 +55,7 @@ export function usePdfExport() {
         }
       };
 
-      const selectedFont = resume.fontFamily || 'Inter';
+      const selectedFont = resume.fontFamily || 'Ubuntu';
       
       if (!registeredFontsSet.has(selectedFont) && fontUrls[selectedFont]) {
         Font.register({

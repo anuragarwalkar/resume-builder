@@ -67,6 +67,11 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   company: {
     fontSize: 9 * scale,
+    fontWeight: 700,
+    marginTop: 2,
+  },
+  issuer: {
+    fontSize: 9 * scale,
     marginTop: 2,
   },
   date: {
@@ -173,7 +178,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
 
   return (
     <Document>
-      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Inter' }]}>
+      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Ubuntu' }]}>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: themeColor }]}>
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
@@ -200,7 +205,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                     <Text style={styles.sectionHeading}>Summary</Text>
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
-                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
+                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                 </View>
               ) : null;
 
@@ -253,7 +258,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </Text>
                       </View>
                       {exp.description && (
-                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
+                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                       )}
                       {exp.technologies.length > 0 && (
                         <View style={styles.technologies}>
@@ -312,7 +317,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                         </View>
                       </View>
                       {proj.description && (
-                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
+                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                       )}
                       {proj.technologies.length > 0 && (
                         <View style={styles.technologies}>
@@ -340,7 +345,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
                       <View style={styles.rowBetween}>
                         <View>
                           <Text style={styles.role}>{c.name}</Text>
-                          <Text style={styles.company}>{c.issuer}</Text>
+                          <Text style={styles.issuer}>{c.issuer}</Text>
                         </View>
                         <Text style={styles.date}>{formatDate(c.date)}</Text>
                       </View>

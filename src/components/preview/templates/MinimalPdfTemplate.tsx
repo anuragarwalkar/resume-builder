@@ -172,7 +172,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
 
   return (
     <Document>
-      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Inter' }]}>
+      <Page size="A4" style={[styles.page, { fontFamily: resume.fontFamily || 'Ubuntu' }]}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.name}>{p.name || 'Your Name'}</Text>
@@ -193,7 +193,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
             case 'summary':
               return p.summary ? (
                 <View key="summary" style={styles.section}>
-                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Inter' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
+                  <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(p.summary)}</Html>
                 </View>
               ) : null;
             
@@ -210,7 +210,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                         </Text>
                         {exp.description && (
                           <View style={styles.descriptionContainer}>
-                            <Html style={{ fontFamily: resume.fontFamily || 'Inter' }} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
+                            <Html style={{ fontFamily: resume.fontFamily || 'Ubuntu' }} stylesheet={htmlStylesheet}>{cleanHtml(exp.description)}</Html>
                           </View>
                         )}
                         {exp.technologies.length > 0 && (
@@ -290,7 +290,7 @@ export function MinimalPdfTemplate({ resume }: Props) {
                       </View>
                       {proj.description && (
                         <View style={styles.descriptionContainer}>
-                          <Html style={{ fontFamily: resume.fontFamily || 'Inter' }} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
+                          <Html style={{ fontFamily: resume.fontFamily || 'Ubuntu' }} stylesheet={htmlStylesheet}>{cleanHtml(proj.description)}</Html>
                         </View>
                       )}
                       {proj.technologies.length > 0 && (
