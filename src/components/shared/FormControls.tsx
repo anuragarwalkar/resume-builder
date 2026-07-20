@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import { Sparkles, Loader2 } from 'lucide-react';
+import { useAISettings } from '../../hooks/useAISettings';
 
 interface RichTextEditorProps {
   label?: string;
@@ -13,27 +15,180 @@ interface RichTextEditorProps {
 }
 
 export function RichTextEditor({ label, value, onChange, placeholder, className = '' }: RichTextEditorProps) {
+  const { activeProvider, openSettings } = useAISettings();
+  const [isEnhancing, setIsEnhancing] = useState(false);
+  const [slashMenu, setSlashMenu] = useState<{ top: number; left: number; index: number } | null>(null);
+  const quillRef = React.useRef<ReactQuill>(null);
+  
+  const rawId = React.useId();
+  const toolbarId = `toolbar-${rawId.replace(/:/g, '')}`;
+
+  const handleEnhance = async () => {
+    if (!activeProvider) {
+      openSettings();
+      return;
+    }
+    
+    const strippedText = value.replace(/<[^>]*>?/gm, '').trim();
+    if (!strippedText) {
+      return;
+    }
+
+    setIsEnhancing(true);
+    setSlashMenu(null);
+    try {
+      const { invokeModel } = await import('../../services/langchainService');
+      const prompt = `You are an expert resume writer. Enhance the following text to sound more professional and impactful for a resume. Fix grammar, improve vocabulary, and structure it well. Output ONLY the enhanced HTML text suitable for a rich text editor. Do not use markdown wrappers like \`\`\`html or \`\`\`, just output raw HTML tags (e.g. <ul>, <li>, <strong>, <em>, <p>). Here is the original text: ${value}`;
+      
+      let enhanced = await invokeModel(activeProvider, prompt);
+      
+      // Clean up markdown wrappers if the model includes them despite instructions
+      enhanced = enhanced.replace(/^```html\n?/i, '').replace(/^```\n?/i, '').replace(/\n?```$/i, '').trim();
+      
+      if (enhanced) {
+        onChange(enhanced);
+      }
+    } catch (err) {
+      console.error("AI enhancement failed:", err);
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+      e.preventDefault();
+      handleEnhance();
+    }
+  };
+
+  const handleChange = (content: string, _delta: any, source: string, editor: any) => {
+    onChange(content);
+    // Hide menu if user types something else while it's open
+    if (slashMenu && source === 'user') {
+      const selection = editor.getSelection();
+      if (selection) {
+        const text = editor.getText(selection.index - 1, 1);
+        if (text !== '/') {
+          setSlashMenu(null);
+        }
+      }
+    }
+  };
+
+  const handleKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setSlashMenu(null);
+      return;
+    }
+    
+    if (e.key === '/') {
+      const editor = quillRef.current?.getEditor();
+      if (editor) {
+        const selection = editor.getSelection();
+        if (selection && selection.index > 0) {
+          const text = editor.getText(selection.index - 1, 1);
+          if (text === '/') {
+            const bounds = editor.getBounds(selection.index);
+            if (bounds) {
+              setSlashMenu({ top: bounds.top + bounds.height + 42, left: bounds.left, index: selection.index });
+            }
+          }
+        }
+      }
+    } else if (e.key === 'Backspace' && slashMenu) {
+      setSlashMenu(null);
+    }
+  };
+
+  const executeSlashCommand = () => {
+    if (slashMenu && quillRef.current) {
+      const editor = quillRef.current.getEditor();
+      editor.deleteText(slashMenu.index - 1, 1);
+      setSlashMenu(null);
+      handleEnhance();
+    }
+  };
+
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex flex-col gap-1 ${className}`} onKeyDown={handleKeyDown} onKeyUp={handleKeyUp}>
       {label && (
-        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
-          {label}
-        </label>
+        <div className="flex justify-between items-center">
+          <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+            {label}
+          </label>
+          <span className="text-[10px] text-slate-500 opacity-60">Cmd+J to Enhance</span>
+        </div>
       )}
-      <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px]">
+      <div className="relative bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px] [&_.ql-editor]:pb-10">
+        <div id={toolbarId}>
+          <span className="ql-formats">
+            <button type="button" className="ql-bold"></button>
+            <button type="button" className="ql-italic"></button>
+            <button type="button" className="ql-underline"></button>
+          </span>
+          <span className="ql-formats">
+            <button type="button" className="ql-list" value="ordered"></button>
+            <button type="button" className="ql-list" value="bullet"></button>
+          </span>
+          <span className="ql-formats">
+            <button type="button" className="ql-clean"></button>
+          </span>
+          <span className="ql-formats">
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); handleEnhance(); }}
+              disabled={isEnhancing}
+              style={{ width: 'auto', padding: '0 8px', display: 'flex', alignItems: 'center', gap: '6px', color: '#6366f1', cursor: 'pointer', transition: 'opacity 0.2s' }}
+              className="hover:opacity-80 disabled:opacity-50"
+              title="Enhance with AI (Cmd+J)"
+            >
+              {isEnhancing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+              <span style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.3px' }}>AI Enhance</span>
+            </button>
+          </span>
+        </div>
         <ReactQuill 
+          ref={quillRef}
           theme="snow" 
           value={value} 
-          onChange={onChange} 
-          placeholder={placeholder}
+          onChange={handleChange} 
+          placeholder={placeholder || 'Type / for AI commands...'}
           modules={{
-            toolbar: [
-              ['bold', 'italic', 'underline'],
-              [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-              ['clean']
-            ]
+            toolbar: `#${toolbarId}`
           }}
         />
+        
+        {/* Floating Action Button (FAB) */}
+        <button
+          type="button"
+          onClick={handleEnhance}
+          disabled={isEnhancing}
+          title="Enhance text with AI (Cmd+J)"
+          className="absolute bottom-3 right-3 bg-[var(--panel-bg)] border border-[var(--border-color)] text-indigo-400 p-2 rounded shadow-md hover:bg-indigo-500/10 hover:text-indigo-300 hover:shadow-lg transition-all z-10 disabled:opacity-50"
+        >
+          {isEnhancing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+        </button>
+
+        {/* Slash Command Menu */}
+        {slashMenu && (
+          <div 
+            className="absolute z-20 bg-[var(--panel-bg)] border border-[var(--border-color)] shadow-xl rounded-md flex flex-col py-1 min-w-[180px] animate-in fade-in zoom-in-95 duration-100"
+            style={{ top: slashMenu.top, left: slashMenu.left }}
+          >
+            <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-[var(--border-color)] mb-1">
+              AI Actions
+            </div>
+            <button
+              type="button"
+              className="flex items-center gap-2 px-3 py-2 hover:bg-indigo-500/10 text-sm text-[var(--text-primary)] text-left transition-colors"
+              onClick={executeSlashCommand}
+            >
+              <Sparkles size={14} className="text-indigo-400" />
+              Enhance with AI
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
