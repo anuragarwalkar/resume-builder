@@ -1,25 +1,19 @@
 import { Palette, Type, LayoutTemplate } from 'lucide-react';
-import { useDispatch, useSelector } from 'react-redux';
-import { setThemeColor, setFontFamily, setTemplate } from '../../store/resumeSlice';
-import type { RootState } from '../../store';
-import type { ResumeTemplate } from '../../types/resume';
-import { useState } from 'react';
-
-const THEME_COLORS = ['#6366f1', '#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#f43f5e', '#f59e0b', '#475569'];
-const FONTS = ['Inter', 'Ubuntu', 'Georgia', 'Merriweather', 'Roboto', 'Lato', 'Playfair Display'];
-const TEMPLATES: ResumeTemplate[] = ['modern', 'classic', 'minimal'];
+import { useDesignToolbar, THEME_COLORS, FONTS, TEMPLATES } from '../../hooks/useDesignToolbar';
 
 export function DesignToolbar() {
-  const dispatch = useDispatch();
-  const resume = useSelector((state: RootState) => state.resume.data);
-  const [activeMenu, setActiveMenu] = useState<'colors' | 'fonts' | 'templates' | null>(null);
-
-  const toggleMenu = (menu: 'colors' | 'fonts' | 'templates') => {
-    setActiveMenu(activeMenu === menu ? null : menu);
-  };
+  const {
+    resume,
+    activeMenu,
+    containerRef,
+    toggleMenu,
+    handleSetTemplate,
+    handleSetThemeColor,
+    handleSetFontFamily,
+  } = useDesignToolbar();
 
   return (
-    <div className="relative z-50">
+    <div className="relative z-50" ref={containerRef}>
       <div className="flex bg-white/90 shadow-sm rounded-xl p-1 gap-1 border border-slate-200">
         
         {/* Templates */}
@@ -36,7 +30,7 @@ export function DesignToolbar() {
               {TEMPLATES.map(t => (
                 <button
                   key={t}
-                  onClick={() => dispatch(setTemplate(t))}
+                  onClick={() => handleSetTemplate(t)}
                   className={`px-3 py-2 text-sm text-left rounded-lg capitalize transition-colors ${resume.template === t ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-600 hover:bg-slate-50'}`}
                 >
                   {t}
@@ -60,7 +54,7 @@ export function DesignToolbar() {
               {THEME_COLORS.map(c => (
                 <button
                   key={c}
-                  onClick={() => dispatch(setThemeColor(c))}
+                  onClick={() => handleSetThemeColor(c)}
                   className="w-5 h-5 rounded-full shadow-sm transition-transform hover:scale-110 flex items-center justify-center"
                   style={{ background: c, boxShadow: resume.themeColor === c ? `0 0 0 2px white, 0 0 0 4px ${c}` : '' }}
                 />
@@ -83,7 +77,7 @@ export function DesignToolbar() {
               {FONTS.map(f => (
                 <button
                   key={f}
-                  onClick={() => dispatch(setFontFamily(f))}
+                  onClick={() => handleSetFontFamily(f)}
                   className={`px-3 py-2 text-sm text-left rounded-lg transition-colors ${resume.fontFamily === f ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-600 hover:bg-slate-50'}`}
                   style={{ fontFamily: f }}
                 >
