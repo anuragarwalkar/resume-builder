@@ -15,7 +15,7 @@ function newEdu(): Education {
     startDate: '',
     endDate: '',
     gpa: '',
-    achievements: [],
+
   };
 }
 
@@ -68,37 +68,7 @@ export function EducationEditor() {
               </div>
               <Input label="GPA (optional)" value={edu.gpa} onChange={(e) => update({ ...edu, gpa: e.target.value })} placeholder="3.8 / 4.0" />
 
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Achievements</label>
-                  <button
-                    onClick={() => update({ ...edu, achievements: [...edu.achievements, ''] })}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
-                  >
-                    <Plus size={12} /> Add
-                  </button>
-                </div>
-                {edu.achievements.map((a, i) => (
-                  <div key={i} className="flex gap-2">
-                    <input
-                      value={a}
-                      onChange={(e) => {
-                        const arr = [...edu.achievements];
-                        arr[i] = e.target.value;
-                        update({ ...edu, achievements: arr });
-                      }}
-                      placeholder={`Achievement ${i + 1}`}
-                      className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-all"
-                    />
-                    <button
-                      onClick={() => update({ ...edu, achievements: edu.achievements.filter((_, j) => j !== i) })}
-                      className="text-slate-600 hover:text-red-400 transition-colors"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
+
 
               <Button
                 variant="danger"

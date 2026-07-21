@@ -140,20 +140,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                       {exp.description && (
                         <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                       )}
-                      {exp.highlights.filter(Boolean).length > 0 && (
-                        <ul className="mt-1.5 flex flex-col gap-1">
-                          {exp.highlights.filter(Boolean).map((h, i) => (
-                            <li key={i} className="text-xs text-gray-600 flex gap-2">
-                              <span className="shrink-0 mt-1.5 w-1 h-1 rounded-full" style={{ background: themeColor }} />
-                              <InlineEditor as="span" value={h} onChange={v => {
-                                const newH = [...exp.highlights];
-                                newH[i] = v;
-                                dispatch(updateExperience({ ...exp, highlights: newH }));
-                              }} isEditable={isEditable} className="[overflow-wrap:anywhere] flex-1" />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+
                       {exp.technologies.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {exp.technologies.map((t, i) => (
@@ -190,20 +177,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                           <InlineEditor as="span" value={edu.degree} onChange={v => dispatch(updateEducation({ ...edu, degree: v }))} isEditable={isEditable} />{edu.field ? <span> in <InlineEditor as="span" value={edu.field} onChange={v => dispatch(updateEducation({ ...edu, field: v }))} isEditable={isEditable} /></span> : ''}
                         </div>
                         {edu.gpa && <div className="text-xs text-gray-500">GPA: <InlineEditor as="span" value={edu.gpa} onChange={v => dispatch(updateEducation({ ...edu, gpa: v }))} isEditable={isEditable} /></div>}
-                        {edu.achievements.filter(Boolean).length > 0 && (
-                          <ul className="mt-1">
-                            {edu.achievements.filter(Boolean).map((a, i) => (
-                              <li key={i} className="text-xs text-gray-600 flex gap-2">
-                                <span className="shrink-0 mt-1.5 w-1 h-1 rounded-full" style={{ background: themeColor }} />
-                                <InlineEditor as="span" value={a} onChange={v => {
-                                  const newA = [...edu.achievements];
-                                  newA[i] = v;
-                                  dispatch(updateEducation({ ...edu, achievements: newA }));
-                                }} isEditable={isEditable} className="[overflow-wrap:anywhere] flex-1" />
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+
                       </div>
                       <div className="text-xs text-gray-500 whitespace-nowrap shrink-0">
                         <InlineEditor as="span" value={formatDate(edu.startDate)} onChange={v => dispatch(updateEducation({ ...edu, startDate: v }))} isEditable={isEditable} /> – <InlineEditor as="span" value={formatDate(edu.endDate)} onChange={v => dispatch(updateEducation({ ...edu, endDate: v }))} isEditable={isEditable} />
@@ -235,20 +209,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                         )}
                       </div>
                       <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
-                      {proj.highlights.filter(Boolean).length > 0 && (
-                        <ul className="mt-1 flex flex-col gap-0.5">
-                          {proj.highlights.filter(Boolean).map((h, i) => (
-                            <li key={i} className="text-xs text-gray-600 flex gap-2">
-                              <span className="shrink-0 mt-1.5 w-1 h-1 rounded-full" style={{ background: themeColor }} />
-                              <InlineEditor as="span" value={h} onChange={v => {
-                                const newH = [...proj.highlights];
-                                newH[i] = v;
-                                dispatch(updateProject({ ...proj, highlights: newH }));
-                              }} isEditable={isEditable} className="[overflow-wrap:anywhere] flex-1" />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+
                       {proj.technologies.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1">
                           {proj.technologies.map((t, i) => (

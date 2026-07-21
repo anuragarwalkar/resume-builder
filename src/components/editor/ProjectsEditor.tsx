@@ -14,7 +14,7 @@ function newProject(): Project {
     technologies: [],
     liveUrl: '',
     githubUrl: '',
-    highlights: [],
+
     featured: false,
   };
 }
@@ -76,37 +76,7 @@ export function ProjectsEditor() {
               <Input label="Live URL" type="url" value={proj.liveUrl} onChange={(e) => update({ ...proj, liveUrl: e.target.value })} placeholder="https://project.com" />
               <Input label="GitHub URL" type="url" value={proj.githubUrl} onChange={(e) => update({ ...proj, githubUrl: e.target.value })} placeholder="https://github.com/..." />
 
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Highlights</label>
-                  <button
-                    onClick={() => update({ ...proj, highlights: [...proj.highlights, ''] })}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
-                  >
-                    <Plus size={12} /> Add
-                  </button>
-                </div>
-                {proj.highlights.map((h, i) => (
-                  <div key={i} className="flex gap-2">
-                    <input
-                      value={h}
-                      onChange={(e) => {
-                        const arr = [...proj.highlights];
-                        arr[i] = e.target.value;
-                        update({ ...proj, highlights: arr });
-                      }}
-                      placeholder="Project highlight..."
-                      className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-all"
-                    />
-                    <button
-                      onClick={() => update({ ...proj, highlights: proj.highlights.filter((_, j) => j !== i) })}
-                      className="text-slate-600 hover:text-red-400 transition-colors"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
+
 
               <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
                 <input

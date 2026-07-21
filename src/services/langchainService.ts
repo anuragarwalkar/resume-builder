@@ -176,7 +176,7 @@ const resumeSchema = z.object({
     current: z.boolean(),
     location: z.string(),
     description: z.string(),
-    highlights: z.array(z.string()).describe("Key achievements"),
+
     technologies: z.array(z.string()).describe("Technologies used"),
   })),
   education: z.array(z.object({
@@ -187,7 +187,7 @@ const resumeSchema = z.object({
     startDate: z.string().describe("YYYY-MM"),
     endDate: z.string().describe("YYYY-MM or Present"),
     gpa: z.string(),
-    achievements: z.array(z.string()),
+
   })),
   skills: z.array(z.object({
     id: z.string().describe("Unique identifier"),
@@ -202,7 +202,7 @@ const resumeSchema = z.object({
     technologies: z.array(z.string()),
     liveUrl: z.string(),
     githubUrl: z.string(),
-    highlights: z.array(z.string()),
+
     featured: z.boolean(),
   })),
   certifications: z.array(z.object({

@@ -20,7 +20,7 @@ export interface WorkExperience {
   current: boolean;
   location: string;
   description: string;
-  highlights: string[];
+
   technologies: string[];
 }
 
@@ -32,7 +32,7 @@ export interface Education {
   startDate: string;
   endDate: string;
   gpa: string;
-  achievements: string[];
+
 }
 
 export interface Skill {
@@ -49,7 +49,7 @@ export interface Project {
   technologies: string[];
   liveUrl: string;
   githubUrl: string;
-  highlights: string[];
+
   featured: boolean;
 }
 

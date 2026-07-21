@@ -220,19 +220,7 @@ export function PortfolioView({ resume }: Props) {
                       <div className="text-xs md:text-sm text-slate-400 leading-relaxed mt-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: exp.description }} />
                     )}
 
-                    {exp.highlights.filter(Boolean).length > 0 && (
-                      <ul className="mt-4 flex flex-col gap-2">
-                        {exp.highlights.filter(Boolean).map((h, i) => (
-                          <li key={i} className="flex gap-3 text-xs md:text-sm text-slate-300 break-words">
-                            <span
-                              className="shrink-0 w-1.5 h-1.5 rounded-full mt-2"
-                              style={{ background: themeColor }}
-                            />
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+
 
                     {exp.technologies.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 md:gap-2 mt-5">
@@ -326,16 +314,7 @@ export function PortfolioView({ resume }: Props) {
                   </div>
                   <h3 className="text-base md:text-lg font-bold text-white mb-2 pr-20 break-words">{proj.name}</h3>
                   <div className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: proj.description }} />
-                  {proj.highlights.filter(Boolean).length > 0 && (
-                    <ul className="mb-4 flex flex-col gap-1.5">
-                      {proj.highlights.filter(Boolean).slice(0, 3).map((h, i) => (
-                        <li key={i} className="flex gap-2 text-[11px] md:text-xs text-slate-400 break-words">
-                          <span className="w-1 h-1 rounded-full mt-1.5 shrink-0" style={{ background: themeColor }} />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+
                   <div className="flex flex-wrap gap-1.5 md:gap-2 mb-4">
                     {proj.technologies.map((t) => (
                       <span
@@ -434,16 +413,7 @@ export function PortfolioView({ resume }: Props) {
                   {edu.gpa && <span className="hidden sm:inline">· GPA: {edu.gpa}</span>}
                   {edu.gpa && <span className="sm:hidden w-full mt-1">GPA: {edu.gpa}</span>}
                 </div>
-                {edu.achievements.filter(Boolean).length > 0 && (
-                  <ul className="flex flex-col gap-1.5 mt-2">
-                    {edu.achievements.filter(Boolean).map((a, i) => (
-                      <li key={i} className="flex gap-2 text-[11px] md:text-xs text-slate-400 break-words">
-                        <span className="w-1 h-1 rounded-full mt-1.5 shrink-0" style={{ background: themeColor }} />
-                        {a}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+
               </div>
             ))}
           </div>

@@ -33,7 +33,6 @@ function newExp(): WorkExperience {
     current: false,
     location: '',
     description: '',
-    highlights: [],
     technologies: [],
   };
 }
@@ -67,15 +66,7 @@ function SortableExpCard({
     zIndex: isDragging ? 10 : undefined,
   };
 
-  const setHighlight = (idx: number, val: string) => {
-    const h = [...exp.highlights];
-    h[idx] = val;
-    onUpdate({ ...exp, highlights: h });
-  };
 
-  const addHighlight = () => onUpdate({ ...exp, highlights: [...exp.highlights, ''] });
-  const removeHighlight = (idx: number) =>
-    onUpdate({ ...exp, highlights: exp.highlights.filter((_, i) => i !== idx) });
 
   return (
     <div
@@ -141,27 +132,7 @@ function SortableExpCard({
             placeholder="Brief overview of your role and responsibilities..."
           />
 
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Key Achievements</label>
-              <button onClick={addHighlight} className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                <Plus size={12} /> Add
-              </button>
-            </div>
-            {exp.highlights.map((h, idx) => (
-              <div key={idx} className="flex gap-2">
-                <input
-                  value={h}
-                  onChange={(e) => setHighlight(idx, e.target.value)}
-                  placeholder={`Achievement ${idx + 1}`}
-                  className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 transition-all"
-                />
-                <button onClick={() => removeHighlight(idx)} className="text-slate-600 hover:text-red-400 transition-colors">
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            ))}
-          </div>
+
 
           <div>
             <CommaInput
