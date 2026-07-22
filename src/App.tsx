@@ -22,7 +22,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-      <Route path="/p/:linkId" element={<PublicResumeView />} />
+      <Route path="/s/:linkId" element={<PublicResumeView />} />
     </Routes>
   );
 }

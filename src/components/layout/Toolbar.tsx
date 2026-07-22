@@ -80,7 +80,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
     try {
       const result = await generatePublicLink({ uid: user.uid, customLinkId: customLink }).unwrap();
       dispatch(setPublicLink(result));
-      const url = `${window.location.origin}/p/${result}`;
+      const url = `${window.location.origin}/s/${result}`;
       navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
