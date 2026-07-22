@@ -3,7 +3,7 @@ import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addEducation, updateEducation, deleteEducation } from '../../store/resumeSlice';
-import { Input, Button, MonthPicker } from '../shared/FormControls';
+import { Input, Button, MonthPicker, RichTextEditor } from '../shared/FormControls';
 import type { Education } from '../../types/resume';
 
 function newEdu(): Education {
@@ -15,7 +15,7 @@ function newEdu(): Education {
     startDate: '',
     endDate: '',
     gpa: '',
-
+    description: '',
   };
 }
 
@@ -68,8 +68,12 @@ export function EducationEditor() {
               </div>
               <Input label="GPA (optional)" value={edu.gpa} onChange={(e) => update({ ...edu, gpa: e.target.value })} placeholder="3.8 / 4.0" />
 
-
-
+              <RichTextEditor
+                label="Description"
+                value={edu.description}
+                onChange={(val) => update({ ...edu, description: val })}
+                placeholder="Brief overview of your studies..."
+              />
               <Button
                 variant="danger"
                 size="sm"

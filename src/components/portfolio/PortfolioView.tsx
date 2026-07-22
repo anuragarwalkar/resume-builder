@@ -413,6 +413,9 @@ export function PortfolioView({ resume }: Props) {
                   {edu.gpa && <span className="hidden sm:inline">· GPA: {edu.gpa}</span>}
                   {edu.gpa && <span className="sm:hidden w-full mt-1">GPA: {edu.gpa}</span>}
                 </div>
+                {edu.description && (
+                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: edu.description }} />
+                )}
 
               </div>
             ))}

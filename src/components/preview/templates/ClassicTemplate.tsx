@@ -177,6 +177,9 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                           <InlineEditor as="span" value={edu.degree} onChange={v => dispatch(updateEducation({ ...edu, degree: v }))} isEditable={isEditable} />{edu.field ? <span> in <InlineEditor as="span" value={edu.field} onChange={v => dispatch(updateEducation({ ...edu, field: v }))} isEditable={isEditable} /></span> : ''}
                         </div>
                         {edu.gpa && <div className="text-xs text-gray-500">GPA: <InlineEditor as="span" value={edu.gpa} onChange={v => dispatch(updateEducation({ ...edu, gpa: v }))} isEditable={isEditable} /></div>}
+                        {edu.description && (
+                          <InlineEditor as="div" rich value={edu.description} onChange={v => dispatch(updateEducation({ ...edu, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                        )}
 
                       </div>
                       <div className="text-xs text-gray-500 whitespace-nowrap shrink-0">

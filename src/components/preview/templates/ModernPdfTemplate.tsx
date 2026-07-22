@@ -420,6 +420,11 @@ export function ModernPdfTemplate({ resume }: Props) {
                             {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
                           </Text>
                           {edu.gpa && <Text style={styles.eduDate}>GPA: {edu.gpa}</Text>}
+                          {edu.description && (
+                            <View style={{ marginTop: 2 }}>
+                              <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(edu.description)}</Html>
+                            </View>
+                          )}
                         </View>
                       ))}
                     </View>

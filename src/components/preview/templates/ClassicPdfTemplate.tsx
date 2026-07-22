@@ -295,6 +295,9 @@ export function ClassicPdfTemplate({ resume }: Props) {
                           {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
                         </Text>
                       </View>
+                      {edu.description && (
+                        <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(edu.description)}</Html>
+                      )}
                     </View>
                   ))}
                 </View>

@@ -187,7 +187,7 @@ const resumeSchema = z.object({
     startDate: z.string().describe("YYYY-MM"),
     endDate: z.string().describe("YYYY-MM or Present"),
     gpa: z.string(),
-
+    description: z.string().describe("Description of studies"),
   })),
   skills: z.array(z.object({
     id: z.string().describe("Unique identifier"),

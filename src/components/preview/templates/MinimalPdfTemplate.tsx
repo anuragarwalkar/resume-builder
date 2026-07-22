@@ -242,6 +242,11 @@ export function MinimalPdfTemplate({ resume }: Props) {
                           {edu.degree}{edu.field ? ` · ${edu.field}` : ''}
                           {edu.gpa ? ` · GPA ${edu.gpa}` : ''}
                         </Text>
+                        {edu.description && (
+                          <View style={styles.descriptionContainer}>
+                            <Html style={{ fontFamily: resume.fontFamily || 'Ubuntu' }} stylesheet={htmlStylesheet}>{cleanHtml(edu.description)}</Html>
+                          </View>
+                        )}
                       </View>
                       <View style={styles.expRight}>
                         <Text style={styles.date}>{formatDate(edu.startDate)}</Text>
