@@ -1,18 +1,21 @@
 # zapCV — AI-Powered Resume & Portfolio Builder
 
-zapCV is a completely free, highly customizable, and powerful professional CV and resume builder. It allows you to create, customize, and share your live CV as well as a professional web portfolio instantly.
+zapCV is a completely free, highly customizable, and powerful professional AI-driven CV and resume builder. It allows you to instantly generate and improve your resume using your preferred AI models (OpenAI, Anthropic, Gemini, or local Ollama). You can seamlessly edit your resume offline, export pixel-perfect PDFs, or share it as a live professional web portfolio.
 
 ## ✨ Features
 
-- **AI Resume Generation**: Simply type a few sentences describing your experience, and our AI (powered by LangChain and Zod) will instantly generate a perfectly formatted, professional resume for you.
+- **AI Resume Generation & Enhancement**: 
+  - Generate a perfectly formatted resume from scratch just by describing your experience.
+  - Smart content generation and improvement for summaries, work experience bullet points, and more (powered by LangChain and Zod).
+- **Bring Your Own AI**: Connect directly to OpenAI, Anthropic, Google Gemini, or run entirely locally with Ollama. API keys never leave your browser.
+- **Offline-First Architecture**: Work on your resume seamlessly without an internet connection. Your data is saved locally via IndexedDB and syncs to the cloud automatically when you're back online.
 - **Three Distinct Views**:
   - `Editor`: Split-pane dark mode editor with a live A4 preview.
   - `Preview`: Full-page A4 resume view (what you see is what you get for PDF).
   - `Portfolio`: A deployable, dark-themed web portfolio showcasing your work, timeline, and projects.
 - **PDF Export**: Generate high-quality, pixel-perfect PDFs directly from the browser (no backend required).
 - **Cloud Sync**: Log in with Google to automatically save your resume to the cloud. Your progress is synced securely and available across devices.
-- **Shareable Links**: Generate a public, custom URL to share your live portfolio with recruiters or clients.
-- **Bring Your Own AI**: Connect directly to OpenAI, Anthropic, Google Gemini, or local Ollama instances. API keys never leave your browser.
+- **Shareable Live Portfolio**: Generate a public, custom URL to instantly share your live portfolio web page with recruiters or clients.
 
 ## 🛠️ Tech Stack
 
