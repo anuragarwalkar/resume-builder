@@ -9,8 +9,9 @@ import type {
   Certification,
   FontSize,
   SkillsDisplayStyle,
-  SectionId,
   ResumeTemplate,
+  CustomSection,
+  CustomSectionItem,
 } from '../types/resume';
 import { defaultResume } from '../data/defaultResume';
 
@@ -114,6 +115,47 @@ export const resumeSlice = createSlice({
     deleteCertification: (state, action: PayloadAction<string>) => {
       state.data.certifications = state.data.certifications.filter((c) => c.id !== action.payload);
     },
+    addCustomSection: (state, action: PayloadAction<CustomSection>) => {
+      state.data.customSections.push(action.payload);
+      state.data.sectionOrder.push(action.payload.id);
+    },
+    updateCustomSection: (state, action: PayloadAction<CustomSection>) => {
+      const index = state.data.customSections.findIndex((s) => s.id === action.payload.id);
+      if (index !== -1) {
+        state.data.customSections[index] = action.payload;
+      }
+    },
+    deleteCustomSection: (state, action: PayloadAction<string>) => {
+      state.data.customSections = state.data.customSections.filter((s) => s.id !== action.payload);
+      state.data.sectionOrder = state.data.sectionOrder.filter((id) => id !== action.payload);
+    },
+    addCustomItem: (state, action: PayloadAction<{ sectionId: string; item: CustomSectionItem }>) => {
+      const section = state.data.customSections.find((s) => s.id === action.payload.sectionId);
+      if (section) {
+        section.items.push(action.payload.item);
+      }
+    },
+    updateCustomItem: (state, action: PayloadAction<{ sectionId: string; item: CustomSectionItem }>) => {
+      const section = state.data.customSections.find((s) => s.id === action.payload.sectionId);
+      if (section) {
+        const index = section.items.findIndex((i) => i.id === action.payload.item.id);
+        if (index !== -1) {
+          section.items[index] = action.payload.item;
+        }
+      }
+    },
+    deleteCustomItem: (state, action: PayloadAction<{ sectionId: string; itemId: string }>) => {
+      const section = state.data.customSections.find((s) => s.id === action.payload.sectionId);
+      if (section) {
+        section.items = section.items.filter((i) => i.id !== action.payload.itemId);
+      }
+    },
+    reorderCustomItems: (state, action: PayloadAction<{ sectionId: string; items: CustomSectionItem[] }>) => {
+      const section = state.data.customSections.find((s) => s.id === action.payload.sectionId);
+      if (section) {
+        section.items = action.payload.items;
+      }
+    },
     setThemeColor: (state, action: PayloadAction<string>) => {
       state.data.themeColor = action.payload;
     },
@@ -129,7 +171,7 @@ export const resumeSlice = createSlice({
     setTemplate: (state, action: PayloadAction<ResumeTemplate>) => {
       state.data.template = action.payload;
     },
-    reorderSections: (state, action: PayloadAction<SectionId[]>) => {
+    reorderSections: (state, action: PayloadAction<string[]>) => {
       state.data.sectionOrder = action.payload;
     },
     setPublicLink: (state, action: PayloadAction<string>) => {
@@ -146,6 +188,7 @@ export const resumeSlice = createSlice({
         skills: incoming.skills || [],
         projects: incoming.projects || [],
         certifications: incoming.certifications || [],
+        customSections: incoming.customSections || [],
         sectionOrder: incoming.sectionOrder || defaultResume.sectionOrder,
       };
     },
@@ -177,6 +220,13 @@ export const {
   addCertification,
   updateCertification,
   deleteCertification,
+  addCustomSection,
+  updateCustomSection,
+  deleteCustomSection,
+  addCustomItem,
+  updateCustomItem,
+  deleteCustomItem,
+  reorderCustomItems,
   setThemeColor,
   setFontFamily,
   setFontSize,

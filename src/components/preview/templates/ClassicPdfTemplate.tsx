@@ -357,8 +357,49 @@ export function ClassicPdfTemplate({ resume }: Props) {
                 </View>
               ) : null;
 
-            default:
+            default: {
+              const customSection = resume.customSections?.find(s => s.id === sectionId);
+              if (customSection && customSection.items.length > 0) {
+                return (
+                  <View key={customSection.id} style={styles.section}>
+                    <View style={styles.sectionHeadingContainer}>
+                      <Text style={styles.sectionHeading}>{customSection.name}</Text>
+                      <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                    </View>
+                    {customSection.items.map((item) => (
+                      <View key={item.id} style={styles.experienceItem} wrap={false}>
+                        {(item.title || item.subtitle || item.startDate || item.endDate) && (
+                          <View style={styles.rowBetween}>
+                            <View>
+                              {item.title && <Text style={styles.role}>{item.title}</Text>}
+                              {item.subtitle && <Text style={[styles.company, { color: themeColor }]}>{item.subtitle}</Text>}
+                            </View>
+                            {(item.startDate || item.endDate) && (
+                              <Text style={styles.date}>
+                                {formatDate(item.startDate)} {item.endDate ? `– ${formatDate(item.endDate)}` : ''}
+                              </Text>
+                            )}
+                          </View>
+                        )}
+                        {item.description && (
+                          <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(item.description)}</Html>
+                        )}
+                        {item.pills && item.pills.length > 0 && (
+                          <View style={styles.technologies}>
+                            {item.pills.map((pill) => (
+                              <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                                {pill}
+                              </Text>
+                            ))}
+                          </View>
+                        )}
+                      </View>
+                    ))}
+                  </View>
+                );
+              }
               return null;
+            }
           }
         })}
       </Page>

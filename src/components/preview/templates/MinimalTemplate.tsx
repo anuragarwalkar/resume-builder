@@ -2,7 +2,7 @@ import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { GithubIcon, LinkedinIcon } from '../../shared/SocialIcons';
 import { InlineEditor } from '../InlineEditor';
-import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill } from '../../../store/resumeSlice';
+import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
 import type { ResumeData } from '../../../types/resume';
 
 interface Props {
@@ -265,8 +265,64 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
               </section>
             ) : null;
 
-          default:
+          default: {
+            const customSection = resume.customSections?.find(s => s.id === sectionId);
+            if (customSection && customSection.items.length > 0) {
+              return (
+                <section key={customSection.id} className="mb-7">
+                  <h3
+                    className="text-[10px] font-bold uppercase tracking-[0.2em] mb-4"
+                    style={{ color: themeColor }}
+                  >
+                    <InlineEditor as="span" value={customSection.name} onChange={v => dispatch(updateCustomSection({ ...customSection, name: v }))} isEditable={isEditable} />
+                  </h3>
+                  <div className="flex flex-col gap-5">
+                    {customSection.items.map((item) => (
+                      <div key={item.id} className="grid grid-cols-[1fr_auto] gap-x-6">
+                        <div>
+                          <div className="text-sm font-semibold text-gray-800">
+                            <InlineEditor as="div" value={item.title} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, title: v } }))} isEditable={isEditable} />
+                          </div>
+                          {item.subtitle && (
+                            <div className="text-xs text-gray-400 mt-0.5">
+                              <InlineEditor as="span" value={item.subtitle} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, subtitle: v } }))} isEditable={isEditable} />
+                            </div>
+                          )}
+                          {item.description && (
+                            <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-500 mt-1.5 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                          )}
+                          {item.pills && item.pills.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {item.pills.map((pill, i) => (
+                                <span
+                                  key={i}
+                                  className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
+                                  style={{ borderColor: `${themeColor}40`, color: themeColor }}
+                                >
+                                  <InlineEditor as="span" value={pill} onChange={v => {
+                                    const newPills = [...item.pills!];
+                                    newPills[i] = v;
+                                    dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, pills: newPills } }));
+                                  }} isEditable={isEditable} />
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        {(item.startDate || item.endDate) && (
+                          <div className="text-[10px] text-gray-400 whitespace-nowrap text-right pt-0.5">
+                            <InlineEditor as="div" value={formatDate(item.startDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, startDate: v } }))} isEditable={isEditable} />
+                            {item.endDate && <><br /><InlineEditor as="div" value={formatDate(item.endDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, endDate: v } }))} isEditable={isEditable} /></>}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            }
             return null;
+          }
         }
       })}
     </div>

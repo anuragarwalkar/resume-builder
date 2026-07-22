@@ -30,7 +30,7 @@ function formatDate(dateStr: string) {
 }
 
 export function PortfolioView({ resume }: Props) {
-  const { personal: p, experience, education, skills, projects, certifications, themeColor, fontFamily } = resume;
+  const { personal: p, experience, education, skills, projects, certifications, customSections, themeColor, fontFamily } = resume;
   const contactRef = useRef<HTMLElement>(null);
 
   const skillCategories = [...new Set(skills.map((s) => s.category))];
@@ -457,6 +457,58 @@ export function PortfolioView({ resume }: Props) {
           </div>
         </section>
       )}
+
+      {/* ── CUSTOM SECTIONS ── */}
+      {customSections?.map((section) => section.items.length > 0 && (
+        <section key={section.id} className="py-16 md:py-24 px-4 md:px-6 max-w-5xl mx-auto">
+          <div className="flex items-center gap-3 mb-10 md:mb-14">
+            <div className="p-2 rounded-xl" style={{ background: bgLight }}>
+              <div className="w-5 h-5 rounded" style={{ background: themeColor, opacity: 0.8 }} />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-white">{section.name}</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            {section.items.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white/3 border border-white/8 rounded-2xl p-5 md:p-6"
+              >
+                {item.title && (
+                  <div className="text-lg md:text-xl font-bold text-white mb-1 break-words">{item.title}</div>
+                )}
+                {item.subtitle && (
+                  <div className="text-xs md:text-sm font-semibold mb-1" style={{ color: themeColor }}>
+                    {item.subtitle}
+                  </div>
+                )}
+                {(item.startDate || item.endDate) && (
+                  <div className="text-[11px] md:text-xs text-slate-500 flex flex-wrap items-center gap-1 mb-3">
+                    <span className="flex items-center gap-1">
+                      <Calendar size={11} /> {formatDate(item.startDate)} {item.endDate ? `– ${formatDate(item.endDate)}` : ''}
+                    </span>
+                  </div>
+                )}
+                {item.description && (
+                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: item.description }} />
+                )}
+                {item.pills && item.pills.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {item.pills.map((pill, i) => (
+                      <span
+                        key={i}
+                        className="px-2.5 py-1 rounded-full text-xs font-medium border bg-white/5 shadow-sm transition-colors hover:bg-white/10"
+                        style={{ borderColor: `${themeColor}40`, color: themeColor }}
+                      >
+                        {pill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {/* ── CONTACT FOOTER ── */}
       <section

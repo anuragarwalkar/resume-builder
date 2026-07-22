@@ -10,8 +10,9 @@ import {
   ChevronRight,
   Upload,
   Download,
+  LayoutGrid,
 } from 'lucide-react';
-import type { EditorSection, ResumeData } from '../../types/resume';
+import type { ResumeData } from '../../types/resume';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { loadResumeData } from '../../store/resumeSlice';
@@ -21,10 +22,14 @@ import { EducationEditor } from './EducationEditor';
 import { SkillsEditor } from './SkillsEditor';
 import { ProjectsEditor } from './ProjectsEditor';
 import { CertificationsEditor } from './CertificationsEditor';
+import { CustomSectionsEditor } from './CustomSectionsEditor';
 import { DesignEditor } from './DesignEditor';
 
+// Update EditorSection type locally if needed or rely on string typing.
+// To avoid TS errors for sectionComponents, we use string keys.
+
 interface SectionMeta {
-  id: EditorSection;
+  id: string; // Changed from EditorSection to string
   label: string;
   icon: React.ReactNode;
   count?: (r: ResumeData) => number | undefined;
@@ -62,10 +67,16 @@ const sections: SectionMeta[] = [
     icon: <Award size={15} />,
     count: (r) => r.certifications.length,
   },
+  {
+    id: 'customSections',
+    label: 'Custom Sections',
+    icon: <LayoutGrid size={15} />,
+    count: (r) => r.customSections?.length,
+  },
   { id: 'design', label: 'Design', icon: <Palette size={15} /> },
 ];
 
-const sectionComponents: Record<EditorSection, React.ReactNode> = {
+const sectionComponents: Record<string, React.ReactNode> = {
   personal: <PersonalEditor />,
   summary: null,
   experience: <ExperienceEditor />,
@@ -73,11 +84,12 @@ const sectionComponents: Record<EditorSection, React.ReactNode> = {
   skills: <SkillsEditor />,
   projects: <ProjectsEditor />,
   certifications: <CertificationsEditor />,
+  customSections: <CustomSectionsEditor />,
   design: <DesignEditor />,
 };
 
 export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
-  const [active, setActive] = useState<EditorSection>('personal');
+  const [active, setActive] = useState<string>('personal');
   const resume = useSelector((state: RootState) => state.resume.data);
   const dispatch = useDispatch();
 

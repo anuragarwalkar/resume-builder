@@ -2,7 +2,7 @@ import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { GithubIcon, LinkedinIcon } from '../../shared/SocialIcons';
 import { InlineEditor } from '../InlineEditor';
-import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill } from '../../../store/resumeSlice';
+import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
 import type { ResumeData } from '../../../types/resume';
 
 interface Props {
@@ -37,7 +37,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
   const { personal: p, experience, education, skills, projects, certifications, themeColor, fontFamily } = resume;
   const dispatch = useDispatch();
   const skillCategories = [...new Set(skills.map((s) => s.category))];
-  
+
   const setP = (field: string, val: string) => dispatch(setPersonal({ [field]: val }));
 
   return (
@@ -152,7 +152,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                     ))}
                   </section>
                 ) : null;
-              
+
               case 'education':
                 return education.length > 0 ? (
                   <section key="education">
@@ -175,7 +175,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                     ))}
                   </section>
                 ) : null;
-              
+
               case 'certifications':
                 return certifications.length > 0 ? (
                   <section key="certifications">
@@ -191,7 +191,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                     ))}
                   </section>
                 ) : null;
-              
+
               default:
                 return null;
             }
@@ -200,7 +200,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
 
         {/* Left column — main content */}
         <div className="flex-1 min-w-0 overflow-hidden px-8 py-7 flex flex-col gap-6">
-          {resume.sectionOrder.filter(id => ['summary', 'experience', 'projects'].includes(id)).map((sectionId) => {
+          {resume.sectionOrder.filter(id => ['summary', 'experience', 'projects'].includes(id) || id.startsWith('custom-')).map((sectionId) => {
             switch (sectionId) {
               case 'summary':
                 return p.summary ? (
@@ -311,11 +311,11 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   className="px-1.5 py-0.5 rounded text-[10px] font-medium"
                                   style={{ background: `${themeColor}15`, color: themeColor }}
                                 >
-                                    <InlineEditor as="span" value={t} onChange={v => {
-                                      const newT = [...proj.technologies];
-                                      newT[i] = v;
-                                      dispatch(updateProject({ ...proj, technologies: newT }));
-                                    }} isEditable={isEditable} />
+                                  <InlineEditor as="span" value={t} onChange={v => {
+                                    const newT = [...proj.technologies];
+                                    newT[i] = v;
+                                    dispatch(updateProject({ ...proj, technologies: newT }));
+                                  }} isEditable={isEditable} />
                                 </span>
                               ))}
                             </div>
@@ -325,8 +325,73 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                     </div>
                   </section>
                 ) : null;
-              default:
+              default: {
+                const customSection = resume.customSections?.find(s => s.id === sectionId);
+                if (customSection && customSection.items.length > 0) {
+                  return (
+                    <section key={customSection.id}>
+                      <h3 className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: themeColor }}>
+                        <InlineEditor as="span" value={customSection.name} onChange={v => dispatch(updateCustomSection({ ...customSection, name: v }))} isEditable={isEditable} />
+                      </h3>
+                      <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
+                      <div className="flex flex-col gap-5">
+                        {customSection.items.map((item) => (
+                          <div key={item.id} className="flex gap-4">
+                            <div className="flex flex-col items-center w-[10px] shrink-0">
+                              <div
+                                className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5"
+                                style={{ borderColor: themeColor }}
+                              />
+                              <div className="w-0.5 flex-1 mt-1" style={{ background: `${themeColor}40` }} />
+                            </div>
+                            <div className="flex-1 pb-4">
+                              {(item.title || item.subtitle || item.startDate || item.endDate) && (
+                                <div className="flex justify-between gap-2 w-full">
+                                  <div className="min-w-0 flex-1">
+                                    {item.title && <InlineEditor as="div" value={item.title} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, title: v } }))} isEditable={isEditable} className="text-sm font-bold text-gray-800 leading-tight block" />}
+                                    {item.subtitle && (
+                                      <InlineEditor as="div" value={item.subtitle} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, subtitle: v } }))} isEditable={isEditable} className="text-xs font-semibold mt-0.5 block" style={{ color: themeColor }} />
+                                    )}
+                                  </div>
+                                  {(item.startDate || item.endDate) && (
+                                    <div className="text-right shrink-0">
+                                      <div className="text-xs text-gray-500 whitespace-nowrap">
+                                        <InlineEditor as="span" value={formatDate(item.startDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, startDate: v } }))} isEditable={isEditable} />
+                                        {item.endDate && <> – <InlineEditor as="span" value={formatDate(item.endDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, endDate: v } }))} isEditable={isEditable} /></>}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              {item.description && (
+                                <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                              )}
+                              {item.pills && item.pills.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 mt-2">
+                                  {item.pills.map((pill, i) => (
+                                    <span
+                                      key={i}
+                                      className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                                      style={{ background: `${themeColor}15`, color: themeColor }}
+                                    >
+                                      <InlineEditor as="span" value={pill} onChange={v => {
+                                        const newPills = [...item.pills!];
+                                        newPills[i] = v;
+                                        dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, pills: newPills } }));
+                                      }} isEditable={isEditable} />
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                }
                 return null;
+              }
             }
           })}
         </div>

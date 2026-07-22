@@ -68,6 +68,23 @@ export type SkillsDisplayStyle = 'dots' | 'comma' | 'pills';
 
 export type SectionId = 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications';
 
+export interface CustomSectionItem {
+  id: string;
+  itemType?: 'detailed' | 'pills';
+  title: string;
+  subtitle: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+  pills?: string[];
+}
+
+export interface CustomSection {
+  id: string;
+  name: string;
+  items: CustomSectionItem[];
+}
+
 export interface ResumeData {
   personal: PersonalInfo;
   experience: WorkExperience[];
@@ -75,12 +92,13 @@ export interface ResumeData {
   skills: Skill[];
   projects: Project[];
   certifications: Certification[];
+  customSections: CustomSection[];
   themeColor: string;
   fontFamily: string;
   fontSize: FontSize;
   skillsDisplayStyle: SkillsDisplayStyle;
   template: ResumeTemplate;
-  sectionOrder: SectionId[];
+  sectionOrder: string[]; // Changed to string[] to allow custom section IDs
   publicLink?: string;
 }
 

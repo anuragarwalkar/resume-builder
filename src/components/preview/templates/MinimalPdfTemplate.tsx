@@ -326,8 +326,45 @@ export function MinimalPdfTemplate({ resume }: Props) {
                 </View>
               ) : null;
 
-            default:
+            default: {
+              const customSection = resume.customSections?.find(s => s.id === sectionId);
+              if (customSection && customSection.items.length > 0) {
+                return (
+                  <View key={customSection.id} style={styles.section}>
+                    <Text style={[styles.sectionHeading, { color: themeColor }]}>{customSection.name}</Text>
+                    {customSection.items.map((item) => (
+                      <View key={item.id} style={styles.experienceItem} wrap={false}>
+                        <View style={styles.expLeft}>
+                          {item.title && <Text style={styles.role}>{item.title}</Text>}
+                          {item.subtitle && <Text style={styles.company}>{item.subtitle}</Text>}
+                          {item.description && (
+                            <View style={{ marginTop: 4 }}>
+                              <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(item.description)}</Html>
+                            </View>
+                          )}
+                          {item.pills && item.pills.length > 0 && (
+                            <View style={styles.technologies}>
+                              {item.pills.map((pill) => (
+                                <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                                  {pill}
+                                </Text>
+                              ))}
+                            </View>
+                          )}
+                        </View>
+                        {(item.startDate || item.endDate) && (
+                          <View style={styles.expRight}>
+                            <Text style={styles.date}>{formatDate(item.startDate)}</Text>
+                            {item.endDate && <Text style={styles.date}>{formatDate(item.endDate)}</Text>}
+                          </View>
+                        )}
+                      </View>
+                    ))}
+                  </View>
+                );
+              }
               return null;
+            }
           }
         })}
       </Page>

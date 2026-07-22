@@ -2,7 +2,7 @@ import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { GithubIcon, LinkedinIcon } from '../../shared/SocialIcons';
 import { InlineEditor } from '../InlineEditor';
-import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill } from '../../../store/resumeSlice';
+import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
 import type { ResumeData } from '../../../types/resume';
 
 interface Props {
@@ -86,7 +86,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                 <InlineEditor as="div" rich value={p.summary} onChange={v => setP('summary', v)} isEditable={isEditable} className="text-sm text-gray-600 leading-relaxed [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" />
               </section>
             ) : null;
-          
+
           case 'skills':
             return skills.length > 0 ? (
               <section key="skills" className="mb-5">
@@ -168,7 +168,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
             return education.length > 0 ? (
               <section key="education" className="mb-5">
                 <SectionHeading title="Education" color={themeColor} />
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4">
                   {education.map((edu) => (
                     <div key={edu.id} className="flex items-start justify-between gap-4">
                       <div>
@@ -195,7 +195,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
             return projects.length > 0 ? (
               <section key="projects" className="mb-5">
                 <SectionHeading title="Projects" color={themeColor} />
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4">
                   {projects.map((proj) => (
                     <div key={proj.id}>
                       <div className="flex items-center gap-2">
@@ -234,14 +234,14 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'certifications':
             return certifications.length > 0 ? (
-              <section key="certifications">
+              <section key="certifications" className="mb-5">
                 <SectionHeading title="Certifications" color={themeColor} />
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-4">
                   {certifications.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-4">
                       <div>
                         <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700" />
-                        <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500" />
+                        <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5" />
                       </div>
                       <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 whitespace-nowrap shrink-0" />
                     </div>
@@ -250,8 +250,66 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
               </section>
             ) : null;
 
-          default:
+          default: {
+            const customSection = resume.customSections?.find(s => s.id === sectionId);
+            if (customSection && customSection.items.length > 0) {
+              return (
+                <section key={customSection.id} className="mb-5">
+                  <div className="mb-3">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-gray-700">
+                      <InlineEditor as="span" value={customSection.name} onChange={v => dispatch(updateCustomSection({ ...customSection, name: v }))} isEditable={isEditable} />
+                    </h3>
+                    <div className="mt-1 h-0.5" style={{ background: themeColor }} />
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    {customSection.items.map((item) => (
+                      <div key={item.id}>
+                        {(item.title || item.subtitle || item.startDate || item.endDate) && (
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              {item.title && <InlineEditor as="div" value={item.title} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, title: v } }))} isEditable={isEditable} className="text-sm font-bold text-gray-800" />}
+                              {item.subtitle && (
+                                <div className="text-xs font-semibold mt-0.5" style={{ color: themeColor }}>
+                                  <InlineEditor as="span" value={item.subtitle} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, subtitle: v } }))} isEditable={isEditable} />
+                                </div>
+                              )}
+                            </div>
+                            {(item.startDate || item.endDate) && (
+                              <div className="text-xs text-gray-500 whitespace-nowrap shrink-0">
+                                <InlineEditor as="span" value={formatDate(item.startDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, startDate: v } }))} isEditable={isEditable} />
+                                {item.endDate && <> – <InlineEditor as="span" value={formatDate(item.endDate)} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, endDate: v } }))} isEditable={isEditable} /></>}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {item.description && (
+                          <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                        )}
+                        {item.pills && item.pills.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {item.pills.map((pill, i) => (
+                              <span
+                                key={i}
+                                className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
+                                style={{ borderColor: `${themeColor}40`, color: themeColor }}
+                              >
+                                <InlineEditor as="span" value={pill} onChange={v => {
+                                  const newPills = [...item.pills!];
+                                  newPills[i] = v;
+                                  dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, pills: newPills } }));
+                                }} isEditable={isEditable} />
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            }
             return null;
+          }
         }
       })}
     </div>

@@ -265,7 +265,7 @@ export function ModernPdfTemplate({ resume }: Props) {
         <View style={styles.mainBody}>
           {/* Left column — main content */}
           <View style={styles.leftColumn}>
-            {resume.sectionOrder?.filter(id => ['summary', 'experience', 'projects'].includes(id)).map((sectionId) => {
+            {resume.sectionOrder?.filter(id => ['summary', 'experience', 'projects'].includes(id) || id.startsWith('custom-')).map((sectionId) => {
               switch (sectionId) {
                 case 'summary':
                   return p.summary ? (
@@ -351,8 +351,49 @@ export function ModernPdfTemplate({ resume }: Props) {
                       ))}
                     </View>
                   ) : null;
-                default:
+                default: {
+                  const customSection = resume.customSections?.find(s => s.id === sectionId);
+                  if (customSection && customSection.items.length > 0) {
+                    return (
+                      <View key={customSection.id} style={styles.section}>
+                        <Text style={[styles.sectionHeading, { color: themeColor }]}>{customSection.name}</Text>
+                        <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
+                        {customSection.items.map((item) => (
+                          <View key={item.id} style={styles.projItem} wrap={false}>
+                            {(item.title || item.subtitle || item.startDate || item.endDate) && (
+                              <View style={styles.rowBetween}>
+                                <View>
+                                  {item.title && <Text style={styles.role}>{item.title}</Text>}
+                                  {item.subtitle && <Text style={[styles.company, { color: themeColor }]}>{item.subtitle}</Text>}
+                                </View>
+                                {(item.startDate || item.endDate) && (
+                                  <Text style={styles.date}>
+                                    {formatDate(item.startDate)} {item.endDate ? `– ${formatDate(item.endDate)}` : ''}
+                                  </Text>
+                                )}
+                              </View>
+                            )}
+                            {item.description && (
+                              <View style={{ marginTop: 4 }}>
+                                <Html style={[styles.htmlContainer, { fontFamily: resume.fontFamily || 'Ubuntu' }]} stylesheet={htmlStylesheet}>{cleanHtml(item.description)}</Html>
+                              </View>
+                            )}
+                            {item.pills && item.pills.length > 0 && (
+                              <View style={styles.technologies}>
+                                {item.pills.map((pill) => (
+                                  <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                                    {pill}
+                                  </Text>
+                                ))}
+                              </View>
+                            )}
+                          </View>
+                        ))}
+                      </View>
+                    );
+                  }
                   return null;
+                }
               }
             })}
           </View>
