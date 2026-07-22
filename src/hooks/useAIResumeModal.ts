@@ -40,18 +40,7 @@ export function useAIResumeModal() {
       const genPersonal = mergedData.personal || {} as any;
       
       mergedData.personal = {
-        ...genPersonal,
-        // Prioritize existing non-empty personal details over AI generated ones
-        name: currentPersonal.name || genPersonal.name || '',
-        email: currentPersonal.email || genPersonal.email || '',
-        phone: currentPersonal.phone || genPersonal.phone || '',
-        location: currentPersonal.location || genPersonal.location || '',
-        website: currentPersonal.website || genPersonal.website || '',
-        linkedin: currentPersonal.linkedin || genPersonal.linkedin || '',
-        github: currentPersonal.github || genPersonal.github || '',
-        avatar: currentPersonal.avatar || genPersonal.avatar || '',
-        // Let AI generate title and summary, but fallback to current if AI didn't provide
-        title: genPersonal.title || currentPersonal.title || '',
+        ...currentPersonal,
         summary: genPersonal.summary || currentPersonal.summary || '',
       };
 
