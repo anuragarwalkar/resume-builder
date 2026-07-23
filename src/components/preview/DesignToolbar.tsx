@@ -24,10 +24,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('templates')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'templates' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'templates' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Template"
           >
             <LayoutTemplate size={16} />
+            <span className="text-xs font-medium">Template</span>
           </button>
           {activeMenu === 'templates' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
@@ -40,10 +41,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('section-layout')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Customize Layout"
           >
             <LayoutGrid size={16} />
+            <span className="text-xs font-medium">Layout</span>
           </button>
           {activeMenu === 'section-layout' && (
             <div className="absolute top-full left-1/2 -ml-[210px] mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[420px] z-50">
@@ -56,10 +58,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('colors')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'colors' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'colors' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Theme Color"
           >
             <Palette size={16} />
+            <span className="text-xs font-medium">Theme</span>
           </button>
           {activeMenu === 'colors' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
@@ -72,10 +75,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('fonts')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'fonts' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'fonts' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Family"
           >
             <Type size={16} />
+            <span className="text-xs font-medium">Font</span>
           </button>
           {activeMenu === 'fonts' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
@@ -88,10 +92,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('size')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'size' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'size' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Size"
           >
             <Heading size={16} />
+            <span className="text-xs font-medium">Size</span>
           </button>
           {activeMenu === 'size' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[280px]">
@@ -104,10 +109,11 @@ export function DesignToolbar() {
         <div className="relative group">
           <button
             onClick={() => toggleMenu('layout')}
-            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Skills Layout"
           >
             <List size={16} />
+            <span className="text-xs font-medium">Format</span>
           </button>
           {activeMenu === 'layout' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[280px]">
