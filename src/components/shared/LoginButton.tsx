@@ -70,27 +70,29 @@ export function LoginButton() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setDropdownOpen((p) => !p)}
-        className="flex items-center gap-2 px-2 py-1 rounded-lg transition-all cursor-pointer border border-[var(--border-color)] hover:bg-[var(--hover-overlay)]"
+        className="group flex items-center px-1.5 py-1.5 rounded-lg transition-all cursor-pointer border border-[var(--border-color)] hover:bg-[var(--hover-overlay)]"
       >
         {user.photoURL ? (
           <img
             src={user.photoURL}
             alt={user.displayName || 'User'}
-            className="w-6 h-6 rounded-full object-cover"
+            className="w-6 h-6 rounded-full object-cover shrink-0"
             referrerPolicy="no-referrer"
           />
         ) : (
           <div
-            className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+            className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0"
             style={{ background: '#6366f1' }}
           >
             {initials}
           </div>
         )}
-        <span className="text-xs text-[var(--text-secondary)] hidden sm:block max-w-24 truncate">
-          {user.displayName || user.email}
-        </span>
-        <ChevronDown size={12} className="text-[var(--text-muted)]" />
+        <div className="overflow-hidden max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100 group-hover:ml-2 group-hover:mr-0.5 transition-all duration-300 ease-in-out flex items-center">
+          <span className="text-xs text-[var(--text-secondary)] whitespace-nowrap truncate">
+            {user.displayName || user.email}
+          </span>
+        </div>
+        <ChevronDown size={12} className="text-[var(--text-muted)] shrink-0 ml-1.5" />
       </button>
 
       {dropdownOpen && (

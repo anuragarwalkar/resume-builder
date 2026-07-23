@@ -162,9 +162,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {/* Network & Cloud sync status */}
         {user && <NetworkSyncStatus />}
 
-        {/* Login / user avatar */}
-        <LoginButton />
-
         {/* AI Generate */}
         {hasProviders && (
           <button
@@ -235,6 +232,10 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
           </button>
         </div>
+
+        {/* Login / user avatar */}
+        <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
+        <LoginButton />
       </div>
       
       <PdfPreviewModal
