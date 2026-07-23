@@ -253,7 +253,7 @@ ${promptText}
   try {
     const cleaned = content.replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();
     return JSON.parse(cleaned) as Partial<ResumeData>;
-  } catch (err) {
+  } catch (_err) {
     throw new Error("Failed to parse AI response as valid JSON.");
   }
 }

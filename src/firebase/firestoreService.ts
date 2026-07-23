@@ -10,7 +10,9 @@ const DOC_ID = 'resume';
  */
 export async function saveResume(uid: string, data: ResumeData): Promise<void> {
   const ref = doc(db, COLLECTION, uid, 'data', DOC_ID);
-  await setDoc(ref, data);
+  // Strip undefined values which cause Firestore to throw an error
+  const cleanData = JSON.parse(JSON.stringify(data));
+  await setDoc(ref, cleanData);
 }
 
 /**

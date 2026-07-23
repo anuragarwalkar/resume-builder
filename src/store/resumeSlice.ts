@@ -248,6 +248,7 @@ export const resumeSlice = createSlice({
         sectionOrder: incoming.sectionOrder || defaultResume.sectionOrder,
         layoutConfig: incoming.layoutConfig,
         layoutConfigs: incoming.layoutConfigs,
+        publicLink: incoming.publicLink,
       };
     },
     resetResume: (state) => {

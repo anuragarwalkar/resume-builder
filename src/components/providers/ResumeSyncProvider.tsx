@@ -2,11 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useGetResumeQuery, useSaveResumeDataMutation } from '../../store/resumeApi';
 import { useDispatch, useSelector } from 'react-redux';
-import { loadResumeData, setPersonal, setDataLoading, setSaveStatus, setIsOffline, setHasUnsyncedChanges } from '../../store/resumeSlice';
+import { loadResumeData, setDataLoading, setSaveStatus, setIsOffline, setHasUnsyncedChanges } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import { defaultResume } from '../../data/defaultResume';
-import type { ResumeData, PersonalInfo } from '../../types/resume';
-import { localSyncService } from '../../services/localSyncService';
+import type { ResumeData } from '../../types/resume';
 
 export function ResumeSyncProvider({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth();
@@ -31,20 +30,16 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
       dispatch(setIsOffline(false));
       
       // If we came back online and have unsynced changes for an authenticated user, sync them!
-      if (uid) {
-        const localPayload = await localSyncService.loadLocalResume();
-        if (localPayload && localPayload.isPendingSync) {
-          dispatch(setSaveStatus('saving'));
-          try {
-            await saveResumeMutation({ uid, data: localPayload.data }).unwrap();
-            dispatch(setHasUnsyncedChanges(false));
-            localSyncService.saveLocalResume(localPayload.data, false).catch(console.error);
-            dispatch(setSaveStatus('saved'));
-            setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
-          } catch (e) {
-            console.error('Failed to sync offline changes on reconnection', e);
-            dispatch(setSaveStatus('error'));
-          }
+      if (uid && hasUnsyncedChanges) {
+        dispatch(setSaveStatus('saving'));
+        try {
+          await saveResumeMutation({ uid, data: currentResumeData }).unwrap();
+          dispatch(setHasUnsyncedChanges(false));
+          dispatch(setSaveStatus('saved'));
+          setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
+        } catch (e) {
+          console.error('Failed to sync offline changes on reconnection', e);
+          dispatch(setSaveStatus('error'));
         }
       }
     };
@@ -63,7 +58,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [dispatch, uid, saveResumeMutation]);
+  }, [dispatch, uid, saveResumeMutation, hasUnsyncedChanges, currentResumeData]);
 
   // 1. Initial Load Logic
   useEffect(() => {
@@ -73,26 +68,8 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     const initializeData = async () => {
       if (user) {
         // Authenticated user path
-        const localPayload = await localSyncService.loadLocalResume();
-        const hasPendingLocalSync = localPayload?.isPendingSync || false;
-        
-        // Ensure Redux knows if we have pending syncs right from start
-        if (hasUnsyncedChanges !== hasPendingLocalSync) {
-          dispatch(setHasUnsyncedChanges(hasPendingLocalSync));
-        }
-
         if (loadError) {
           // Firebase load error (likely offline, or permission error). 
-          // Safely fallback to local payload if it exists.
-          if (localPayload) {
-            dispatch(loadResumeData(localPayload.data));
-          } else {
-            const autofill: Partial<PersonalInfo> = {};
-            if (user.displayName) autofill.name = user.displayName;
-            if (user.email) autofill.email = user.email;
-            if (user.photoURL) autofill.avatar = user.photoURL;
-            dispatch(setPersonal(autofill));
-          }
           setInitializedUid(uid);
           dispatch(setDataLoading(false));
           return;
@@ -100,40 +77,36 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
         if (!loadSuccess && !isOffline) return; 
         if (!loadSuccess && isOffline) {
-          // Offline initialization (use local if available)
-          if (localPayload) {
-            dispatch(loadResumeData(localPayload.data));
-          } else {
-            const autofill: Partial<PersonalInfo> = {};
-            if (user.displayName) autofill.name = user.displayName;
-            if (user.email) autofill.email = user.email;
-            if (user.photoURL) autofill.avatar = user.photoURL;
-            dispatch(setPersonal(autofill));
-          }
           setInitializedUid(uid);
           dispatch(setDataLoading(false));
           return;
         }
 
         if (savedResume) {
-          // Check if we have newer local data pending sync (from a previous offline session)
-          let dataToLoad = savedResume;
-          
-          if (localPayload && localPayload.isPendingSync) {
-             dataToLoad = localPayload.data;
+          // We have a resume in Firebase. But we might have a locally persisted newer one if we were offline
+          // We will trust the redux-persist state if it has unsynced changes
+          if (hasUnsyncedChanges) {
+             setInitializedUid(uid);
+             dispatch(setDataLoading(false));
+             
+             // Trigger sync of our newer local data
+             if (!isOffline && uid) {
+               saveResumeMutation({ uid, data: currentResumeData }).catch(console.error);
+             }
+             return;
           }
 
           // Has Firebase data, load it
           const safeResume: ResumeData = {
             ...defaultResume,
-            ...dataToLoad,
-            personal: { ...defaultResume.personal, ...(dataToLoad.personal || {}) },
-            experience: dataToLoad.experience || [],
-            education: dataToLoad.education || [],
-            skills: dataToLoad.skills || [],
-            projects: dataToLoad.projects || [],
-            certifications: dataToLoad.certifications || [],
-            sectionOrder: dataToLoad.sectionOrder || defaultResume.sectionOrder,
+            ...savedResume,
+            personal: { ...defaultResume.personal, ...(savedResume.personal || {}) },
+            experience: savedResume.experience || [],
+            education: savedResume.education || [],
+            skills: savedResume.skills || [],
+            projects: savedResume.projects || [],
+            certifications: savedResume.certifications || [],
+            sectionOrder: savedResume.sectionOrder || defaultResume.sectionOrder,
           };
 
           if (!safeResume.personal.name && user?.displayName) safeResume.personal.name = user.displayName;
@@ -143,57 +116,37 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
           dispatch(loadResumeData(safeResume));
           setInitializedUid(uid);
           dispatch(setDataLoading(false));
-          
-          // If we came online and have pending changes, trigger a sync
-          if (hasPendingLocalSync && !isOffline && uid) {
-            saveResumeMutation({ uid, data: dataToLoad }).catch(console.error);
-          }
         } else {
-          // No Firebase data, but user is logged in. 
-          const initialResume = localPayload?.data || {
-            ...defaultResume,
+          // No Firebase data, but user is logged in. Use whatever is in redux-persist (or defaults)
+          const initialResume = {
+            ...currentResumeData,
             personal: { 
-              ...defaultResume.personal, 
-              name: user.displayName || '',
-              email: user.email || '',
-              avatar: user.photoURL || ''
+              ...currentResumeData.personal, 
+              name: currentResumeData.personal.name || user.displayName || '',
+              email: currentResumeData.personal.email || user.email || '',
+              avatar: currentResumeData.personal.avatar || user.photoURL || ''
             },
           };
           
-          if (!localPayload) {
-            const autofill: Partial<PersonalInfo> = {};
-            if (user.displayName) autofill.name = user.displayName;
-            if (user.email) autofill.email = user.email;
-            if (user.photoURL) autofill.avatar = user.photoURL;
-            dispatch(setPersonal(autofill));
-          } else {
-            dispatch(loadResumeData(initialResume));
-          }
+          dispatch(loadResumeData(initialResume));
           
           if (!isOffline) {
             saveResumeMutation({ uid: user.uid, data: initialResume }).catch(e => console.warn('Background save failed', e));
           } else {
-            localSyncService.saveLocalResume(initialResume, true).catch(console.error);
             dispatch(setHasUnsyncedChanges(true));
           }
           setInitializedUid(uid);
           dispatch(setDataLoading(false));
         }
       } else {
-        // Unauthenticated user path (load from local storage)
-        const localPayload = await localSyncService.loadLocalResume();
-        if (localPayload) {
-          dispatch(loadResumeData(localPayload.data));
-        } else {
-          dispatch(loadResumeData(defaultResume));
-        }
+        // Unauthenticated user path (redux-persist already loaded the data from storage)
         setInitializedUid(uid);
         dispatch(setDataLoading(false));
       }
     };
 
     initializeData();
-  }, [user, uid, loadSuccess, loadError, savedResume, initializedUid, dispatch, saveResumeMutation, authLoading, isOffline, hasUnsyncedChanges]);
+  }, [user, uid, loadSuccess, loadError, savedResume, initializedUid, dispatch, saveResumeMutation, authLoading, isOffline, hasUnsyncedChanges, currentResumeData]);
 
   // Update save status for Firebase saves
   useEffect(() => {
@@ -211,11 +164,9 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     else if (isSaveSuccess) {
       dispatch(setSaveStatus('saved'));
       dispatch(setHasUnsyncedChanges(false));
-      // Upon successful save to Firebase, mark local IndexedDB as synced
-      localSyncService.saveLocalResume(currentResumeData, false).catch(console.error);
       setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
     }
-  }, [isSaving, isSaveError, isSaveSuccess, dispatch, uid, isOffline, currentResumeData]);
+  }, [isSaving, isSaveError, isSaveSuccess, dispatch, uid, isOffline]);
 
   // 2. Auto-save Logic
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -229,7 +180,6 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (initializedUid !== uid) return;
-
     if (lastSavedResume.current === currentResumeData) return;
 
     if (lastSavedResume.current === null) {
@@ -244,26 +194,20 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
       if (uid) {
         if (isOffline) {
           // Authenticated but offline
-          localSyncService.saveLocalResume(currentResumeData, true).catch(console.error);
           dispatch(setHasUnsyncedChanges(true));
           dispatch(setSaveStatus('saved'));
           setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
         } else {
           // Authenticated and online
-          localSyncService.saveLocalResume(currentResumeData, false).catch(console.error);
           saveResumeMutation({ uid, data: currentResumeData });
         }
       } else {
-        // Unauthenticated: save locally
+        // Unauthenticated: redux-persist automatically saves locally
         dispatch(setSaveStatus('saving'));
-        localSyncService.saveLocalResume(currentResumeData, false).then(() => {
-          dispatch(setSaveStatus('saved'));
-          setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
-        }).catch((e) => {
-          console.error('Local save failed', e);
-          dispatch(setSaveStatus('error'));
-          setTimeout(() => dispatch(setSaveStatus('idle')), 3000);
-        });
+        setTimeout(() => {
+            dispatch(setSaveStatus('saved'));
+            setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
+        }, 300);
       }
     }, 1500);
 
@@ -276,3 +220,4 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
   return <>{children}</>;
 }
+

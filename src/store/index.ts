@@ -1,17 +1,48 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { configureStore, combineReducers } from '@reduxjs/toolkit';
+import {
+  persistStore,
+  persistReducer,
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  PURGE,
+  REGISTER,
+} from 'redux-persist';
 import resumeReducer from './resumeSlice';
 import aiReducer from './aiSlice';
 import { resumeApi } from './resumeApi';
+import { idbStorage } from './idbStorage';
+
+const resumePersistConfig = {
+  key: 'resume',
+  storage: idbStorage,
+  whitelist: ['data'], // Only persist the data object, not status/loading flags
+};
+
+const aiPersistConfig = {
+  key: 'ai',
+  storage: idbStorage,
+  whitelist: ['providers', 'activeProviderId'], // Only persist config, not modal state or generation status
+};
+
+const rootReducer = combineReducers({
+  resume: persistReducer(resumePersistConfig, resumeReducer),
+  ai: persistReducer(aiPersistConfig, aiReducer),
+  [resumeApi.reducerPath]: resumeApi.reducer,
+});
 
 export const store = configureStore({
-  reducer: {
-    resume: resumeReducer,
-    ai: aiReducer,
-    [resumeApi.reducerPath]: resumeApi.reducer,
-  },
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(resumeApi.middleware),
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }).concat(resumeApi.middleware),
 });
+
+export const persistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

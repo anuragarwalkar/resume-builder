@@ -52,6 +52,20 @@ export function InlineEditor({
     }
   };
 
+  const richEditorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isEditing && rich) {
+      const handleClickOutside = (e: MouseEvent) => {
+        if (richEditorRef.current && !richEditorRef.current.contains(e.target as Node)) {
+          setIsEditing(false);
+        }
+      };
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isEditing, rich]);
+
   if (!isEditable) {
     if (rich) {
       return (
@@ -71,20 +85,6 @@ export function InlineEditor({
 
   const baseClassName = `${className} transition-all duration-200 outline-none rounded-[3px] border border-transparent empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400 empty:before:pointer-events-none`;
   const editableClassName = `${baseClassName} hover:bg-black/5 focus:bg-white focus:border-indigo-400 focus:shadow-sm focus:ring-2 focus:ring-indigo-100 cursor-text`;
-
-  const richEditorRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isEditing && rich) {
-      const handleClickOutside = (e: MouseEvent) => {
-        if (richEditorRef.current && !richEditorRef.current.contains(e.target as Node)) {
-          setIsEditing(false);
-        }
-      };
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isEditing, rich]);
 
   if (rich && isEditable) {
     if (isEditing) {

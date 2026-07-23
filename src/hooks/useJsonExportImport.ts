@@ -1,0 +1,57 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { loadResumeData } from '../store/resumeSlice';
+import type { RootState } from '../store';
+import type { ResumeData } from '../types/resume';
+
+export function useJsonExportImport() {
+  const dispatch = useDispatch();
+  const resume = useSelector((state: RootState) => state.resume.data);
+
+  const exportAsJson = () => {
+    // We export the resume data as it's defined in the schema
+    const dataStr = JSON.stringify(resume, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const importFromJson = (file: File) => {
+    return new Promise<void>((resolve, reject) => {
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string;
+          const parsed = JSON.parse(content) as Partial<ResumeData>;
+          
+          // Basic validation to ensure it looks like a resume object
+          if (parsed && typeof parsed === 'object') {
+             // We dispatch loadResumeData to merge it with defaults
+             dispatch(loadResumeData(parsed));
+             resolve();
+          } else {
+            reject(new Error('Invalid JSON format'));
+          }
+        } catch (err) {
+          console.error('Failed to parse JSON', err);
+          reject(err);
+        }
+      };
+
+      reader.onerror = () => {
+        reject(new Error('Failed to read file'));
+      };
+
+      reader.readAsText(file);
+    });
+  };
+
+  return { exportAsJson, importFromJson };
+}
