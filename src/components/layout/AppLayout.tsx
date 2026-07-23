@@ -53,7 +53,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                 </div>
                 <div className="py-6 flex justify-center w-full relative">
                   <PreviewScaler maxWidth={800}>
-                    <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px]">
+                    <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full" style={{ minHeight: '1131px' }}>
                       <ResumePreview resume={resume} isEditable />
                     </div>
                   </PreviewScaler>
@@ -69,7 +69,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
           ) : (
             <div className="h-full overflow-auto bg-[var(--content-bg)] py-10">
               <PreviewScaler maxWidth={800}>
-                <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px] mx-auto">
+                <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full mx-auto" style={{ minHeight: '1131px' }}>
                   <ResumePreview resume={resume} />
                 </div>
               </PreviewScaler>

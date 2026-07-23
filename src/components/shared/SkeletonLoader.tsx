@@ -1,4 +1,5 @@
 import React from 'react';
+import { PreviewScaler } from '../preview/PreviewScaler';
 
 /**
  * Skeleton loading components that mirror the editor layout structure.
@@ -70,8 +71,8 @@ function SidebarSkeleton({ panelWidth }: { panelWidth: number }) {
 /* ── Preview Skeleton ────────────────────────────────────── */
 function PreviewSkeleton() {
   return (
-    <div className="py-6 flex justify-center w-full">
-      <div className="bg-white rounded-sm shadow-2xl w-full max-w-[800px] min-h-[1131px] p-12 space-y-8">
+    <PreviewScaler maxWidth={800}>
+      <div className="bg-white rounded-sm shadow-2xl w-full p-12 space-y-8 mx-auto" style={{ minHeight: '1131px' }}>
         {/* Name */}
         <div className="flex flex-col items-center gap-3">
           <SkeletonPulse className="w-64 h-8 !bg-gray-200" />
@@ -128,7 +129,7 @@ function PreviewSkeleton() {
           </div>
         </div>
       </div>
-    </div>
+    </PreviewScaler>
   );
 }
 
@@ -148,7 +149,9 @@ export function EditorSkeleton({ panelWidth }: { panelWidth: number }) {
           </div>
           <SkeletonPulse className="w-24 h-3" />
         </div>
-        <PreviewSkeleton />
+        <div className="py-6 flex justify-center w-full relative">
+          <PreviewSkeleton />
+        </div>
       </div>
     </div>
   );
@@ -157,7 +160,7 @@ export function EditorSkeleton({ panelWidth }: { panelWidth: number }) {
 /* ── Full-page preview skeleton ────────────────────────── */
 export function PreviewModeSkeleton() {
   return (
-    <div className="h-full overflow-auto bg-[var(--content-bg)] py-10">
+    <div className="h-full overflow-auto bg-[var(--content-bg)] py-10 w-full">
       <PreviewSkeleton />
     </div>
   );

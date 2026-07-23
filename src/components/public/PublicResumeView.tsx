@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Download, FileText, Globe, Loader2, AlertCircle } from 'lucide-react';
+import { Download, FileText, Globe, AlertCircle } from 'lucide-react';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
@@ -8,6 +8,7 @@ import { PreviewScaler } from '../preview/PreviewScaler';
 import { AppFooter } from '../layout/AppFooter';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useTheme } from '../../hooks/useTheme';
+import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
 
 export function PublicResumeView() {
   const { linkId } = useParams<{ linkId: string }>();
@@ -31,18 +32,7 @@ export function PublicResumeView() {
     setDownloading(false);
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-[var(--content-bg)]">
-        <div className="flex items-center gap-3 px-6 py-4 rounded-xl border border-[var(--border-color)] bg-[var(--panel-bg)] shadow-2xl">
-          <Loader2 size={20} className="animate-spin text-indigo-500" />
-          <span className="text-sm font-medium text-[var(--text-secondary)]">Loading resume…</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || !resume) {
+  if (isError || (!resume && !isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-[var(--content-bg)]">
         <div className="flex flex-col items-center gap-4 px-8 py-10 max-w-sm text-center rounded-2xl border border-[var(--border-color)] bg-[var(--panel-bg)] shadow-2xl">
@@ -69,7 +59,7 @@ export function PublicResumeView() {
             <FileText size={14} className="text-white" />
           </div>
           <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">
-            {resume.personal.name}'s Resume
+            {isLoading ? 'Loading...' : `${resume?.personal.name}'s Resume`}
           </span>
         </div>
 
@@ -77,7 +67,10 @@ export function PublicResumeView() {
           <div className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
           <button
             onClick={() => setViewMode('resume')}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+            disabled={isLoading}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+              isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+            } ${
               viewMode === 'resume'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
@@ -88,7 +81,10 @@ export function PublicResumeView() {
           </button>
           <button
             onClick={() => setViewMode('portfolio')}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+            disabled={isLoading}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+              isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+            } ${
               viewMode === 'portfolio'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
@@ -104,8 +100,8 @@ export function PublicResumeView() {
           {viewMode === 'resume' && (
             <button
               onClick={handleDownload}
-              disabled={downloading}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
+              disabled={downloading || isLoading}
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <Download size={13} />
               <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
@@ -117,17 +113,25 @@ export function PublicResumeView() {
       {/* Content Area */}
       <main className="flex-1 overflow-hidden relative bg-[var(--content-bg)] flex flex-col">
         {viewMode === 'resume' ? (
-          <div className="flex-1 overflow-y-auto py-10 w-full">
-            <PreviewScaler maxWidth={800}>
-              <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full min-h-[1131px] mx-auto">
-                <ResumePreview resume={resume} />
-              </div>
-            </PreviewScaler>
-          </div>
+          isLoading ? (
+            <PreviewModeSkeleton />
+          ) : (
+            <div className="flex-1 overflow-y-auto py-10 w-full">
+              <PreviewScaler maxWidth={800}>
+                <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full mx-auto" style={{ minHeight: '1131px' }}>
+                  {resume && <ResumePreview resume={resume} />}
+                </div>
+              </PreviewScaler>
+            </div>
+          )
         ) : (
-          <div className="flex-1 overflow-y-auto w-full">
-            <PortfolioView resume={resume} />
-          </div>
+          isLoading ? (
+            <PortfolioSkeleton />
+          ) : (
+            <div className="flex-1 overflow-y-auto w-full">
+              {resume && <PortfolioView resume={resume} />}
+            </div>
+          )
         )}
       </main>
       <AppFooter />

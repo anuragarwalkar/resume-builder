@@ -6,8 +6,6 @@ export function AppFooter() {
         <span>&copy; {new Date().getFullYear()} All rights reserved.</span>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4">
-        <a href="#" className="hover:text-[var(--text-primary)] transition-colors">Privacy</a>
-        <a href="#" className="hover:text-[var(--text-primary)] transition-colors">Terms</a>
         <span className="flex items-center gap-1">
           Crafted with <span className="text-red-500">❤️</span> by Anurag Arwalkar
         </span>
