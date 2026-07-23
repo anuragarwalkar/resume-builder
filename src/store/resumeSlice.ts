@@ -81,6 +81,9 @@ export const resumeSlice = createSlice({
     deleteEducation: (state, action: PayloadAction<string>) => {
       state.data.education = state.data.education.filter((e) => e.id !== action.payload);
     },
+    reorderEducation: (state, action: PayloadAction<Education[]>) => {
+      state.data.education = action.payload;
+    },
     addSkill: (state, action: PayloadAction<Skill>) => {
       state.data.skills.push(action.payload);
     },
@@ -92,6 +95,9 @@ export const resumeSlice = createSlice({
     },
     deleteSkill: (state, action: PayloadAction<string>) => {
       state.data.skills = state.data.skills.filter((s) => s.id !== action.payload);
+    },
+    reorderSkills: (state, action: PayloadAction<Skill[]>) => {
+      state.data.skills = action.payload;
     },
     addProject: (state, action: PayloadAction<Project>) => {
       state.data.projects.unshift(action.payload);
@@ -105,6 +111,9 @@ export const resumeSlice = createSlice({
     deleteProject: (state, action: PayloadAction<string>) => {
       state.data.projects = state.data.projects.filter((p) => p.id !== action.payload);
     },
+    reorderProjects: (state, action: PayloadAction<Project[]>) => {
+      state.data.projects = action.payload;
+    },
     addCertification: (state, action: PayloadAction<Certification>) => {
       state.data.certifications.unshift(action.payload);
     },
@@ -116,6 +125,9 @@ export const resumeSlice = createSlice({
     },
     deleteCertification: (state, action: PayloadAction<string>) => {
       state.data.certifications = state.data.certifications.filter((c) => c.id !== action.payload);
+    },
+    reorderCertifications: (state, action: PayloadAction<Certification[]>) => {
+      state.data.certifications = action.payload;
     },
     addCustomSection: (state, action: PayloadAction<CustomSection>) => {
       state.data.customSections.push(action.payload);
@@ -271,15 +283,19 @@ export const {
   addEducation,
   updateEducation,
   deleteEducation,
+  reorderEducation,
   addSkill,
   updateSkill,
   deleteSkill,
+  reorderSkills,
   addProject,
   updateProject,
   deleteProject,
+  reorderProjects,
   addCertification,
   updateCertification,
   deleteCertification,
+  reorderCertifications,
   addCustomSection,
   updateCustomSection,
   deleteCustomSection,

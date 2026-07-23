@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
-import { addSkill, updateSkill, deleteSkill } from '../../store/resumeSlice';
+import { addSkill, updateSkill, deleteSkill, reorderSkills } from '../../store/resumeSlice';
 import type { Skill } from '../../types/resume';
 
 const DEFAULT_CATEGORIES = [
@@ -49,6 +49,23 @@ export function useSkillsEditor() {
 
   const update = (skill: Skill) => dispatch(updateSkill(skill));
 
+  const handleReorder = (reorderedInCategory: Skill[], category: string) => {
+    // Walk the full skills array, replace the category block with the reordered version
+    const result: Skill[] = [];
+    let catInserted = false;
+    for (const s of resume.skills) {
+      if (s.category === category) {
+        if (!catInserted) {
+          result.push(...reorderedInCategory);
+          catInserted = true;
+        }
+      } else {
+        result.push(s);
+      }
+    }
+    dispatch(reorderSkills(result));
+  };
+
   const handleAdd = () => {
     const finalCat = isCustomCategory ? customCategoryName.trim() : newCat;
     if (!finalCat) return;
@@ -91,6 +108,7 @@ export function useSkillsEditor() {
     update,
     handleAdd,
     handleDelete,
+    handleReorder,
     handleCategoryChange,
     cancelCustomCategory,
   };

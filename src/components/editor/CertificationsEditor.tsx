@@ -1,13 +1,107 @@
 import { useState } from 'react';
-import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
-import { addCertification, updateCertification, deleteCertification } from '../../store/resumeSlice';
+import { addCertification, updateCertification, deleteCertification, reorderCertifications } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker } from '../shared/FormControls';
 import type { Certification } from '../../types/resume';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 function newCert(): Certification {
   return { id: `cert-${Date.now()}`, name: '', issuer: '', date: '', credentialUrl: '', expiryDate: '' };
+}
+
+function SortableCertCard({
+  cert,
+  isExpanded,
+  onToggle,
+  onUpdate,
+  onDelete,
+}: {
+  cert: Certification;
+  isExpanded: boolean;
+  onToggle: () => void;
+  onUpdate: (c: Certification) => void;
+  onDelete: () => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: cert.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden"
+    >
+      <div className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[var(--hover-overlay)] transition-colors">
+        {/* Drag handle */}
+        <button
+          className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] touch-none"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical size={14} />
+        </button>
+        {/* Toggle */}
+        <button className="flex-1 min-w-0 text-left" onClick={onToggle}>
+          <div className="text-sm font-medium text-[var(--text-primary)] truncate">{cert.name || 'New Certification'}</div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">{cert.issuer || 'Issuer'}</div>
+        </button>
+        <button onClick={onToggle} className="text-[var(--text-muted)]">
+          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </button>
+      </div>
+
+      {isExpanded && (
+        <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)] pt-3">
+          <Input label="Certification Name" value={cert.name} onChange={(e) => onUpdate({ ...cert, name: e.target.value })} />
+          <Input label="Issuing Organization" value={cert.issuer} onChange={(e) => onUpdate({ ...cert, issuer: e.target.value })} />
+          <div className="grid grid-cols-2 gap-3">
+            <MonthPicker label="Issue Date" value={cert.date} onChange={(val) => onUpdate({ ...cert, date: val })} />
+            <MonthPicker label="Expiry Date" value={cert.expiryDate} onChange={(val) => onUpdate({ ...cert, expiryDate: val })} />
+          </div>
+          <Input label="Credential URL" type="url" value={cert.credentialUrl} onChange={(e) => onUpdate({ ...cert, credentialUrl: e.target.value })} placeholder="https://..." />
+          <Button
+            variant="danger"
+            size="sm"
+            icon={<Trash2 size={13} />}
+            onClick={onDelete}
+          >
+            Remove
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function CertificationsEditor() {
@@ -15,8 +109,19 @@ export function CertificationsEditor() {
   const dispatch = useDispatch();
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const update = (c: Certification) => dispatch(updateCertification(c));
-  const toggle = (id: string) => setExpanded((p) => (p === id ? null : id));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = resume.certifications.findIndex((c) => c.id === active.id);
+      const newIndex = resume.certifications.findIndex((c) => c.id === over.id);
+      dispatch(reorderCertifications(arrayMove(resume.certifications, oldIndex, newIndex)));
+    }
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -33,43 +138,25 @@ export function CertificationsEditor() {
         Add Certification
       </Button>
 
-      {resume.certifications.map((cert) => (
-        <div key={cert.id} className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden">
-          <button
-            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[var(--hover-overlay)] transition-colors"
-            onClick={() => toggle(cert.id)}
-          >
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-[var(--text-primary)] truncate">{cert.name || 'New Certification'}</div>
-              <div className="text-xs text-[var(--text-muted)] mt-0.5">{cert.issuer || 'Issuer'}</div>
-            </div>
-            {expanded === cert.id ? <ChevronUp size={14} className="text-[var(--text-muted)]" /> : <ChevronDown size={14} className="text-[var(--text-muted)]" />}
-          </button>
-
-          {expanded === cert.id && (
-            <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[var(--border-color)] pt-3">
-              <Input label="Certification Name" value={cert.name} onChange={(e) => update({ ...cert, name: e.target.value })} />
-              <Input label="Issuing Organization" value={cert.issuer} onChange={(e) => update({ ...cert, issuer: e.target.value })} />
-              <div className="grid grid-cols-2 gap-3">
-                <MonthPicker label="Issue Date" value={cert.date} onChange={(val) => update({ ...cert, date: val })} />
-                <MonthPicker label="Expiry Date" value={cert.expiryDate} onChange={(val) => update({ ...cert, expiryDate: val })} />
-              </div>
-              <Input label="Credential URL" type="url" value={cert.credentialUrl} onChange={(e) => update({ ...cert, credentialUrl: e.target.value })} placeholder="https://..." />
-              <Button
-                variant="danger"
-                size="sm"
-                icon={<Trash2 size={13} />}
-                onClick={() => {
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={resume.certifications.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+          <div className="flex flex-col gap-3">
+            {resume.certifications.map((cert) => (
+              <SortableCertCard
+                key={cert.id}
+                cert={cert}
+                isExpanded={expanded === cert.id}
+                onToggle={() => setExpanded((prev) => (prev === cert.id ? null : cert.id))}
+                onUpdate={(c) => dispatch(updateCertification(c))}
+                onDelete={() => {
                   dispatch(deleteCertification(cert.id));
                   if (expanded === cert.id) setExpanded(null);
                 }}
-              >
-                Remove
-              </Button>
-            </div>
-          )}
-        </div>
-      ))}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
     </div>
   );
 }
