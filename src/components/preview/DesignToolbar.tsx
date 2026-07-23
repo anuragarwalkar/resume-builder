@@ -1,4 +1,4 @@
-import { Palette, Type, LayoutTemplate, Heading, List } from 'lucide-react';
+import { Palette, Type, LayoutTemplate, Heading, List, LayoutGrid } from 'lucide-react';
 import { useDesignToolbar } from '../../hooks/useDesignToolbar';
 import {
   TemplateSelector,
@@ -7,6 +7,7 @@ import {
   FontSizeSelector,
   SkillsLayoutSelector
 } from '../shared/DesignSelectors';
+import { LayoutCustomizer } from '../shared/LayoutCustomizer';
 
 export function DesignToolbar() {
   const {
@@ -31,6 +32,22 @@ export function DesignToolbar() {
           {activeMenu === 'templates' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
               <TemplateSelector />
+            </div>
+          )}
+        </div>
+
+        {/* Section Layout */}
+        <div className="relative group">
+          <button
+            onClick={() => toggleMenu('section-layout')}
+            className={`p-1.5 rounded-lg transition-all ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            title="Customize Layout"
+          >
+            <LayoutGrid size={16} />
+          </button>
+          {activeMenu === 'section-layout' && (
+            <div className="absolute top-full left-1/2 -ml-[210px] mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[420px] z-50">
+              <LayoutCustomizer />
             </div>
           )}
         </div>

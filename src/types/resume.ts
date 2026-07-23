@@ -85,6 +85,16 @@ export interface CustomSection {
   items: CustomSectionItem[];
 }
 
+export interface ColumnConfig {
+  sectionIds: string[];
+}
+
+export interface LayoutConfig {
+  columns: ColumnConfig[];
+  hiddenSections: string[];
+  columnWidthRatios: number[];
+}
+
 export interface ResumeData {
   personal: PersonalInfo;
   experience: WorkExperience[];
@@ -98,7 +108,9 @@ export interface ResumeData {
   fontSize: FontSize;
   skillsDisplayStyle: SkillsDisplayStyle;
   template: ResumeTemplate;
-  sectionOrder: string[]; // Changed to string[] to allow custom section IDs
+  sectionOrder: string[];
+  layoutConfig?: LayoutConfig;
+  layoutConfigs?: Record<ResumeTemplate, LayoutConfig>;
   publicLink?: string;
 }
 

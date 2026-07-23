@@ -2,6 +2,7 @@ import { Document, Page, Text, View, StyleSheet, Link } from '@react-pdf/rendere
 import Html from 'react-pdf-html';
 import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
 import type { ResumeData } from '../../../types/resume';
+import type { ResolvedLayout } from '../../../hooks/useResolvedLayout';
 
 const createStyles = (scale: number) => StyleSheet.create({
   page: {
@@ -167,12 +168,15 @@ function getLighterColor(hex: string, alpha: number) {
 
 interface Props {
   resume: ResumeData;
+  resolvedLayout?: ResolvedLayout;
 }
 
-export function ClassicPdfTemplate({ resume }: Props) {
+export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
   const { personal: p, experience, education, skills, projects, certifications, themeColor, fontSize } = resume;
   const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
   const styles = createStyles(scale);
+  const sections = resolvedLayout?.columns[0]?.sectionIds ?? resume.sectionOrder ?? [];
+  const hiddenSet = new Set(resolvedLayout?.hiddenSections ?? []);
   
   const skillCategories = [...new Set(skills.map((s) => s.category))];
 
@@ -196,7 +200,7 @@ export function ClassicPdfTemplate({ resume }: Props) {
         </View>
 
         {/* Dynamic Sections */}
-        {resume.sectionOrder?.map((sectionId) => {
+        {sections.filter(id => !hiddenSet.has(id)).map((sectionId) => {
           switch (sectionId) {
             case 'summary':
               return p.summary ? (

@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import type { ResumeData } from '../types/resume';
+import { resolveLayout } from './useResolvedLayout';
 
 interface PdfOptions {
   filename?: string;
@@ -85,7 +86,8 @@ export function usePdfExport() {
       }
 
       // Use React.createElement to avoid JSX syntax in a .ts file
-      const element = React.createElement(TemplateComponent, { resume }) as any;
+      const layout = resolveLayout(resume);
+      const element = React.createElement(TemplateComponent, { resume, resolvedLayout: layout }) as any;
       
       // Generate the PDF blob using the WASM-based Yoga layout engine
       const blob = await pdf(element).toBlob();

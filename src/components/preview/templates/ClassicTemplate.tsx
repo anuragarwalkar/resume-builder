@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { GithubIcon, LinkedinIcon } from '../../shared/SocialIcons';
 import { InlineEditor } from '../InlineEditor';
 import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
+import { useResolvedLayout } from '../../../hooks/useResolvedLayout';
 import type { ResumeData } from '../../../types/resume';
 
 interface Props {
@@ -33,6 +34,8 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
   const dispatch = useDispatch();
   const skillCategories = [...new Set(skills.map((s) => s.category))];
   const setP = (field: string, val: string) => dispatch(setPersonal({ [field]: val }));
+  const resolvedLayout = useResolvedLayout(resume);
+  const hiddenSet = new Set(resolvedLayout.hiddenSections);
 
   return (
     <div style={{ fontFamily }} className="px-10 py-8">
@@ -77,7 +80,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
       </div>
 
       {/* Dynamic Sections */}
-      {resume.sectionOrder.map((sectionId) => {
+      {resolvedLayout.columns[0].sectionIds.filter(id => !hiddenSet.has(id)).map((sectionId) => {
         switch (sectionId) {
           case 'summary':
             return p.summary ? (

@@ -4,7 +4,7 @@ import { setThemeColor, setFontFamily, setTemplate } from '../store/resumeSlice'
 import type { RootState } from '../store';
 import type { ResumeTemplate } from '../types/resume';
 
-export type ToolbarMenu = 'colors' | 'fonts' | 'templates' | 'size' | 'layout' | null;
+export type ToolbarMenu = 'colors' | 'fonts' | 'templates' | 'size' | 'layout' | 'section-layout' | null;
 
 export function useDesignToolbar() {
   const dispatch = useDispatch();

@@ -12,8 +12,10 @@ import type {
   ResumeTemplate,
   CustomSection,
   CustomSectionItem,
+  LayoutConfig,
 } from '../types/resume';
 import { defaultResume } from '../data/defaultResume';
+import { getTemplateLayoutMeta } from '../data/templateRegistry';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -118,6 +120,9 @@ export const resumeSlice = createSlice({
     addCustomSection: (state, action: PayloadAction<CustomSection>) => {
       state.data.customSections.push(action.payload);
       state.data.sectionOrder.push(action.payload.id);
+      if (state.data.layoutConfig) {
+        state.data.layoutConfig.columns[0].sectionIds.push(action.payload.id);
+      }
     },
     updateCustomSection: (state, action: PayloadAction<CustomSection>) => {
       const index = state.data.customSections.findIndex((s) => s.id === action.payload.id);
@@ -128,6 +133,14 @@ export const resumeSlice = createSlice({
     deleteCustomSection: (state, action: PayloadAction<string>) => {
       state.data.customSections = state.data.customSections.filter((s) => s.id !== action.payload);
       state.data.sectionOrder = state.data.sectionOrder.filter((id) => id !== action.payload);
+      if (state.data.layoutConfig) {
+        for (const col of state.data.layoutConfig.columns) {
+          col.sectionIds = col.sectionIds.filter((id) => id !== action.payload);
+        }
+        state.data.layoutConfig.hiddenSections = state.data.layoutConfig.hiddenSections.filter(
+          (id) => id !== action.payload
+        );
+      }
     },
     addCustomItem: (state, action: PayloadAction<{ sectionId: string; item: CustomSectionItem }>) => {
       const section = state.data.customSections.find((s) => s.id === action.payload.sectionId);
@@ -169,13 +182,56 @@ export const resumeSlice = createSlice({
       state.data.skillsDisplayStyle = action.payload;
     },
     setTemplate: (state, action: PayloadAction<ResumeTemplate>) => {
-      state.data.template = action.payload;
+      const oldTemplate = state.data.template;
+      const newTemplate = action.payload;
+      if (oldTemplate === newTemplate) return;
+
+      // Save current layout for the old template
+      if (state.data.layoutConfig) {
+        if (!state.data.layoutConfigs) {
+          state.data.layoutConfigs = {} as Record<ResumeTemplate, LayoutConfig>;
+        }
+        state.data.layoutConfigs[oldTemplate] = structuredClone(state.data.layoutConfig);
+      }
+
+      state.data.template = newTemplate;
+
+      // Restore saved layout for the new template, or clear to use default
+      const savedLayout = state.data.layoutConfigs?.[newTemplate];
+      state.data.layoutConfig = savedLayout ? structuredClone(savedLayout) : undefined;
     },
     reorderSections: (state, action: PayloadAction<string[]>) => {
       state.data.sectionOrder = action.payload;
     },
     setPublicLink: (state, action: PayloadAction<string>) => {
       state.data.publicLink = action.payload;
+    },
+    setLayoutConfig: (state, action: PayloadAction<LayoutConfig>) => {
+      state.data.layoutConfig = action.payload;
+    },
+    setLayoutColumnWidths: (state, action: PayloadAction<number[]>) => {
+      if (!state.data.layoutConfig) return;
+      state.data.layoutConfig.columnWidthRatios = action.payload;
+    },
+    toggleSectionVisibility: (state, action: PayloadAction<string>) => {
+      const templateMeta = getTemplateLayoutMeta(state.data.template);
+      if (!state.data.layoutConfig) {
+        state.data.layoutConfig = structuredClone(templateMeta.defaultLayout);
+      }
+      const sectionId = action.payload;
+      const hidden = state.data.layoutConfig.hiddenSections;
+      const idx = hidden.indexOf(sectionId);
+      if (idx >= 0) {
+        hidden.splice(idx, 1);
+        // Re-add to first column
+        state.data.layoutConfig.columns[0].sectionIds.push(sectionId);
+      } else {
+        hidden.push(sectionId);
+        // Remove from all columns
+        for (const col of state.data.layoutConfig.columns) {
+          col.sectionIds = col.sectionIds.filter((id) => id !== sectionId);
+        }
+      }
     },
     loadResumeData: (state, action: PayloadAction<Partial<ResumeData>>) => {
       const incoming = action.payload;
@@ -190,6 +246,8 @@ export const resumeSlice = createSlice({
         certifications: incoming.certifications || [],
         customSections: incoming.customSections || [],
         sectionOrder: incoming.sectionOrder || defaultResume.sectionOrder,
+        layoutConfig: incoming.layoutConfig,
+        layoutConfigs: incoming.layoutConfigs,
       };
     },
     resetResume: (state) => {
@@ -234,6 +292,9 @@ export const {
   setTemplate,
   reorderSections,
   setPublicLink,
+  setLayoutConfig,
+  setLayoutColumnWidths,
+  toggleSectionVisibility,
   loadResumeData,
   resetResume,
 } = resumeSlice.actions;
