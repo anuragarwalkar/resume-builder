@@ -106,7 +106,7 @@ export function PortfolioView({ resume }: Props) {
             {p.title || 'Software Engineer'}
           </p>
           {p.summary && (
-            <div className="w-full max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-slate-400 leading-relaxed mb-10 [&>p:not(:last-child)]:mb-4 [&>ul]:list-disc [&>ul]:ml-6 [&>ol]:list-decimal [&>ol]:ml-6 text-left break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: p.summary }} />
+            <div className="w-full max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-slate-400 leading-relaxed mb-10 [&>p:not(:last-child)]:mb-4 [&>ul]:list-disc [&>ul]:ml-6 [&>ol]:list-decimal [&>ol]:ml-6 text-left break-words whitespace-pre-wrap [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: p.summary }} />
           )}
 
           <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center mb-10">
@@ -217,7 +217,7 @@ export function PortfolioView({ resume }: Props) {
                     </div>
 
                     {exp.description && (
-                      <div className="text-xs md:text-sm text-slate-400 leading-relaxed mt-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: exp.description }} />
+                      <div className="text-xs md:text-sm text-slate-400 leading-relaxed mt-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: exp.description }} />
                     )}
 
 
@@ -313,7 +313,7 @@ export function PortfolioView({ resume }: Props) {
                     <Star size={10} className="fill-current" /> Featured
                   </div>
                   <h3 className="text-base md:text-lg font-bold text-white mb-2 pr-20 break-words">{proj.name}</h3>
-                  <div className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: proj.description }} />
+                  <div className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 break-words whitespace-pre-wrap [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: proj.description }} />
 
                   <div className="flex flex-wrap gap-1.5 md:gap-2 mb-4">
                     {proj.technologies.map((t) => (
@@ -362,7 +362,7 @@ export function PortfolioView({ resume }: Props) {
                   className="group bg-white/3 hover:bg-white/5 border border-white/8 hover:border-white/15 rounded-xl p-4 md:p-5 transition-all duration-300"
                 >
                   <h3 className="text-sm font-bold text-white mb-1.5 break-words">{proj.name}</h3>
-                  <div className="text-[11px] md:text-xs text-slate-500 leading-relaxed mb-3 line-clamp-3 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words" dangerouslySetInnerHTML={{ __html: proj.description }} />
+                  <div className="text-[11px] md:text-xs text-slate-500 leading-relaxed mb-3 line-clamp-3 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: proj.description }} />
                   <div className="flex flex-wrap gap-1 md:gap-1.5 mb-3">
                     {proj.technologies.slice(0, 4).map((t) => (
                       <span key={t} className="px-1.5 py-0.5 rounded text-[9px] md:text-[10px]" style={{ background: bgLight, color: themeColor }}>
@@ -414,7 +414,7 @@ export function PortfolioView({ resume }: Props) {
                   {edu.gpa && <span className="sm:hidden w-full mt-1">GPA: {edu.gpa}</span>}
                 </div>
                 {edu.description && (
-                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: edu.description }} />
+                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: edu.description }} />
                 )}
 
               </div>
@@ -489,7 +489,7 @@ export function PortfolioView({ resume }: Props) {
                   </div>
                 )}
                 {item.description && (
-                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: item.description }} />
+                  <div className="text-[11px] md:text-xs text-slate-400 leading-relaxed mt-2 [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 break-words whitespace-pre-wrap [&_*]:!bg-transparent [&_*]:!text-inherit" dangerouslySetInnerHTML={{ __html: item.description }} />
                 )}
                 {item.pills && item.pills.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">
@@ -549,9 +549,6 @@ export function PortfolioView({ resume }: Props) {
       </section>
 
       {/* Footer bar */}
-      <div className="border-t border-white/5 py-4 md:py-6 text-center text-[10px] md:text-xs text-slate-600 px-4">
-        Crafted with ❤️ in India • By <a href="https://github.com/anuragarwalkar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Anurag Arwalkar</a>
-      </div>
     </div>
   );
 }
