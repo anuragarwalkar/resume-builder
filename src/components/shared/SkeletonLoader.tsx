@@ -1,12 +1,14 @@
+import React from 'react';
+
 /**
  * Skeleton loading components that mirror the editor layout structure.
  * Used during initial data load to provide a polished, content-aware placeholder
  * instead of a generic full-page spinner.
  */
 
-function SkeletonPulse({ className = '' }: { className?: string }) {
+function SkeletonPulse({ className = '', style }: { className?: string, style?: React.CSSProperties }) {
   return (
-    <div className={`animate-pulse rounded bg-[var(--border-color)]/50 ${className}`} />
+    <div className={`animate-pulse rounded bg-[var(--border-color)]/50 ${className}`} style={style} />
   );
 }
 
