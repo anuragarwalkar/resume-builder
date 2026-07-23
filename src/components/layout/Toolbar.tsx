@@ -1,10 +1,11 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import {
   FileEdit,
   Eye,
   Globe,
   Download,
   ChevronRight,
+  ChevronDown,
   Sun,
   Moon,
   Monitor,
@@ -61,8 +62,22 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloadDropdownOpen, setDownloadDropdownOpen] = useState(false);
+  const downloadDropdownRef = useRef<HTMLDivElement>(null);
   const hasConnectedProvider = providers.some((p) => p.isConnected);
   const hasProviders = providers.length > 0;
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (downloadDropdownRef.current && !downloadDropdownRef.current.contains(e.target as Node)) {
+        setDownloadDropdownOpen(false);
+      }
+    };
+    if (downloadDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [downloadDropdownOpen]);
 
   const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
 
@@ -214,23 +229,45 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <span className="hidden sm:inline">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
           </button>
 
-          <button
-            onClick={handlePreview}
-            disabled={previewing}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] disabled:opacity-60 transition-all cursor-pointer shadow-sm"
-          >
-            <FileText size={13} />
-            <span className="hidden sm:inline">{previewing ? 'Loading…' : 'Preview PDF'}</span>
-          </button>
-          
-          <button
-            onClick={handleDownload}
-            disabled={downloading}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
-          >
-            <Download size={13} />
-            <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
-          </button>
+          <div className="relative flex" ref={downloadDropdownRef}>
+            <button
+              onClick={handleDownload}
+              disabled={downloading}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30"
+            >
+              <Download size={13} />
+              <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
+            </button>
+            <div className="w-[1px] bg-indigo-500/40 my-1 z-10"></div>
+            <button
+              onClick={() => setDownloadDropdownOpen((p) => !p)}
+              disabled={downloading || previewing}
+              className="flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all cursor-pointer shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0"
+            >
+              <ChevronDown size={14} />
+            </button>
+
+            {downloadDropdownOpen && (
+              <div
+                className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-[var(--border-color)] shadow-2xl z-[100] overflow-hidden"
+                style={{ background: 'var(--panel-bg)' }}
+              >
+                <div className="p-1.5">
+                  <button
+                    onClick={() => {
+                      setDownloadDropdownOpen(false);
+                      handlePreview();
+                    }}
+                    disabled={previewing}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer"
+                  >
+                    <FileText size={13} />
+                    {previewing ? 'Loading Preview…' : 'Preview PDF'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Login / user avatar */}

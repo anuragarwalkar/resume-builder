@@ -291,6 +291,7 @@ await exportPdf('resume-preview', { filename: 'my-resume.pdf' });
 - **Data Sharing & State**: Do not do prop drilling. Use **Redux Toolkit (RTK)** only for data sharing.
 - **Logic Placement**: All business logic and state management should reside in **Redux Toolkit (RTK)** and **RTK Query**, and then be consumed via **custom hooks**.
 - **do not use nested if conditions** use early return make code as flat as possible
+- **do not use create duplicate code use DRY** do not use create duplicate code use DRY
 ### Code Examples
 
 ```tsx
