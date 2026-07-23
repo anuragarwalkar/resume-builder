@@ -199,7 +199,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
         </div>
 
         {/* Left column — main content */}
-        <div className="flex-1 min-w-0 overflow-hidden px-8 py-7 flex flex-col gap-6">
+        <div className="flex-1 min-w-0 px-8 py-7 flex flex-col gap-6" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
           {resume.sectionOrder.filter(id => ['summary', 'experience', 'projects'].includes(id) || id.startsWith('custom-')).map((sectionId) => {
             switch (sectionId) {
               case 'summary':

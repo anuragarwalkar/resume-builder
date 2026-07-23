@@ -47,9 +47,6 @@ export default defineConfig({
       }
     })
   ],
-  optimizeDeps: {
-    include: ['html2pdf.js'],
-  },
   server: {
     headers: {
       // Allow Firebase Auth popup to communicate back to the opener window
