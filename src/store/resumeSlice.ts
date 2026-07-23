@@ -191,14 +191,15 @@ export const resumeSlice = createSlice({
         if (!state.data.layoutConfigs) {
           state.data.layoutConfigs = {} as Record<ResumeTemplate, LayoutConfig>;
         }
-        state.data.layoutConfigs[oldTemplate] = structuredClone(state.data.layoutConfig);
+        // Use JSON clone instead of structuredClone to avoid DataCloneError with Immer proxies
+        state.data.layoutConfigs[oldTemplate] = JSON.parse(JSON.stringify(state.data.layoutConfig));
       }
 
       state.data.template = newTemplate;
 
       // Restore saved layout for the new template, or clear to use default
       const savedLayout = state.data.layoutConfigs?.[newTemplate];
-      state.data.layoutConfig = savedLayout ? structuredClone(savedLayout) : undefined;
+      state.data.layoutConfig = savedLayout ? JSON.parse(JSON.stringify(savedLayout)) : undefined;
     },
     reorderSections: (state, action: PayloadAction<string[]>) => {
       state.data.sectionOrder = action.payload;

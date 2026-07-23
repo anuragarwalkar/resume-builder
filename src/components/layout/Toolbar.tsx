@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense, useRef } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import {
   FileEdit,
   Eye,
@@ -13,7 +13,6 @@ import {
   Check,
   Bot,
   Sparkles,
-  Upload,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
@@ -29,7 +28,6 @@ import { toggleGenerateModal } from '../../store/aiSlice';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
-import { useJsonExportImport } from '../../hooks/useJsonExportImport';
 
 const AISettingsModal = lazy(() =>
   import('../shared/AISettingsModal').then((m) => ({ default: m.AISettingsModal }))
@@ -65,9 +63,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const [copied, setCopied] = useState(false);
   const hasConnectedProvider = providers.some((p) => p.isConnected);
   const hasProviders = providers.length > 0;
-
-  const { exportAsJson, importFromJson } = useJsonExportImport();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
 
@@ -125,20 +120,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       filename: `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`,
     });
     setDownloading(false);
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        await importFromJson(file);
-      } catch (err: any) {
-        alert(err.message || "Failed to import JSON");
-      }
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const tabs: { id: AppMode; label: string; icon: React.ReactNode }[] = [
@@ -253,32 +234,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <Download size={13} />
             <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
           </button>
-          
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer shadow-sm"
-            title="Import Resume JSON"
-          >
-            <Upload size={13} />
-            <span className="hidden xl:inline">Import</span>
-          </button>
-
-          <button
-            onClick={exportAsJson}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer shadow-sm"
-            title="Export Resume JSON"
-          >
-            <Download size={13} />
-            <span className="hidden xl:inline">Export</span>
-          </button>
-          
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileChange} 
-            accept=".json"
-            className="hidden" 
-          />
         </div>
       </div>
       
