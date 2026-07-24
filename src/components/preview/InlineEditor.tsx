@@ -17,7 +17,7 @@ const formatDisplayValue = (text: string) => {
   if (!text) return text;
   // Replace hyphens between alphanumeric characters with a non-breaking hyphen (U+2011)
   // while ignoring anything inside HTML tags.
-  return text.replace(/(<[^>]*>)|(?<=[a-zA-Z0-9])-(?=[a-zA-Z0-9])/g, (match, tag) => {
+  return text.replace(/(<[^>]*>)|(?<=[a-zA-Z0-9])-(?=[a-zA-Z0-9])/g, (_match, tag) => {
     if (tag) return tag;
     return '\u2011';
   });
