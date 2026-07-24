@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import ReactQuill from 'react-quill-new';
+const ReactQuill = lazy(() => import('react-quill-new'));
 import 'react-quill-new/dist/quill.snow.css';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useAISettings } from '../../hooks/useAISettings';
@@ -18,7 +18,8 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
   const { activeProvider, openSettings } = useAISettings();
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [slashMenu, setSlashMenu] = useState<{ top: number; left: number; index: number } | null>(null);
-  const quillRef = React.useRef<ReactQuill>(null);
+  const quillRef = React.useRef<any>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
   
   const rawId = React.useId();
   const toolbarId = `toolbar-${rawId.replace(/:/g, '')}`;
@@ -110,6 +111,33 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
     }
   };
 
+  React.useEffect(() => {
+    if (!containerRef.current) return;
+    
+    // Fix Lighthouse "Links are not crawlable" warning for Quill's dynamic tooltip
+    const fixQuillLinks = () => {
+      const tooltips = containerRef.current?.querySelectorAll('.ql-tooltip');
+      tooltips?.forEach(tooltip => {
+        const actionLinks = tooltip.querySelectorAll('a.ql-action:not([href]), a.ql-remove:not([href])');
+        actionLinks.forEach(link => {
+          link.setAttribute('href', 'javascript:void(0)');
+        });
+      });
+    };
+
+    // Observe changes inside the editor container for when the tooltip appears/updates
+    const observer = new MutationObserver(fixQuillLinks);
+    observer.observe(containerRef.current, { childList: true, subtree: true, attributes: true });
+
+    // Initial fix after lazy component loads
+    const timeoutId = setTimeout(fixQuillLinks, 1000);
+    
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
   return (
     <div className={`flex flex-col gap-1 ${className}`} onKeyDown={handleKeyDown} onKeyUp={handleKeyUp}>
       {label && (
@@ -120,7 +148,10 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
           <span className="text-[10px] text-slate-500 opacity-60">Cmd+J to Enhance</span>
         </div>
       )}
-      <div className="relative bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px] [&_.ql-editor]:pb-10">
+      <div 
+        ref={containerRef}
+        className="relative bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px] [&_.ql-editor]:pb-10"
+      >
         <div id={toolbarId}>
           <span className="ql-formats">
             <button type="button" className="ql-bold"></button>
@@ -148,16 +179,18 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
             </button>
           </span>
         </div>
-        <ReactQuill 
-          ref={quillRef}
-          theme="snow" 
-          value={value} 
-          onChange={handleChange} 
-          placeholder={placeholder || 'Type / for AI commands...'}
-          modules={{
-            toolbar: `#${toolbarId}`
-          }}
-        />
+        <Suspense fallback={<div className="p-4 text-sm text-[var(--text-muted)] animate-pulse">Loading editor...</div>}>
+          <ReactQuill 
+            ref={quillRef as any}
+            theme="snow" 
+            value={value} 
+            onChange={handleChange} 
+            placeholder={placeholder || 'Type / for AI commands...'}
+            modules={{
+              toolbar: `#${toolbarId}`
+            }}
+          />
+        </Suspense>
         
         {/* Floating Action Button (FAB) */}
         <button

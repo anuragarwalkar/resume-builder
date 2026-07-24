@@ -54,6 +54,7 @@ export default defineConfig({
     },
   },
   build: {
+    modulePreload: false,
     chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
