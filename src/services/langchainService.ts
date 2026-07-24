@@ -257,3 +257,67 @@ ${promptText}
     throw new Error("Failed to parse AI response as valid JSON.");
   }
 }
+
+import type { ATSResult } from '../types/ats';
+
+export async function* streamATSReview(
+  config: AIProviderConfig,
+  resume: ResumeData,
+  offlineResult: ATSResult
+): AsyncGenerator<string> {
+  const model = await createChatModel(config);
+  
+  // Recursively clean HTML tags and entities from the resume object
+  // since the PDF export strips HTML, ATS will only see raw text.
+  const cleanResumeData = (data: any): any => {
+    if (typeof data === 'string') {
+      try {
+        const doc = new DOMParser().parseFromString(data, 'text/html');
+        return doc.body.textContent || '';
+      } catch {
+        return data.replace(/<[^>]*>?/gm, '').trim();
+      }
+    }
+    if (Array.isArray(data)) return data.map(cleanResumeData);
+    if (typeof data === 'object' && data !== null) {
+      const cleaned: Record<string, any> = {};
+      for (const [k, v] of Object.entries(data)) {
+        cleaned[k] = cleanResumeData(v);
+      }
+      return cleaned;
+    }
+    return data;
+  };
+
+  const cleanResume = cleanResumeData(resume);
+
+  const prompt = `
+You are an expert ATS (Applicant Tracking System) optimization AI. 
+Review the following resume and the initial rule-based offline ATS score.
+
+Initial Offline Score: ${offlineResult.overallScore}/100
+Grade: ${offlineResult.grade}
+
+Resume Data:
+${JSON.stringify(cleanResume, null, 2)}
+
+Provide a detailed, professional review formatting in Markdown.
+Do NOT just repeat the offline score. Instead, provide deeper insights:
+1. Overall summary of the resume's strength for ATS parsing.
+2. Missing keywords or industry-specific jargon that could boost the score.
+3. Specific actionable feedback on how to improve descriptions for better parsing.
+4. Formatting issues or potential ATS red flags.
+
+Stream your response directly to the user in clean Markdown.
+  `.trim();
+
+  // @ts-ignore
+  const stream = await model.stream(prompt);
+  for await (const chunk of stream) {
+    if (typeof chunk.content === 'string') {
+      yield chunk.content;
+    } else if (chunk.content) {
+      yield JSON.stringify(chunk.content);
+    }
+  }
+}

@@ -30,6 +30,7 @@
     "react": "^19.2.7",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.2.7",
+    "react-markdown": "^10.1.0",
     "react-pdf-html": "^2.1.5",
     "react-quill-new": "^3.8.3",
     "react-redux": "^9.3.0",

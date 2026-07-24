@@ -24,6 +24,7 @@ import { ProjectsEditor } from './ProjectsEditor';
 import { CertificationsEditor } from './CertificationsEditor';
 import { CustomSectionsEditor } from './CustomSectionsEditor';
 import { DesignEditor } from './DesignEditor';
+import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
 
 // Update EditorSection type locally if needed or rely on string typing.
 // To avoid TS errors for sectionComponents, we use string keys.
@@ -92,6 +93,7 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
   const [active, setActive] = useState<string>('personal');
   const resume = useSelector((state: RootState) => state.resume.data);
   const dispatch = useDispatch();
+  const { sectionIssueMap } = useATSAnalyzer();
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(resume, null, 2)], { type: 'application/json' });
@@ -139,6 +141,9 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
               <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-indigo-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                 {s.count(resume)}
               </span>
+            )}
+            {sectionIssueMap[s.id] && (
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse border-2 border-[var(--sidebar-bg)]" />
             )}
           </button>
         ))}

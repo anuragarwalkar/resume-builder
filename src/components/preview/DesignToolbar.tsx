@@ -1,4 +1,4 @@
-import { Palette, Type, LayoutTemplate, Heading, List, LayoutGrid } from 'lucide-react';
+import { Palette, Type, LayoutTemplate, Heading, List, LayoutGrid, ScanSearch } from 'lucide-react';
 import { useDesignToolbar } from '../../hooks/useDesignToolbar';
 import {
   TemplateSelector,
@@ -8,6 +8,8 @@ import {
   SkillsLayoutSelector
 } from '../shared/DesignSelectors';
 import { LayoutCustomizer } from '../shared/LayoutCustomizer';
+import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
+import { ATSScorePanel } from '../editor/ATSScorePanel';
 
 export function DesignToolbar() {
   const {
@@ -15,6 +17,7 @@ export function DesignToolbar() {
     containerRef,
     toggleMenu,
   } = useDesignToolbar();
+  const { result } = useATSAnalyzer();
 
   return (
     <div className="relative z-50" ref={containerRef}>
@@ -118,6 +121,27 @@ export function DesignToolbar() {
           {activeMenu === 'layout' && (
             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[280px]">
               <SkillsLayoutSelector />
+            </div>
+          )}
+        </div>
+
+        {/* ATS Score */}
+        <div className="relative group">
+          <button
+            onClick={() => toggleMenu('ats')}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'ats' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            title="ATS Score Analysis"
+          >
+            <ScanSearch size={16} />
+            <span className="text-xs font-medium">
+              {result ? `${result.overallScore}% ${result.grade}` : 'ATS'}
+            </span>
+          </button>
+          {activeMenu === 'ats' && (
+            <div className="absolute top-full right-0 mt-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[500px] z-50 h-[600px] overflow-hidden flex flex-col">
+              <div className="flex-1 p-4 overflow-hidden">
+                <ATSScorePanel />
+              </div>
             </div>
           )}
         </div>
