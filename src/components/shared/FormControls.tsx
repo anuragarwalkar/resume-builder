@@ -38,16 +38,24 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
     setIsEnhancing(true);
     setSlashMenu(null);
     try {
-      const { invokeModel } = await import('../../services/langchainService');
+      const { streamModel } = await import('../../services/langchainService');
       const prompt = `You are an expert resume writer. Enhance the following text to sound more professional and impactful for a resume. Fix grammar, improve vocabulary, and structure it well. Output ONLY the enhanced HTML text suitable for a rich text editor. Do not use markdown wrappers like \`\`\`html or \`\`\`, just output raw HTML tags (e.g. <ul>, <li>, <strong>, <em>, <p>). Here is the original text: ${value}`;
       
-      let enhanced = await invokeModel(activeProvider, prompt);
+      let currentText = '';
+      const stream = await streamModel(activeProvider, prompt);
+      for await (const chunk of stream) {
+        currentText += chunk;
+        
+        // Try to clean markdown wrappers dynamically if they appear
+        let cleanText = currentText.replace(/^```html\n?/i, '').replace(/^```\n?/i, '');
+        onChange(cleanText);
+      }
       
-      // Clean up markdown wrappers if the model includes them despite instructions
-      enhanced = enhanced.replace(/^```html\n?/i, '').replace(/^```\n?/i, '').replace(/\n?```$/i, '').trim();
+      // Final clean up markdown wrappers if the model includes them at the end
+      let finalEnhanced = currentText.replace(/^```html\n?/i, '').replace(/^```\n?/i, '').replace(/\n?```$/i, '').trim();
       
-      if (enhanced) {
-        onChange(enhanced);
+      if (finalEnhanced) {
+        onChange(finalEnhanced);
       }
     } catch (err) {
       console.error("AI enhancement failed:", err);

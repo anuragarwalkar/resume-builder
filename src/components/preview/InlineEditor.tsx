@@ -13,6 +13,16 @@ interface Props {
   isEditable?: boolean;
 }
 
+const formatDisplayValue = (text: string) => {
+  if (!text) return text;
+  // Replace hyphens between alphanumeric characters with a non-breaking hyphen (U+2011)
+  // while ignoring anything inside HTML tags.
+  return text.replace(/(<[^>]*>)|(?<=[a-zA-Z0-9])-(?=[a-zA-Z0-9])/g, (match, tag) => {
+    if (tag) return tag;
+    return '\u2011';
+  });
+};
+
 export function InlineEditor({
   value,
   onChange,
@@ -40,8 +50,11 @@ export function InlineEditor({
     setIsEditing(false);
     // Use innerHTML for rich text or if there are any child nodes to preserve breaks
     const newValue = rich ? e.currentTarget.innerHTML : e.currentTarget.innerText;
-    if (newValue !== value) {
-      onChange(newValue);
+    // When reading from innerHTML/innerText, non-breaking hyphens might be present.
+    // Replace them back to standard hyphens before saving.
+    const normalizedValue = newValue.replace(/\u2011/g, '-');
+    if (normalizedValue !== value) {
+      onChange(normalizedValue);
     }
   };
 
@@ -72,13 +85,13 @@ export function InlineEditor({
         <Tag
           className={className}
           style={style}
-          dangerouslySetInnerHTML={{ __html: value || placeholder || '' }}
+          dangerouslySetInnerHTML={{ __html: formatDisplayValue(value || placeholder || '') }}
         />
       );
     }
     return (
       <Tag className={className} style={style}>
-        {value || placeholder}
+        {formatDisplayValue(value || placeholder || '')}
       </Tag>
     );
   }
@@ -116,7 +129,7 @@ export function InlineEditor({
         className={editableClassName}
         style={style}
         onClick={() => setIsEditing(true)}
-        dangerouslySetInnerHTML={{ __html: value || placeholder || '' }}
+        dangerouslySetInnerHTML={{ __html: formatDisplayValue(value || placeholder || '') }}
       />
     );
   }
@@ -132,7 +145,7 @@ export function InlineEditor({
       onFocus={() => setIsEditing(true)}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
-      dangerouslySetInnerHTML={{ __html: isEditing ? localValue : (value || placeholder || '') }}
+      dangerouslySetInnerHTML={{ __html: isEditing ? localValue : formatDisplayValue(value || placeholder || '') }}
     />
   );
 }

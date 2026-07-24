@@ -115,8 +115,6 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
               }`}
               style={{
                 flex: flexValue,
-                overflowWrap: isSidebar ? undefined : 'anywhere',
-                wordBreak: isSidebar ? undefined : 'break-word',
               }}
             >
               {col.sectionIds.filter(id => !hiddenSet.has(id)).map((sectionId) => {
@@ -134,7 +132,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                           value={p.summary}
                           onChange={(v) => setP('summary', v)}
                           isEditable={isEditable}
-                          className="text-sm text-gray-600 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5"
+                          className="text-sm text-gray-600 leading-relaxed break-keep [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5"
                         />
                       </section>
                     ) : null;
@@ -172,7 +170,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </div>
                                 </div>
                                 {exp.description && (
-                                  <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                                  <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                                 )}
                                 {exp.technologies.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -297,7 +295,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </a>
                                 )}
                               </div>
-                              <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                              <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                               {proj.technologies.length > 0 && (
                                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                                   {proj.technologies.map((t, i) => (
@@ -373,7 +371,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </div>
                                 )}
                                 {item.description && (
-                                  <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed [overflow-wrap:anywhere] [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                                  <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                                 )}
                                 {item.pills && item.pills.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5 mt-2">

@@ -59,9 +59,6 @@ export async function testConnection(
   }
 }
 
-/**
- * Invoke the model with a prompt and return the text response.
- */
 export async function invokeModel(
   config: AIProviderConfig,
   prompt: string
@@ -71,6 +68,25 @@ export async function invokeModel(
   return typeof response.content === 'string'
     ? response.content
     : JSON.stringify(response.content);
+}
+
+/**
+ * Invoke the model with a prompt and stream the text response.
+ */
+export async function* streamModel(
+  config: AIProviderConfig,
+  prompt: string
+): AsyncGenerator<string> {
+  const model = await createChatModel(config);
+  // @ts-ignore - LangChain BaseChatModel supports stream() in newer versions
+  const stream = await model.stream(prompt);
+  for await (const chunk of stream) {
+    if (typeof chunk.content === 'string') {
+      yield chunk.content;
+    } else if (chunk.content) {
+      yield JSON.stringify(chunk.content);
+    }
+  }
 }
 
 /**
