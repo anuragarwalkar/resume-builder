@@ -3,9 +3,11 @@ import { useState, useRef, useLayoutEffect, type ReactNode } from 'react';
 interface Props {
   children: ReactNode;
   maxWidth?: number;
+  zoom?: number | 'auto';
+  onAutoScaleChange?: (scale: number) => void;
 }
 
-export function PreviewScaler({ children, maxWidth = 800 }: Props) {
+export function PreviewScaler({ children, maxWidth = 800, zoom = 'auto', onAutoScaleChange }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -21,18 +23,31 @@ export function PreviewScaler({ children, maxWidth = 800 }: Props) {
       const availableWidth = container.clientWidth - 32;
       let newScale = availableWidth / maxWidth;
       
-      if (newScale > 1) newScale = 1; // Don't scale up beyond 100%
+      if (newScale > 1) newScale = 1; // Don't scale up beyond 100% for auto
       if (newScale < 0.2) newScale = 0.2; // Sensible minimum
 
-      setScale(newScale);
-      setScaledHeight(content.scrollHeight * newScale);
+      onAutoScaleChange?.(newScale);
+
+      // Only apply auto scale if zoom is 'auto'
+      if (zoom === 'auto') {
+        setScale(newScale);
+        setScaledHeight(content.scrollHeight * newScale);
+      }
     });
 
     observer.observe(container);
     observer.observe(content);
 
     return () => observer.disconnect();
-  }, [maxWidth]);
+  }, [maxWidth, zoom, onAutoScaleChange]);
+
+  // Effect to handle manual zoom changes
+  useLayoutEffect(() => {
+    if (zoom !== 'auto' && contentRef.current) {
+      setScale(zoom);
+      setScaledHeight(contentRef.current.scrollHeight * zoom);
+    }
+  }, [zoom]);
 
   return (
     <div ref={containerRef} className="w-full flex justify-center">
