@@ -8,6 +8,8 @@ import { PreviewScaler } from '../preview/PreviewScaler';
 import { AppFooter } from '../layout/AppFooter';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useTheme } from '../../hooks/useTheme';
+import { useZoom } from '../../hooks/useZoom';
+import { ZoomControls } from '../shared/ZoomControls';
 import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
 
 export function PublicResumeView() {
@@ -21,6 +23,8 @@ export function PublicResumeView() {
   const [downloading, setDownloading] = useState(false);
   // Theme is applied globally by AppLayout in the builder, but here we can just use the hook to ensure it's loaded if needed.
   useTheme();
+
+  const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 
   const handleDownload = async () => {
     if (!resume) return;
@@ -116,12 +120,15 @@ export function PublicResumeView() {
           isLoading ? (
             <PreviewModeSkeleton />
           ) : (
-            <div className="flex-1 overflow-y-auto py-10 w-full">
-              <PreviewScaler maxWidth={800}>
+            <div ref={previewContainerRef} className="flex-1 overflow-y-auto py-10 w-full relative">
+              <PreviewScaler maxWidth={800} zoom={zoom} onAutoScaleChange={setAutoScale}>
                 <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full mx-auto" style={{ minHeight: '1131px' }}>
                   {resume && <ResumePreview resume={resume} />}
                 </div>
               </PreviewScaler>
+              <div className="fixed bottom-6 right-6 z-50">
+                <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} className="bg-[var(--panel-bg)] shadow-xl" />
+              </div>
             </div>
           )
         ) : (

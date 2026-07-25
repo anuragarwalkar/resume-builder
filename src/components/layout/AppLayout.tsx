@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import { ZoomIn, ZoomOut, Maximize } from 'lucide-react';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Toolbar } from './Toolbar';
 import { EditorSidebar } from '../editor/EditorSidebar';
@@ -10,6 +9,8 @@ import { DesignToolbar } from '../preview/DesignToolbar';
 import { AppFooter } from './AppFooter';
 import { usePanelResize } from '../../hooks/usePanelResize';
 import { EditorSkeleton, PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
+import { useZoom } from '../../hooks/useZoom';
+import { ZoomControls } from '../shared/ZoomControls';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -21,29 +22,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   
   const { panelWidth, isResizing, startResizing } = usePanelResize();
   
-  const [zoom, setZoom] = useState<number | 'auto'>('auto');
-  const [autoScale, setAutoScale] = useState<number>(1);
-  const previewContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = previewContainerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        // Adjust zoom speed based on delta (typically around 100 per tick for mouse wheel)
-        const delta = e.deltaY * -0.002; 
-        setZoom(prev => {
-          const current = prev === 'auto' ? autoScale : prev;
-          return Math.max(0.2, Math.min(2, current + delta));
-        });
-      }
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => container.removeEventListener('wheel', handleWheel);
-  }, [autoScale]);
+  const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
@@ -77,33 +56,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                   </div>
 
                   <div className="flex-1 flex items-center justify-end gap-4">
-                    <div className="flex items-center gap-1.5 bg-[var(--content-bg)] rounded-lg border border-[var(--border-color)] px-1.5 py-1">
-                      <button 
-                        onClick={() => setZoom(prev => Math.max(0.2, (prev === 'auto' ? autoScale : prev) - 0.1))} 
-                        className="p-1 hover:bg-slate-200/50 rounded text-slate-500 transition-colors"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut size={14} />
-                      </button>
-                      <span className="text-xs font-medium w-11 text-center select-none text-[var(--text-primary)]">
-                        {Math.round((zoom === 'auto' ? autoScale : zoom) * 100)}%
-                      </span>
-                      <button 
-                        onClick={() => setZoom(prev => Math.min(2, (prev === 'auto' ? autoScale : prev) + 0.1))} 
-                        className="p-1 hover:bg-slate-200/50 rounded text-slate-500 transition-colors"
-                        title="Zoom In"
-                      >
-                        <ZoomIn size={14} />
-                      </button>
-                      <div className="w-px h-3 bg-[var(--border-color)] mx-0.5"></div>
-                      <button 
-                        onClick={() => setZoom('auto')} 
-                        className={`p-1 rounded transition-colors ${zoom === 'auto' ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-500/20 dark:text-indigo-400' : 'text-slate-500 hover:bg-slate-200/50'}`} 
-                        title="Fit to Width"
-                      >
-                        <Maximize size={14} />
-                      </button>
-                    </div>
+                    <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} />
 
                     <div className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
@@ -127,12 +80,15 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
           dataLoading ? (
             <PreviewModeSkeleton />
           ) : (
-            <div className="h-full overflow-auto bg-[var(--content-bg)] py-10">
-              <PreviewScaler maxWidth={800}>
+            <div ref={previewContainerRef} className="h-full overflow-auto bg-[var(--content-bg)] py-10 relative">
+              <PreviewScaler maxWidth={800} zoom={zoom} onAutoScaleChange={setAutoScale}>
                 <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full mx-auto" style={{ minHeight: '1131px' }}>
                   <ResumePreview resume={resume} />
                 </div>
               </PreviewScaler>
+              <div className="fixed bottom-6 right-6 z-50">
+                <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} className="bg-[var(--panel-bg)] shadow-xl" />
+              </div>
             </div>
           )
         )}
