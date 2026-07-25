@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import { Toolbar } from './Toolbar';
 import { EditorSidebar } from '../editor/EditorSidebar';
 import { ResumePreview } from '../preview/ResumePreview';
@@ -16,7 +16,17 @@ import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
 
 export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
-  const [mode, setMode] = useState<AppMode>('editor');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const modeParam = searchParams.get('mode') as AppMode | null;
+  const mode: AppMode = modeParam && ['editor', 'preview', 'portfolio'].includes(modeParam) ? modeParam : 'editor';
+
+  const setMode = (newMode: AppMode) => {
+    setSearchParams((prev) => {
+      prev.set('mode', newMode);
+      return prev;
+    }, { replace: true });
+  };
+
   const resume = useSelector((state: RootState) => state.resume.data);
   const dataLoading = useSelector((state: RootState) => state.resume.dataLoading);
   
