@@ -57,6 +57,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user } = useAuth();
   const { providers, isModalOpen, openSettings } = useAISettings();
+  const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const [downloading, setDownloading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
@@ -314,9 +315,11 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           <AISettingsModal />
         </Suspense>
       )}
-      <Suspense fallback={null}>
-        <AIResumeModal />
-      </Suspense>
+      {generateModalOpen && (
+        <Suspense fallback={null}>
+          <AIResumeModal />
+        </Suspense>
+      )}
     </header>
   );
 }

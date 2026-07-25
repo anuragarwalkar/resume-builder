@@ -1,4 +1,5 @@
 import { Palette, Type, LayoutTemplate, Heading, List, LayoutGrid, ScanSearch } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { useDesignToolbar } from '../../hooks/useDesignToolbar';
 import {
   TemplateSelector,
@@ -9,7 +10,8 @@ import {
 } from '../shared/DesignSelectors';
 import { LayoutCustomizer } from '../shared/LayoutCustomizer';
 import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
-import { ATSScorePanel } from '../editor/ATSScorePanel';
+
+const ATSScorePanel = lazy(() => import('../editor/ATSScorePanel').then(m => ({ default: m.ATSScorePanel })));
 
 export function DesignToolbar() {
   const {
@@ -140,7 +142,9 @@ export function DesignToolbar() {
           {activeMenu === 'ats' && (
             <div className="absolute top-full right-0 mt-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[500px] z-50 h-[600px] overflow-hidden flex flex-col">
               <div className="flex-1 p-4 overflow-hidden">
-                <ATSScorePanel />
+                <Suspense fallback={<div className="h-full flex items-center justify-center"><ScanSearch size={24} className="animate-pulse text-indigo-300" /></div>}>
+                  <ATSScorePanel />
+                </Suspense>
               </div>
             </div>
           )}
