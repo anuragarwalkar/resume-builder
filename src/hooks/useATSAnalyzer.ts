@@ -36,6 +36,22 @@ export function useATSAnalyzer() {
     return map;
   }, [result]);
 
+  const sectionAIAnalysis = useMemo(() => {
+    const analyses: Record<string, string> = {};
+    if (!streamedText) return analyses;
+
+    const sections = streamedText.split(/###\s+/);
+    for (const section of sections) {
+      if (!section.trim()) continue;
+      const firstLineEnd = section.indexOf('\n');
+      const header = firstLineEnd > -1 ? section.substring(0, firstLineEnd).trim().toLowerCase() : section.trim().toLowerCase();
+      const content = firstLineEnd > -1 ? section.substring(firstLineEnd).trim() : '';
+      
+      analyses[header] = content;
+    }
+    return analyses;
+  }, [streamedText]);
+
   useEffect(() => {
     // Run offline analysis instantly when resume changes
     const offlineResult = analyzeATS(resume);
@@ -84,6 +100,7 @@ export function useATSAnalyzer() {
     status,
     error,
     streamedText,
+    sectionAIAnalysis,
     useAIReview,
     hasAIProvider,
     sectionIssueMap,

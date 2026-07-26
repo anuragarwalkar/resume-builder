@@ -15,26 +15,30 @@ import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
 import type { ATSIssue, ATSSectionScore } from '../../types/ats';
 
 const SEVERITY_ICONS = {
-  critical: <AlertCircle size={14} className="text-red-400" />,
-  warning: <AlertTriangle size={14} className="text-amber-400" />,
-  suggestion: <Lightbulb size={14} className="text-blue-400" />
+  critical: <AlertCircle size={14} className="text-red-500" />,
+  warning: <AlertTriangle size={14} className="text-amber-500" />,
+  suggestion: <Lightbulb size={14} className="text-blue-500" />
 };
 
 const SEVERITY_COLORS = {
-  critical: 'bg-red-500/10 border-red-500/20 text-red-200',
-  warning: 'bg-amber-500/10 border-amber-500/20 text-amber-200',
-  suggestion: 'bg-blue-500/10 border-blue-500/20 text-blue-200'
+  critical: 'bg-red-500/10 border-red-500/20',
+  warning: 'bg-amber-500/10 border-amber-500/20',
+  suggestion: 'bg-blue-500/10 border-blue-500/20'
 };
 
 function IssueItem({ issue }: { issue: ATSIssue }) {
+  const isCritical = issue.severity === 'critical';
+  const isWarning = issue.severity === 'warning';
+  const titleColor = isCritical ? 'text-red-500' : isWarning ? 'text-amber-500' : 'text-blue-500';
+
   return (
-    <div className={`p-3 rounded-lg border text-sm mb-2 ${SEVERITY_COLORS[issue.severity]}`}>
-      <div className="flex items-center gap-2 mb-1 font-semibold">
-        {SEVERITY_ICONS[issue.severity]}
-        <span>{issue.title}</span>
+    <div className={`p-4 rounded-xl border mb-3 flex flex-col gap-2 ${SEVERITY_COLORS[issue.severity]}`}>
+      <div className={`flex items-start gap-2 font-semibold ${titleColor}`}>
+        <div className="mt-0.5">{SEVERITY_ICONS[issue.severity]}</div>
+        <span className="text-sm">{issue.title}</span>
       </div>
-      <p className="text-xs opacity-90 mb-2">{issue.description}</p>
-      <div className="text-xs bg-black/20 p-2 rounded">
+      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{issue.description}</p>
+      <div className="mt-1 text-xs bg-[var(--hover-overlay)] border border-[var(--border-color)] p-3 rounded-lg text-[var(--text-primary)] leading-relaxed">
         <span className="font-semibold opacity-75">Fix: </span>
         {issue.fix}
       </div>
@@ -42,9 +46,18 @@ function IssueItem({ issue }: { issue: ATSIssue }) {
   );
 }
 
-function SectionScoreCard({ sectionScore }: { sectionScore: ATSSectionScore }) {
-  const [expanded, setExpanded] = useState(false);
+function SectionScoreCard({ 
+  sectionScore, 
+  aiAnalysis,
+  status 
+}: { 
+  sectionScore: ATSSectionScore;
+  aiAnalysis?: string;
+  status: 'idle' | 'analyzing' | 'streaming' | 'done' | 'error';
+}) {
   const hasIssues = sectionScore.issues.length > 0;
+  // Expand if there are issues, or if we have AI analysis coming in
+  const [expanded, setExpanded] = useState(hasIssues || !!aiAnalysis);
   
   return (
     <div className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl overflow-hidden mb-3">
@@ -95,9 +108,27 @@ function SectionScoreCard({ sectionScore }: { sectionScore: ATSSectionScore }) {
                   <IssueItem key={issue.id} issue={issue} />
                 ))
               ) : (
-                <div className="text-sm text-[var(--text-secondary)] flex items-center gap-2 py-2">
+                <div className="text-sm text-[var(--text-secondary)] flex items-center gap-2 py-2 mb-2">
                   <CheckCircle2 size={16} className="text-emerald-500" />
-                  No issues found in this section!
+                  No manual issues found in this section!
+                </div>
+              )}
+
+              {/* Section-specific AI Analysis */}
+              {(aiAnalysis || status === 'streaming') && (
+                <div className="mt-4 pt-4 border-t border-[var(--border-color)]">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2 flex items-center gap-2">
+                    <Sparkles size={12} /> AI Feedback
+                  </h4>
+                  <div className="text-sm max-w-none text-[var(--text-secondary)]">
+                    {aiAnalysis ? (
+                      <ReactMarkdown>{aiAnalysis}</ReactMarkdown>
+                    ) : status === 'streaming' ? (
+                      <div className="flex items-center gap-2 text-[var(--text-muted)] opacity-50">
+                        <Loader2 size={12} className="animate-spin" /> Waiting for AI analysis...
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               )}
             </div>
@@ -113,7 +144,8 @@ export function ATSScorePanel() {
     result, 
     status, 
     error, 
-    streamedText, 
+    streamedText,
+    sectionAIAnalysis,
     useAIReview, 
     hasAIProvider, 
     runAnalysis, 
@@ -125,7 +157,7 @@ export function ATSScorePanel() {
       <div className="mb-6 flex justify-between items-center">
         <div>
           <h2 className="text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <ScanSearch size={20} className="text-indigo-400" />
+            <ScanSearch size={20} className="text-indigo-500" />
             ATS Analyzer
           </h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
@@ -149,7 +181,7 @@ export function ATSScorePanel() {
       {hasAIProvider && (
         <div className="mb-6 bg-[var(--editor-bg)] border border-indigo-500/30 rounded-xl p-4 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-indigo-400 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-indigo-500 flex items-center gap-2">
               <Sparkles size={16} />
               AI Enhanced Review
             </h3>
@@ -212,7 +244,7 @@ export function ATSScorePanel() {
               <div className="flex items-center gap-3 mb-1">
                 <h3 className="text-xl font-bold">Grade: {result.grade}</h3>
                 {result.isAIEnhanced && (
-                  <span className="text-[10px] font-bold bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-[10px] font-bold bg-indigo-500/20 text-indigo-500 px-2 py-0.5 rounded-full uppercase tracking-wider">
                     AI Reviewed
                   </span>
                 )}
@@ -231,20 +263,20 @@ export function ATSScorePanel() {
           {(status === 'streaming' || (status === 'done' && streamedText)) && (
             <div className="mb-8">
               <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3 flex items-center gap-2">
-                <Sparkles size={14} className="text-indigo-400" />
-                AI Analysis
+                <Sparkles size={14} className="text-indigo-500" />
+                Overall AI Analysis
               </h3>
-              <div className="bg-[var(--editor-bg)] border border-indigo-500/20 rounded-xl p-5 text-sm prose prose-invert max-w-none shadow-[0_0_15px_rgba(99,102,241,0.05)]">
-                {streamedText ? (
-                  <ReactMarkdown>{streamedText}</ReactMarkdown>
+              <div className="bg-[var(--editor-bg)] border border-indigo-500/20 rounded-xl p-5 text-sm max-w-none shadow-[0_0_15px_rgba(99,102,241,0.05)] text-[var(--text-secondary)]">
+                {sectionAIAnalysis.overall ? (
+                  <ReactMarkdown>{sectionAIAnalysis.overall}</ReactMarkdown>
                 ) : (
                   <div className="flex items-center gap-2 text-[var(--text-muted)]">
                     <Loader2 size={14} className="animate-spin" />
                     Analyzing resume...
                   </div>
                 )}
-                {status === 'streaming' && (
-                  <span className="inline-block w-2 h-4 ml-1 bg-indigo-400 animate-pulse align-middle" />
+                {status === 'streaming' && !sectionAIAnalysis.overall && (
+                  <span className="inline-block w-2 h-4 ml-1 bg-indigo-500 animate-pulse align-middle" />
                 )}
               </div>
             </div>
@@ -256,7 +288,12 @@ export function ATSScorePanel() {
               Section Breakdown
             </h3>
             {result.sections.map(section => (
-              <SectionScoreCard key={section.section} sectionScore={section} />
+              <SectionScoreCard 
+                key={section.section} 
+                sectionScore={section} 
+                aiAnalysis={sectionAIAnalysis[section.section]}
+                status={status}
+              />
             ))}
           </div>
         </div>

@@ -324,14 +324,33 @@ Grade: ${offlineResult.grade}
 Resume Data:
 ${JSON.stringify(cleanResume, null, 2)}
 
-Provide a detailed, professional review formatting in Markdown.
-Do NOT just repeat the offline score. Instead, provide deeper insights:
-1. Overall summary of the resume's strength for ATS parsing.
-2. Missing keywords or industry-specific jargon that could boost the score.
-3. Specific actionable feedback on how to improve descriptions for better parsing.
-4. Formatting issues or potential ATS red flags.
+Provide a detailed, professional review formatted EXACTLY with the following Markdown headings. Under each heading, provide specific actionable feedback, missing keywords, and formatting issues.
 
-Stream your response directly to the user in clean Markdown.
+### Overall
+[Your overall analysis here]
+
+### Personal
+[Feedback for Personal section]
+
+### Summary
+[Feedback for Summary section]
+
+### Experience
+[Feedback for Experience section]
+
+### Education
+[Feedback for Education section]
+
+### Skills
+[Feedback for Skills section]
+
+### Projects
+[Feedback for Projects section]
+
+### Certifications
+[Feedback for Certifications section]
+
+Stream your response directly to the user in clean Markdown. Do NOT deviate from these exact headings. If a section is perfect, briefly say so under its heading.
   `.trim();
 
   // @ts-ignore
