@@ -56,16 +56,16 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                 ref={previewContainerRef}
                 className={`hidden md:block flex-1 overflow-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}
               >
-                <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10">
-                  <div className="flex-1 flex items-center">
+                <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10 gap-4">
+                  <div className="flex-1 flex items-center min-w-max">
                     <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                   </div>
                 
-                  <div className="flex-none flex justify-center">
+                  <div className="flex-none flex justify-center min-w-max">
                     <DesignToolbar />
                   </div>
 
-                  <div className="flex-1 flex items-center justify-end gap-4">
+                  <div className="flex-1 flex items-center justify-end gap-4 min-w-max">
                     <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} />
 
                     <div className="flex items-center gap-2">

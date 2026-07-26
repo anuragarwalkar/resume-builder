@@ -288,10 +288,17 @@ export async function* streamATSReview(
   const cleanResumeData = (data: any): any => {
     if (typeof data === 'string') {
       try {
-        const doc = new DOMParser().parseFromString(data, 'text/html');
-        return doc.body.textContent || '';
+        // Replace non-breaking spaces with standard spaces before parsing
+        let cleanedHtml = data.replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ');
+        // Add newlines before list items and after block elements so they don't concatenate
+        cleanedHtml = cleanedHtml.replace(/<br\s*\/?>/gi, '\n');
+        cleanedHtml = cleanedHtml.replace(/<li>/gi, '\n• ');
+        cleanedHtml = cleanedHtml.replace(/<\/p>|<\/div>|<\/h[1-6]>/gi, '\n\n');
+        
+        const doc = new DOMParser().parseFromString(cleanedHtml, 'text/html');
+        return (doc.body.textContent || '').trim().replace(/\n{3,}/g, '\n\n');
       } catch {
-        return data.replace(/<[^>]*>?/gm, '').trim();
+        return data.replace(/<[^>]*>?/gm, ' ').replace(/\u00A0/g, ' ').trim();
       }
     }
     if (Array.isArray(data)) return data.map(cleanResumeData);
