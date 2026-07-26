@@ -159,6 +159,17 @@ function cleanHtml(html: string) {
   return html.replace(/style=["'][^"']*["']/gi, '').replace(/class=["'][^"']*["']/gi, '');
 }
 
+function getLighterColor(hex: string, alpha: number) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  
+  const mixedR = Math.round(r * alpha + 255 * (1 - alpha));
+  const mixedG = Math.round(g * alpha + 255 * (1 - alpha));
+  const mixedB = Math.round(b * alpha + 255 * (1 - alpha));
+  
+  return `#${mixedR.toString(16).padStart(2, '0')}${mixedG.toString(16).padStart(2, '0')}${mixedB.toString(16).padStart(2, '0')}`;
+}
 
 interface Props {
   resume: ResumeData;
