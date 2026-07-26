@@ -221,7 +221,7 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {skillCategories.map((cat) => (
-                    <View key={cat} style={styles.skillRow}>
+                    <View key={cat} style={styles.skillRow} wrap={false}>
                       <Text style={styles.skillCat}>{cat}</Text>
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
@@ -286,7 +286,7 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {education.map((edu) => (
-                    <View key={edu.id} style={styles.experienceItem}>
+                    <View key={edu.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.rowBetween}>
                         <View>
                           <Text style={styles.role}>{edu.institution}</Text>
@@ -348,7 +348,7 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {certifications.map((c) => (
-                    <View key={c.id} style={styles.experienceItem}>
+                    <View key={c.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.rowBetween}>
                         <View>
                           <Text style={styles.role}>{c.name}</Text>
@@ -391,7 +391,7 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
                         {item.pills && item.pills.length > 0 && (
                           <View style={styles.technologies}>
                             {item.pills.map((pill) => (
-                              <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                              <Text key={pill} style={[styles.techBadge, { borderColor: getLighterColor(themeColor, 0.4), color: themeColor }]}>
                                 {pill}
                               </Text>
                             ))}

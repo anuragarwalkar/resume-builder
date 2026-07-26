@@ -5,6 +5,7 @@ import { InlineEditor } from '../InlineEditor';
 import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
 import { useResolvedLayout } from '../../../hooks/useResolvedLayout';
 import type { ResumeData } from '../../../types/resume';
+import { hexToRgba } from '../../../utils/color';
 
 interface Props {
   resume: ResumeData;
@@ -132,7 +133,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                           value={p.summary}
                           onChange={(v) => setP('summary', v)}
                           isEditable={isEditable}
-                          className="text-sm text-gray-600 leading-relaxed break-keep [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5"
+                          className="text-sm text-gray-600 leading-relaxed break-words [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5"
                         />
                       </section>
                     ) : null;
@@ -152,9 +153,9 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5"
                                   style={{ borderColor: themeColor }}
                                 />
-                                <div className="w-0.5 flex-1 mt-1" style={{ background: `${themeColor}40` }} />
+                                <div className="w-0.5 flex-1 mt-1" style={{ background: hexToRgba(themeColor, 0.25) }} />
                               </div>
-                              <div className="flex-1 pb-4">
+                              <div className="flex-1 min-w-0 pb-4">
                                 <div className="flex justify-between gap-2 w-full">
                                   <div className="min-w-0 flex-1">
                                     <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} className="text-sm font-bold text-gray-800 leading-tight block" />
@@ -170,7 +171,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </div>
                                 </div>
                                 {exp.description && (
-                                  <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                                  <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                                 )}
                                 {exp.technologies.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -178,7 +179,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                       <span
                                         key={i}
                                         className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                                        style={{ background: `${themeColor}15`, color: themeColor }}
+                                        style={{ background: hexToRgba(themeColor, 0.08), color: themeColor }}
                                       >
                                         <InlineEditor as="span" value={t} onChange={v => {
                                           const newT = [...exp.technologies];
@@ -237,7 +238,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                     <span
                                       key={s.id}
                                       className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                                      style={{ background: `${themeColor}15`, color: themeColor }}
+                                      style={{ background: hexToRgba(themeColor, 0.08), color: themeColor }}
                                     >
                                       <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                                     </span>
@@ -295,14 +296,14 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </a>
                                 )}
                               </div>
-                              <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                              <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                               {proj.technologies.length > 0 && (
                                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                                   {proj.technologies.map((t, i) => (
                                     <span
                                       key={i}
                                       className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                                      style={{ background: `${themeColor}15`, color: themeColor }}
+                                      style={{ background: hexToRgba(themeColor, 0.08), color: themeColor }}
                                     >
                                       <InlineEditor as="span" value={t} onChange={v => {
                                         const newT = [...proj.technologies];
@@ -328,8 +329,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         {certifications.map((c) => (
                           <div key={c.id} className="mb-3">
                             <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700 leading-tight block" />
-                            <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5 block" />
-                            <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400" />
+                            {c.issuer && <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5 block" />}
+                            {c.date && <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 mt-0.5" />}
                           </div>
                         ))}
                       </section>
@@ -349,9 +350,9 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                             <div key={item.id} className="flex gap-4">
                               <div className="flex flex-col items-center w-[10px] shrink-0">
                                 <div className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5" style={{ borderColor: themeColor }} />
-                                <div className="w-0.5 flex-1 mt-1" style={{ background: `${themeColor}40` }} />
+                                <div className="w-0.5 flex-1 mt-1" style={{ background: hexToRgba(themeColor, 0.25) }} />
                               </div>
-                              <div className="flex-1 pb-4">
+                              <div className="flex-1 min-w-0 pb-4">
                                 {(item.title || item.subtitle || item.startDate || item.endDate) && (
                                   <div className="flex justify-between gap-2 w-full">
                                     <div className="min-w-0 flex-1">
@@ -371,12 +372,12 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                   </div>
                                 )}
                                 {item.description && (
-                                  <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                                  <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                                 )}
                                 {item.pills && item.pills.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5 mt-2">
                                     {item.pills.map((pill, i) => (
-                                      <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: `${themeColor}15`, color: themeColor }}>
+                                      <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: hexToRgba(themeColor, 0.08), color: themeColor }}>
                                         <InlineEditor as="span" value={pill} onChange={v => {
                                           const newPills = [...item.pills!];
                                           newPills[i] = v;

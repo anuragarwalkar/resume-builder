@@ -5,6 +5,7 @@ import { InlineEditor } from '../InlineEditor';
 import { setPersonal, updateExperience, updateEducation, updateProject, updateCertification, updateSkill, updateCustomSection, updateCustomItem } from '../../../store/resumeSlice';
 import { useResolvedLayout } from '../../../hooks/useResolvedLayout';
 import type { ResumeData } from '../../../types/resume';
+import { hexToRgba } from '../../../utils/color';
 
 interface Props {
   resume: ResumeData;
@@ -86,7 +87,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
             return p.summary ? (
               <section key="summary" className="mb-5">
                 <SectionHeading title="Summary" color={themeColor} />
-                <InlineEditor as="div" rich value={p.summary} onChange={v => setP('summary', v)} isEditable={isEditable} className="text-sm text-gray-600 leading-relaxed break-keep [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" />
+                <InlineEditor as="div" rich value={p.summary} onChange={v => setP('summary', v)} isEditable={isEditable} className="text-sm text-gray-600 leading-relaxed break-words [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" />
               </section>
             ) : null;
 
@@ -141,7 +142,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                         </div>
                       </div>
                       {exp.description && (
-                        <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                        <InlineEditor as="div" rich value={exp.description} onChange={v => dispatch(updateExperience({ ...exp, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                       )}
 
                       {exp.technologies.length > 0 && (
@@ -150,7 +151,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                             <span
                               key={i}
                               className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
-                              style={{ borderColor: `${themeColor}40`, color: themeColor }}
+                              style={{ borderColor: hexToRgba(themeColor, 0.25), color: themeColor }}
                             >
                               <InlineEditor as="span" value={t} onChange={v => {
                                 const newT = [...exp.technologies];
@@ -181,7 +182,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                         </div>
                         {edu.gpa && <div className="text-xs text-gray-500">GPA: <InlineEditor as="span" value={edu.gpa} onChange={v => dispatch(updateEducation({ ...edu, gpa: v }))} isEditable={isEditable} /></div>}
                         {edu.description && (
-                          <InlineEditor as="div" rich value={edu.description} onChange={v => dispatch(updateEducation({ ...edu, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                          <InlineEditor as="div" rich value={edu.description} onChange={v => dispatch(updateEducation({ ...edu, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
                         )}
 
                       </div>
@@ -214,12 +215,12 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                           </a>
                         )}
                       </div>
-                      <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
+                      <InlineEditor as="div" rich value={proj.description} onChange={v => dispatch(updateProject({ ...proj, description: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />
 
                       {proj.technologies.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1">
                           {proj.technologies.map((t, i) => (
-                            <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-medium border" style={{ borderColor: `${themeColor}40`, color: themeColor }}>
+                            <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-medium border" style={{ borderColor: hexToRgba(themeColor, 0.25), color: themeColor }}>
                               <InlineEditor as="span" value={t} onChange={v => {
                                 const newT = [...proj.technologies];
                                 newT[i] = v;
@@ -244,9 +245,9 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                     <div key={c.id} className="flex items-start justify-between gap-4">
                       <div>
                         <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700" />
-                        <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5" />
+                        {c.issuer && <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5" />}
                       </div>
-                      <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 whitespace-nowrap shrink-0" />
+                      {c.date && <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 whitespace-nowrap shrink-0" />}
                     </div>
                   ))}
                 </div>
@@ -285,14 +286,14 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                             )}
                           </div>
                         )}
-                        {item.description && <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-keep [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />}
+                        {item.description && <InlineEditor as="div" rich value={item.description} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, description: v } }))} isEditable={isEditable} className="text-xs text-gray-600 mt-1.5 leading-relaxed break-words [&>p:not(:last-child)]:mb-1.5 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4" />}
                         {item.pills && item.pills.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mt-2">
                             {item.pills.map((pill, i) => (
                               <span
                                 key={i}
                                 className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
-                                style={{ borderColor: `${themeColor}40`, color: themeColor }}
+                                style={{ borderColor: hexToRgba(themeColor, 0.25), color: themeColor }}
                               >
                                 <InlineEditor as="span" value={pill} onChange={v => {
                                   const newPills = [...item.pills!];

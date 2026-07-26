@@ -347,7 +347,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
                     {skills
                       .filter((s) => s.category === cat)
                       .map((s) => (
-                        <View key={s.id} style={styles.skillRow}>
+                        <View key={s.id} style={styles.skillRow} wrap={false}>
                           <Text style={styles.skillName}>{s.name}</Text>
                           <View style={styles.dotsRow}>
                             {Array.from({ length: 5 }).map((_, i) => (
@@ -388,7 +388,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
             <Text style={[styles.sectionHeading, { color: themeColor }]}>Education</Text>
             {!isSidebar && <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />}
             {education.map((edu) => (
-              <View key={edu.id} style={styles.eduItem}>
+              <View key={edu.id} style={styles.eduItem} wrap={false}>
                 <Text style={styles.eduInst}>{edu.institution}</Text>
                 <Text style={styles.eduDeg}>{edu.degree}{edu.field ? ` in ${edu.field}` : ''}</Text>
                 <Text style={styles.eduDate}>
@@ -410,7 +410,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
             <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
             {!isSidebar && <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />}
             {certifications.map((c) => (
-              <View key={c.id} style={styles.certItem}>
+              <View key={c.id} style={styles.certItem} wrap={false}>
                 <Text style={{ fontSize: 9 * scale, fontWeight: 700, color: '#111827' }}>{c.name}</Text>
                 <Text style={styles.certIssuer}>{c.issuer}</Text>
                 <Text style={styles.eduDate}>{formatDate(c.date)}</Text>
@@ -448,7 +448,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
                   {item.pills && item.pills.length > 0 && (
                     <View style={styles.technologies}>
                       {item.pills.map((pill) => (
-                        <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                        <Text key={pill} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                           {pill}
                         </Text>
                       ))}

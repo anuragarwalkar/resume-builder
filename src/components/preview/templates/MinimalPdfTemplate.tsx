@@ -239,7 +239,7 @@ export function MinimalPdfTemplate({ resume, resolvedLayout }: Props) {
                 <View key="education" style={styles.section}>
                   <Text style={[styles.sectionHeading, { color: themeColor }]}>Education</Text>
                   {education.map((edu) => (
-                    <View key={edu.id} style={styles.experienceItem}>
+                    <View key={edu.id} style={styles.experienceItem} wrap={false}>
                       <View style={styles.expLeft}>
                         <Text style={styles.role}>{edu.institution}</Text>
                         <Text style={styles.company}>
@@ -266,7 +266,7 @@ export function MinimalPdfTemplate({ resume, resolvedLayout }: Props) {
                 <View key="skills" style={styles.section}>
                   <Text style={[styles.sectionHeading, { color: themeColor }]}>Skills</Text>
                   {skillCategories.map((cat) => (
-                    <View key={cat} style={styles.skillRow}>
+                    <View key={cat} style={styles.skillRow} wrap={false}>
                       <Text style={styles.skillCat}>{cat}</Text>
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
@@ -319,7 +319,7 @@ export function MinimalPdfTemplate({ resume, resolvedLayout }: Props) {
                 <View key="certifications" style={styles.section}>
                   <Text style={[styles.sectionHeading, { color: themeColor }]}>Certifications</Text>
                   {certifications.map((c) => (
-                    <View key={c.id} style={styles.certItem}>
+                    <View key={c.id} style={styles.certItem} wrap={false}>
                       <View style={{ flexDirection: 'row' }}>
                         <Text style={styles.certName}>{c.name}</Text>
                         {c.issuer && <Text style={styles.certIssuer}>· {c.issuer}</Text>}
@@ -349,7 +349,7 @@ export function MinimalPdfTemplate({ resume, resolvedLayout }: Props) {
                           {item.pills && item.pills.length > 0 && (
                             <View style={styles.technologies}>
                               {item.pills.map((pill) => (
-                                <Text key={pill} style={[styles.techBadge, { borderColor: `${themeColor}40`, color: themeColor }]}>
+                                <Text key={pill} style={[styles.techBadge, { paddingHorizontal: 4, paddingVertical: 2, borderWidth: 1, borderRadius: 2, borderColor: getLighterColor(themeColor, 0.4), color: themeColor }]}>
                                   {pill}
                                 </Text>
                               ))}
