@@ -289,7 +289,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
               )}
               {exp.technologies.length > 0 && (
                 <View style={styles.technologies}>
-                  {exp.technologies.map((t) => (
+                  {exp.technologies.map((t: string) => (
                     <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                       {t}
                     </Text>
@@ -328,7 +328,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
             )}
             {proj.technologies.length > 0 && (
               <View style={styles.technologies}>
-                {proj.technologies.map((t) => (
+                {proj.technologies.map((t: string) => (
                   <Text key={t} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                     {t}
                   </Text>
@@ -475,7 +475,7 @@ export function ModernPdfTemplate({ resume, resolvedLayout }: Props) {
               )}
               {item.pills && item.pills.length > 0 && (
                 <View style={styles.technologies}>
-                  {item.pills.map((pill) => (
+                  {item.pills.map((pill: string) => (
                     <Text key={pill} style={[styles.techBadge, { color: themeColor, backgroundColor: getLighterColor(themeColor, 0.15) }]}>
                       {pill}
                     </Text>
