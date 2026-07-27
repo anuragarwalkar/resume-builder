@@ -551,8 +551,8 @@ export function ModernPdfTemplate({ resume, resolvedLayout, qrCodeUrl }: Props) 
 
         {/* QR Code Footer */}
         {qrCodeUrl && (
-          <View style={styles.qrFooter} fixed render={({ pageNumber, totalPages }) => (
-            pageNumber === totalPages ? (
+          <View style={styles.qrFooter} fixed render={(props: any) => (
+            props.pageNumber === props.totalPages ? (
               <>
                 <Image src={qrCodeUrl} style={{ width: 40, height: 40 }} />
                 <Text style={styles.qrText}>
