@@ -53,6 +53,10 @@ export const trackFontChange = (font: string) => {
   trackEvent('font_change', { font });
 };
 
+export const trackTemplateChange = (template: string) => {
+  trackEvent('template_change', { template });
+};
+
 export const trackThemeModeChange = (mode: string) => {
   trackEvent('theme_mode_change', { mode });
 };

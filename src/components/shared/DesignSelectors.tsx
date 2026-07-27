@@ -1,42 +1,98 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle, setTemplate } from '../../store/resumeSlice';
+import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
-import { THEME_COLORS, FONTS, TEMPLATES } from '../../data/designOptions';
+import { THEME_COLORS, FONTS } from '../../data/designOptions';
 import { trackThemeChange, trackFontChange } from '../../services/analyticsService';
+import { useTemplateSelector } from '../../hooks/useTemplateSelector';
+import { ModernTemplate } from '../preview/templates/ModernTemplate';
+import { ClassicTemplate } from '../preview/templates/ClassicTemplate';
+import { MinimalTemplate } from '../preview/templates/MinimalTemplate';
 
-export function TemplateSelector() {
-  const dispatch = useDispatch();
-  const resume = useSelector((state: RootState) => state.resume.data);
+function TemplatePreviewRenderer({ template, data }: { template: string; data: any }) {
+  switch (template) {
+    case 'modern':
+      return <ModernTemplate resume={data} isEditable={false} />;
+    case 'classic':
+      return <ClassicTemplate resume={data} isEditable={false} />;
+    case 'minimal':
+      return <MinimalTemplate resume={data} isEditable={false} />;
+    default:
+      return null;
+  }
+}
+
+export function TemplateSelector({ onSelect }: { onSelect?: () => void }) {
+  const { resume, templates, selectTemplate, getPreviewData } = useTemplateSelector();
 
   return (
-    <div className="flex flex-col gap-2">
-      {TEMPLATES.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => dispatch(setTemplate(t.id))}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg border text-left transition-all"
-          style={{
-            borderColor: resume.template === t.id ? resume.themeColor : 'var(--border-color)',
-            background: resume.template === t.id ? `${resume.themeColor}18` : 'transparent',
-          }}
-        >
-          <div
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ background: resume.template === t.id ? resume.themeColor : '#4b5563' }}
-          />
-          <div>
-            <div
-              className="text-sm font-medium capitalize"
-              style={{ color: resume.template === t.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+    <div className="flex gap-4 p-2 overflow-x-auto w-[680px]">
+      {templates.map((t) => {
+        const previewData = getPreviewData(t.id);
+        const isActive = resume.template === t.id;
+        
+        return (
+          <button
+            key={t.id}
+            onClick={() => {
+              selectTemplate(t.id);
+              if (onSelect) onSelect();
+            }}
+            className="flex flex-col flex-1 shrink-0 gap-3 group text-left transition-all cursor-pointer"
+          >
+            {/* Live Preview Card */}
+            <div 
+              className="w-[200px] h-[260px] rounded-lg border-2 overflow-hidden bg-white relative transition-all"
+              style={{
+                borderColor: isActive ? resume.themeColor : 'var(--border-color)',
+                boxShadow: isActive ? `0 0 0 2px ${resume.themeColor}33, 0 8px 24px -8px rgba(0,0,0,0.4)` : '0 4px 12px -4px rgba(0,0,0,0.2)',
+                transform: isActive ? 'scale(1.02)' : 'scale(1)',
+              }}
             >
-              {t.label}
+              {/* Scaled A4 Container */}
+              <div 
+                className="absolute top-0 left-0 w-[794px] h-[1123px] bg-white origin-top-left pointer-events-none"
+                style={{
+                  transform: 'scale(0.252)', // 200 / 794
+                }}
+              >
+                {/* 
+                  Applying CSS to ensure the preview fonts scale identically to ResumePreview 
+                */}
+                <style>{`
+                  .preview-container-${t.id} {
+                    --scale: 1; /* Keep scale 1 since we are scaling the wrapper */
+                  }
+                `}</style>
+                <div className={`w-full h-full text-gray-800 preview-container-${t.id}`}>
+                   <TemplatePreviewRenderer template={t.id} data={previewData} />
+                </div>
+              </div>
+              
+              {/* Hover Overlay */}
+              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
-            {t.description && (
-              <div className="text-xs text-slate-500">{t.description}</div>
-            )}
-          </div>
-        </button>
-      ))}
+
+            {/* Label and Indicator */}
+            <div className="flex items-center gap-2 px-1">
+              <div
+                className="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"
+                style={{ background: isActive ? resume.themeColor : '#4b5563' }}
+              />
+              <div>
+                <div
+                  className="text-sm font-semibold capitalize"
+                  style={{ color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+                >
+                  {t.label}
+                </div>
+                {t.description && (
+                  <div className="text-[11px] text-slate-500 line-clamp-1">{t.description}</div>
+                )}
+              </div>
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }

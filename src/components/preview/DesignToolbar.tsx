@@ -36,8 +36,8 @@ export function DesignToolbar() {
             <span className="text-xs font-medium">Template</span>
           </button>
           {activeMenu === 'templates' && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
-              <TemplateSelector />
+            <div className="absolute top-full left-0 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-auto max-w-[90vw] md:max-w-[720px] overflow-hidden">
+              <TemplateSelector onSelect={() => toggleMenu(null)} />
             </div>
           )}
         </div>
