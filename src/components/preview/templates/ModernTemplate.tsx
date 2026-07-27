@@ -327,7 +327,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                           Certifications
                         </h3>
                         {certifications.map((c) => (
-                          <div key={c.id} className="mb-3">
+                          <div key={c.id} className="mb-1.5">
                             <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700 leading-tight block" />
                             {c.issuer && <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5 block" />}
                             {c.date && <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 mt-0.5" />}

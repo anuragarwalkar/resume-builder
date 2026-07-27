@@ -348,7 +348,7 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
                     <View style={[styles.sectionHeadingLine, { backgroundColor: themeColor }]} />
                   </View>
                   {certifications.map((c) => (
-                    <View key={c.id} style={styles.experienceItem} wrap={false}>
+                    <View key={c.id} style={{ marginBottom: 6 }} wrap={false}>
                       <View style={styles.rowBetween}>
                         <View>
                           <Text style={styles.role}>{c.name}</Text>

@@ -181,7 +181,7 @@ const createStyles = (scale: number) => StyleSheet.create({
     marginTop: 2,
   },
   certItem: {
-    marginTop: 8,
+    marginTop: 4,
   },
   certIssuer: {
     fontSize: 9 * scale,

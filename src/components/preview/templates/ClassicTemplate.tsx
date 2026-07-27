@@ -240,7 +240,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
             return certifications.length > 0 ? (
               <section key="certifications" className="mb-5">
                 <SectionHeading title="Certifications" color={themeColor} />
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
                   {certifications.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-4">
                       <div>
