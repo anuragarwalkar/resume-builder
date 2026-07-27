@@ -7,7 +7,8 @@ import {
   AccentColorSelector,
   FontFamilySelector,
   FontSizeSelector,
-  SkillsLayoutSelector
+  SkillsLayoutSelector,
+  ShowQrCodeSelector
 } from '../shared/DesignSelectors';
 
 export function DesignEditor() {
@@ -55,6 +56,13 @@ export function DesignEditor() {
           Layout
         </label>
         <LayoutCustomizer />
+      </div>
+
+      <div>
+        <label className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3 block">
+          Features
+        </label>
+        <ShowQrCodeSelector />
       </div>
 
       <div className="pt-2 border-t border-[var(--border-color)]">

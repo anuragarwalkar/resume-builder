@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { ResumeData } from '../../types/resume';
 import { ModernTemplate } from './templates/ModernTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
@@ -10,11 +11,27 @@ interface Props {
 
 export function ResumePreview({ resume, isEditable = false }: Props) {
   const scale = resume.fontSize === 'small' ? 0.9 : resume.fontSize === 'large' ? 1.1 : 1;
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resume.showQrCode !== false && resume.publicLink) {
+      const url = `https://zapcv.web.app/s/${resume.publicLink}`;
+      import('qrcode').then(({ default: QRCode }) => {
+        QRCode.toDataURL(url, {
+          width: 120,
+          margin: 0,
+          color: { dark: '#000000', light: '#ffffff' }
+        }).then(setQrCodeUrl).catch(console.error);
+      }).catch(console.error);
+    } else {
+      setQrCodeUrl(null);
+    }
+  }, [resume.showQrCode, resume.publicLink]);
 
   return (
     <div
       id="resume-preview"
-      className="w-full bg-white text-gray-800 shadow-2xl overflow-hidden relative"
+      className={`w-full bg-white text-gray-800 shadow-2xl overflow-hidden relative ${qrCodeUrl ? 'pb-24' : ''}`}
     >
       {scale !== 1 && (
         <style>{`
@@ -35,6 +52,19 @@ export function ResumePreview({ resume, isEditable = false }: Props) {
       {resume.template === 'classic' && <ClassicTemplate resume={resume} isEditable={isEditable} />}
       {resume.template === 'minimal' && <MinimalTemplate resume={resume} isEditable={isEditable} />}
       {(resume.template === 'modern' || !resume.template) && <ModernTemplate resume={resume} isEditable={isEditable} />}
+      
+      {qrCodeUrl && (
+        <div className="absolute bottom-6 left-8 right-8 flex items-center justify-center gap-3 pt-4 border-t border-gray-200 bg-white">
+          <img src={qrCodeUrl} alt="QR Code" className="w-10 h-10" />
+          <span className="text-[10px] text-gray-500 max-w-[200px]">
+            Scan this QR code or open{' '}
+            <a href={`https://zapcv.web.app/s/${resume.publicLink}`} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
+              zapcv.web.app/s/{resume.publicLink}
+            </a>
+            {' '}to view the live, up-to-date version of my portfolio.
+          </span>
+        </div>
+      )}
     </div>
   );
 }

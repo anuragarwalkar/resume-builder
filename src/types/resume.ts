@@ -112,6 +112,8 @@ export interface ResumeData {
   layoutConfig?: LayoutConfig;
   layoutConfigs?: Record<ResumeTemplate, LayoutConfig>;
   publicLink?: string;
+  showQrCode?: boolean;
+  updatedAt?: number;
 }
 
 export type AppMode = 'editor' | 'preview' | 'portfolio';

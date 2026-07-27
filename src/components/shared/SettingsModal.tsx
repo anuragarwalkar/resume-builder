@@ -25,6 +25,7 @@ import type { AIProvider } from '../../types/ai';
 import { useAISettingsModal } from '../../hooks/useAISettingsModal';
 import { PROVIDER_LIST, PROVIDER_META } from '../../data/aiProviders';
 import { ProviderCard } from './ProviderCard';
+import { ShowQrCodeSelector } from './DesignSelectors';
 
 const PROVIDER_ICONS_SM: Record<string, React.ReactNode> = {
   brain: <Brain size={15} />,
@@ -169,6 +170,16 @@ export function SettingsModal() {
                   <p className="text-[11px] text-[var(--text-muted)] mt-2">
                     Choose how zapCV looks to you. System will follow your OS settings.
                   </p>
+                </div>
+
+                {/* Features */}
+                <div className="mb-6">
+                  <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide block mb-3">
+                    Features
+                  </label>
+                  <div className="max-w-sm">
+                    <ShowQrCodeSelector />
+                  </div>
                 </div>
               </div>
             )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { Download, FileText, Globe, AlertCircle } from 'lucide-react';
 import { trackPublicView } from '../../services/analyticsService';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
@@ -16,9 +16,25 @@ import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader
 export function PublicResumeView() {
   const [viewMode, setViewMode] = useState<'resume' | 'portfolio'>('resume');
   const { linkId } = useParams<{ linkId: string }>();
+  const location = useLocation();
   const { data: resume, isLoading, isError } = useGetPublicResumeQuery(linkId || '', {
     skip: !linkId,
   });
+
+  const [showUpdateBanner, setShowUpdateBanner] = useState(false);
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const pdfVersion = searchParams.get('v');
+
+    if (resume?.updatedAt && pdfVersion) {
+      const pdfTime = parseInt(pdfVersion, 10);
+      // Give a small buffer of 5 seconds
+      if (!isNaN(pdfTime) && resume.updatedAt > pdfTime + 5000) {
+        setShowUpdateBanner(true);
+      }
+    }
+  }, [resume?.updatedAt, location.search]);
   
   const { exportPdf } = usePdfExport();
   const [downloading, setDownloading] = useState(false);
@@ -63,6 +79,16 @@ export function PublicResumeView() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
+      {/* Update Banner */}
+      {showUpdateBanner && (
+        <div className="bg-indigo-600 px-4 py-2.5 text-center shrink-0 z-50 shadow-sm border-b border-indigo-700 flex justify-center items-center gap-2">
+          <AlertCircle size={14} className="text-white opacity-80" />
+          <p className="text-[13px] font-medium text-white">
+            This candidate has updated their profile since this PDF was generated. You are viewing the latest version.
+          </p>
+        </div>
+      )}
+
       {/* Public Header */}
       <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
         <div className="flex items-center gap-2.5 w-1/3 justify-start">

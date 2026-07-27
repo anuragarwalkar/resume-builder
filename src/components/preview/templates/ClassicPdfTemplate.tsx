@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, StyleSheet, Link } from '@react-pdf/renderer';
+import { Document, Page, Text, View, StyleSheet, Link, Image } from '@react-pdf/renderer';
 import Html from 'react-pdf-html';
 import { PdfMailIcon, PdfPhoneIcon, PdfMapPinIcon, PdfGlobeIcon, PdfLinkedinIcon, PdfGithubIcon, PdfExternalLinkIcon } from './PdfIcons';
 import type { ResumeData } from '../../../types/resume';
@@ -117,6 +117,21 @@ const createStyles = (scale: number) => StyleSheet.create({
     flex: 1,
     fontSize: 9 * scale,
     color: '#1f2937', // gray-800
+  },
+  qrFooter: {
+    marginTop: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+  },
+  qrText: {
+    fontSize: 8 * scale,
+    color: '#6b7280',
+    maxWidth: 200,
   }
 });
 
@@ -169,9 +184,10 @@ function getLighterColor(hex: string, alpha: number) {
 interface Props {
   resume: ResumeData;
   resolvedLayout?: ResolvedLayout;
+  qrCodeUrl?: string;
 }
 
-export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
+export function ClassicPdfTemplate({ resume, resolvedLayout, qrCodeUrl }: Props) {
   const { personal: p, experience, education, skills, projects, certifications, themeColor, fontSize } = resume;
   const scale = fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1;
   const styles = createStyles(scale);
@@ -406,6 +422,24 @@ export function ClassicPdfTemplate({ resume, resolvedLayout }: Props) {
             }
           }
         })}
+
+        {/* QR Code Footer */}
+        {qrCodeUrl && (
+          <View style={styles.qrFooter} fixed render={({ pageNumber, totalPages }) => (
+            pageNumber === totalPages ? (
+              <>
+                <Image src={qrCodeUrl} style={{ width: 40, height: 40 }} />
+                <Text style={styles.qrText}>
+                  Scan this QR code or open{' '}
+                  <Link src={`https://zapcv.web.app/s/${resume.publicLink}`} style={{ color: themeColor, textDecoration: 'none' }}>
+                    zapcv.web.app/s/{resume.publicLink}
+                  </Link>
+                  {' '}to view the live, up-to-date version of my portfolio.
+                </Text>
+              </>
+            ) : null
+          )} />
+        )}
       </Page>
     </Document>
   );

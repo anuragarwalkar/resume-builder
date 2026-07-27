@@ -219,6 +219,9 @@ export const resumeSlice = createSlice({
     setPublicLink: (state, action: PayloadAction<string>) => {
       state.data.publicLink = action.payload;
     },
+    setShowQrCode: (state, action: PayloadAction<boolean>) => {
+      state.data.showQrCode = action.payload;
+    },
     setLayoutConfig: (state, action: PayloadAction<LayoutConfig>) => {
       state.data.layoutConfig = action.payload;
     },
@@ -262,6 +265,8 @@ export const resumeSlice = createSlice({
         layoutConfig: incoming.layoutConfig,
         layoutConfigs: incoming.layoutConfigs,
         publicLink: incoming.publicLink,
+        showQrCode: incoming.showQrCode !== undefined ? incoming.showQrCode : defaultResume.showQrCode,
+        updatedAt: incoming.updatedAt,
       };
     },
     resetResume: (state) => {
@@ -310,6 +315,7 @@ export const {
   setTemplate,
   reorderSections,
   setPublicLink,
+  setShowQrCode,
   setLayoutConfig,
   setLayoutColumnWidths,
   toggleSectionVisibility,

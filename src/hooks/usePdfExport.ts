@@ -86,9 +86,28 @@ export function usePdfExport() {
           break;
       }
 
+      // Generate QR Code if enabled and public link exists
+      let qrCodeUrl: string | undefined;
+      if (resume.showQrCode !== false && resume.publicLink) {
+        try {
+          const portfolioUrl = `https://zapcv.web.app/s/${resume.publicLink}`;
+          const { default: QRCode } = await import('qrcode');
+          qrCodeUrl = await QRCode.toDataURL(portfolioUrl, {
+            width: 120,
+            margin: 0,
+            color: {
+              dark: '#000000',
+              light: '#ffffff'
+            }
+          });
+        } catch (e) {
+          console.error('Failed to generate QR Code', e);
+        }
+      }
+
       // Use React.createElement to avoid JSX syntax in a .ts file
       const layout = resolveLayout(resume);
-      const element = React.createElement(TemplateComponent, { resume, resolvedLayout: layout }) as any;
+      const element = React.createElement(TemplateComponent, { resume, resolvedLayout: layout, qrCodeUrl }) as any;
       
       // Generate the PDF blob using the WASM-based Yoga layout engine
       const blob = await pdf(element).toBlob();

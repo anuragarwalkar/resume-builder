@@ -25,4 +25,5 @@ export const defaultResume: ResumeData = {
   skillsDisplayStyle: 'dots',
   template: 'modern' as const,
   sectionOrder: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications'],
+  showQrCode: true,
 };

@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle } from '../../store/resumeSlice';
+import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle, setShowQrCode } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import { THEME_COLORS, FONTS } from '../../data/designOptions';
 import { trackThemeChange, trackFontChange } from '../../services/analyticsService';
@@ -207,6 +207,42 @@ export function SkillsLayoutSelector() {
           {style.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+export function ShowQrCodeSelector() {
+  const dispatch = useDispatch();
+  const resume = useSelector((state: RootState) => state.resume.data);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className="flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all"
+        style={{
+          borderColor: resume.showQrCode ? resume.themeColor : 'var(--border-color)',
+          background: resume.showQrCode ? `${resume.themeColor}18` : 'transparent',
+        }}
+        onClick={() => dispatch(setShowQrCode(!resume.showQrCode))}
+      >
+        <span className="text-sm font-medium" style={{ color: resume.showQrCode ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+          "Time Machine" QR Code in PDF
+        </span>
+        <div
+          className={`w-10 h-6 flex items-center rounded-full p-1 transition-colors ${resume.showQrCode ? 'bg-indigo-600' : 'bg-slate-700'}`}
+        >
+          <div
+            className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+              resume.showQrCode ? 'translate-x-4' : 'translate-x-0'
+            }`}
+          />
+        </div>
+      </div>
+      {!resume.publicLink && resume.showQrCode && (
+        <p className="text-xs text-amber-500 mt-1">
+          Note: You must generate a Public Link for this resume before the QR code will appear on the PDF.
+        </p>
+      )}
     </div>
   );
 }
