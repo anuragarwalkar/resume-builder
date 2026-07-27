@@ -14,9 +14,13 @@ import {
   Zap,
   Info,
   Settings,
-  Bot
+  Bot,
+  Sun,
+  Moon,
+  Monitor
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTheme } from '../../hooks/useTheme';
 import type { AIProvider } from '../../types/ai';
 import { useAISettingsModal } from '../../hooks/useAISettingsModal';
 import { PROVIDER_LIST, PROVIDER_META } from '../../data/aiProviders';
@@ -31,6 +35,7 @@ const PROVIDER_ICONS_SM: Record<string, React.ReactNode> = {
 
 export function SettingsModal() {
   const [activeTab, setActiveTab] = useState<'general' | 'ai'>('general');
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const {
     form,
     editingId,
@@ -119,10 +124,52 @@ export function SettingsModal() {
           <div className="flex-1 flex min-h-0 overflow-hidden">
             {activeTab === 'general' && (
               <div className="p-6 flex-1 overflow-y-auto">
-                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-4">General Settings</h3>
-                <p className="text-sm text-[var(--text-muted)]">
-                  More generic settings can be added here in the future (e.g. PDF Export preferences, Theme overrides, etc.)
-                </p>
+                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-6">General Settings</h3>
+                
+                {/* Theme Selector */}
+                <div className="mb-6">
+                  <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide block mb-3">
+                    Appearance
+                  </label>
+                  <div className="flex bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg p-1 gap-1 max-w-sm">
+                    <button
+                      onClick={() => setThemeMode('light')}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+                        themeMode === 'light'
+                          ? 'bg-[var(--panel-bg)] text-[var(--text-primary)] shadow-sm border border-[var(--border-color)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                      }`}
+                    >
+                      <Sun size={15} />
+                      Light
+                    </button>
+                    <button
+                      onClick={() => setThemeMode('dark')}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+                        themeMode === 'dark'
+                          ? 'bg-[var(--panel-bg)] text-[var(--text-primary)] shadow-sm border border-[var(--border-color)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                      }`}
+                    >
+                      <Moon size={15} />
+                      Dark
+                    </button>
+                    <button
+                      onClick={() => setThemeMode('system')}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+                        themeMode === 'system'
+                          ? 'bg-[var(--panel-bg)] text-[var(--text-primary)] shadow-sm border border-[var(--border-color)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                      }`}
+                    >
+                      <Monitor size={15} />
+                      System
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-2">
+                    Choose how zapCV looks to you. System will follow your OS settings.
+                  </p>
+                </div>
               </div>
             )}
 

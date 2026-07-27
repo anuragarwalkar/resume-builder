@@ -8,10 +8,30 @@ function getOsTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+const THEME_CHANGE_EVENT = 'onThemeChange';
+
 export function useTheme() {
-  const [mode, setMode] = useState<ThemeMode>(() => {
+  const [mode, setModeState] = useState<ThemeMode>(() => {
     return (localStorage.getItem('themeMode') as ThemeMode) || 'system';
   });
+
+  const setMode = (newMode: ThemeMode | ((prev: ThemeMode) => ThemeMode)) => {
+    const value = typeof newMode === 'function' ? newMode(mode) : newMode;
+    if (value !== mode) {
+      setModeState(value);
+      window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: value }));
+    }
+  };
+
+  useEffect(() => {
+    const handleGlobalChange = (e: any) => {
+      if (e.detail && e.detail !== mode) {
+        setModeState(e.detail);
+      }
+    };
+    window.addEventListener(THEME_CHANGE_EVENT, handleGlobalChange);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, handleGlobalChange);
+  }, [mode]);
 
   const [osTheme, setOsTheme] = useState<ResolvedTheme>(getOsTheme);
 
