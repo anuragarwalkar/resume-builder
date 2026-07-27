@@ -1,0 +1,187 @@
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useAuth } from '../context/AuthContext';
+import {
+  useListResumesQuery,
+  useCreateResumeMutation,
+  useRenameResumeMutation,
+  useDeleteResumeMutation,
+  resumeApi,
+} from '../store/resumeApi';
+import {
+  setResumes,
+  setActiveResumeId,
+  addResumeMeta,
+  updateResumeMeta,
+  removeResumeMeta,
+} from '../store/resumeManagerSlice';
+import {
+  loadResumeData,
+  setDataLoading,
+  setSaveStatus,
+  setHasUnsyncedChanges
+} from '../store/resumeSlice';
+import type { RootState } from '../store';
+import { defaultResume } from '../data/defaultResume';
+
+export function useResumeManager() {
+  const dispatch = useDispatch();
+  const { user } = useAuth();
+  const uid = user?.uid;
+
+  const resumes = useSelector((state: RootState) => state.resumeManager.resumes);
+  const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
+  const currentResumeData = useSelector((state: RootState) => state.resume.data);
+
+  const { refetch: refetchResumes } = useListResumesQuery(uid as string, {
+    skip: !uid,
+  });
+
+  const [createResumeMutation] = useCreateResumeMutation();
+  const [renameResumeMutation] = useRenameResumeMutation();
+  const [deleteResumeMutation] = useDeleteResumeMutation();
+  
+  // Directly access save from API to avoid circular hooks
+  const [saveResumeMutation] = resumeApi.endpoints.saveResumeData.useMutation();
+  const [getResumeById] = resumeApi.endpoints.getResumeById.useLazyQuery();
+
+  const loadResumeList = useCallback(async () => {
+    if (!uid) return;
+    const result = await refetchResumes().unwrap();
+    dispatch(setResumes(result));
+  }, [uid, refetchResumes, dispatch]);
+
+  const switchResume = useCallback(async (resumeId: string) => {
+    if (!uid) return;
+    if (resumeId === activeResumeId) return;
+
+    dispatch(setDataLoading(true));
+
+    // Force save the current one first if needed
+    if (activeResumeId) {
+      dispatch(setSaveStatus('saving'));
+      try {
+        await saveResumeMutation({ uid, resumeId: activeResumeId, data: currentResumeData }).unwrap();
+        dispatch(setSaveStatus('saved'));
+      } catch (e) {
+        console.error("Failed to save active resume before switching", e);
+      }
+    }
+
+    try {
+      const result = await getResumeById({ uid, resumeId }).unwrap();
+      if (result) {
+        dispatch(loadResumeData(result));
+        dispatch(setActiveResumeId(resumeId));
+        dispatch(setHasUnsyncedChanges(false));
+      } else {
+         console.error("Resume not found");
+      }
+    } catch (e) {
+      console.error("Failed to load resume", e);
+    } finally {
+      dispatch(setDataLoading(false));
+    }
+  }, [uid, activeResumeId, currentResumeData, dispatch, saveResumeMutation, getResumeById]);
+
+  const createResume = useCallback(async (title: string = 'Untitled Resume') => {
+    if (!uid) return null;
+    
+    // Check limit
+    if (resumes.length >= 3) {
+      alert("You can only have up to 3 resumes.");
+      return null;
+    }
+
+    try {
+      const newResumeId = await createResumeMutation({ uid, title }).unwrap();
+      const newMeta = {
+        id: newResumeId,
+        title,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      
+      dispatch(addResumeMeta(newMeta));
+      
+      // Auto-switch to the new resume
+      // Clear data to defaults, but keep personal info if possible
+      const newResumeData = {
+          ...defaultResume,
+          personal: {
+              ...defaultResume.personal,
+              name: user?.displayName || '',
+              email: user?.email || '',
+              avatar: user?.photoURL || ''
+          }
+      };
+      dispatch(loadResumeData(newResumeData));
+      dispatch(setActiveResumeId(newResumeId));
+      
+      return newResumeId;
+    } catch (e) {
+      console.error("Failed to create resume", e);
+      return null;
+    }
+  }, [uid, resumes.length, dispatch, user, createResumeMutation]);
+
+  const renameResume = useCallback(async (resumeId: string, newTitle: string) => {
+    if (!uid) return;
+    try {
+      await renameResumeMutation({ uid, resumeId, title: newTitle }).unwrap();
+      const meta = resumes.find(r => r.id === resumeId);
+      if (meta) {
+        dispatch(updateResumeMeta({ ...meta, title: newTitle, updatedAt: Date.now() }));
+      }
+    } catch (e) {
+      console.error("Failed to rename resume", e);
+    }
+  }, [uid, resumes, dispatch, renameResumeMutation]);
+
+  const deleteResume = useCallback(async (resumeId: string) => {
+    if (!uid) return;
+    
+    if (resumes.length <= 1) {
+      alert("You cannot delete your only resume.");
+      return;
+    }
+    
+    if (!window.confirm("Are you sure you want to delete this resume? The public link (if any) will also be deleted. This cannot be undone.")) {
+        return;
+    }
+
+    dispatch(setDataLoading(true));
+    try {
+      await deleteResumeMutation({ uid, resumeId }).unwrap();
+      dispatch(removeResumeMeta(resumeId));
+      
+      // If we deleted the active resume, switch to the first available one
+      if (activeResumeId === resumeId) {
+        const remaining = resumes.filter(r => r.id !== resumeId);
+        if (remaining.length > 0) {
+            const nextId = remaining[0].id;
+            const result = await getResumeById({ uid, resumeId: nextId }).unwrap();
+            if (result) {
+                dispatch(loadResumeData(result));
+                dispatch(setActiveResumeId(nextId));
+                dispatch(setHasUnsyncedChanges(false));
+            }
+        }
+      }
+    } catch (e) {
+      console.error("Failed to delete resume", e);
+    } finally {
+      dispatch(setDataLoading(false));
+    }
+  }, [uid, resumes, activeResumeId, dispatch, deleteResumeMutation, getResumeById]);
+
+  return {
+    resumes,
+    activeResumeId,
+    loadResumeList,
+    switchResume,
+    createResume,
+    renameResume,
+    deleteResume,
+  };
+}

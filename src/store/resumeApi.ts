@@ -1,35 +1,46 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { loadResume, saveResume, createPublicLink, loadResumeByPublicLink, checkLinkAvailability } from '../firebase/firestoreService';
+import { 
+  loadResumeById, 
+  saveResumeById, 
+  createPublicLink, 
+  loadResumeByPublicLink, 
+  checkLinkAvailability,
+  listResumes,
+  createNewResume,
+  renameResume,
+  deleteResumeById
+} from '../firebase/firestoreService';
 import type { ResumeData } from '../types/resume';
+import type { ResumeMeta } from '../types/resumeManager';
 
 export const resumeApi = createApi({
   reducerPath: 'resumeApi',
   baseQuery: fakeBaseQuery(),
   endpoints: (builder) => ({
-    getResume: builder.query<ResumeData | null, string>({
-      queryFn: async (uid) => {
+    getResumeById: builder.query<ResumeData | null, { uid: string, resumeId: string }>({
+      queryFn: async ({ uid, resumeId }) => {
         try {
-          const data = await loadResume(uid);
+          const data = await loadResumeById(uid, resumeId);
           return { data };
         } catch (error: any) {
           return { error: { message: error.message } };
         }
       },
     }),
-    saveResumeData: builder.mutation<void, { uid: string; data: ResumeData }>({
-      queryFn: async ({ uid, data }) => {
+    saveResumeData: builder.mutation<void, { uid: string; resumeId: string; data: ResumeData, title?: string }>({
+      queryFn: async ({ uid, resumeId, data, title }) => {
         try {
-          await saveResume(uid, data);
+          await saveResumeById(uid, resumeId, data, title);
           return { data: undefined };
         } catch (error: any) {
           return { error: { message: error.message } };
         }
       },
     }),
-    generatePublicLink: builder.mutation<string, { uid: string; customLinkId: string }>({
-      queryFn: async ({ uid, customLinkId }) => {
+    generatePublicLink: builder.mutation<string, { uid: string; resumeId: string; customLinkId: string }>({
+      queryFn: async ({ uid, resumeId, customLinkId }) => {
         try {
-          const linkId = await createPublicLink(uid, customLinkId);
+          const linkId = await createPublicLink(uid, resumeId, customLinkId);
           return { data: linkId };
         } catch (error: any) {
           return { error: { message: error.message } };
@@ -56,7 +67,57 @@ export const resumeApi = createApi({
         }
       },
     }),
+    listResumes: builder.query<ResumeMeta[], string>({
+      queryFn: async (uid) => {
+        try {
+          const resumes = await listResumes(uid);
+          return { data: resumes };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+    }),
+    createResume: builder.mutation<string, { uid: string, title?: string }>({
+      queryFn: async ({ uid, title }) => {
+        try {
+          const resumeId = await createNewResume(uid, title);
+          return { data: resumeId };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      }
+    }),
+    renameResume: builder.mutation<void, { uid: string, resumeId: string, title: string }>({
+      queryFn: async ({ uid, resumeId, title }) => {
+        try {
+          await renameResume(uid, resumeId, title);
+          return { data: undefined };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      }
+    }),
+    deleteResume: builder.mutation<void, { uid: string, resumeId: string }>({
+      queryFn: async ({ uid, resumeId }) => {
+        try {
+          await deleteResumeById(uid, resumeId);
+          return { data: undefined };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      }
+    }),
   }),
 });
 
-export const { useGetResumeQuery, useSaveResumeDataMutation, useGeneratePublicLinkMutation, useGetPublicResumeQuery, useCheckLinkAvailabilityQuery } = resumeApi;
+export const { 
+  useGetResumeByIdQuery, 
+  useSaveResumeDataMutation, 
+  useGeneratePublicLinkMutation, 
+  useGetPublicResumeQuery, 
+  useCheckLinkAvailabilityQuery,
+  useListResumesQuery,
+  useCreateResumeMutation,
+  useRenameResumeMutation,
+  useDeleteResumeMutation
+} = resumeApi;

@@ -1,28 +1,97 @@
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, deleteDoc } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
+import type { ResumeMeta } from '../types/resumeManager';
+import { defaultResume } from '../data/defaultResume';
 
 const COLLECTION = 'users';
-const DOC_ID = 'resume';
+const RESUMES_COLLECTION = 'resumes';
 
 /**
- * Save the entire resume JSON to Firestore at `users/{uid}/resume`.
+ * Save the entire resume JSON to Firestore at `users/{uid}/resumes/{resumeId}`.
  */
-export async function saveResume(uid: string, data: ResumeData): Promise<void> {
-  const ref = doc(db, COLLECTION, uid, 'data', DOC_ID);
-  // Strip undefined values which cause Firestore to throw an error
+export async function saveResumeById(uid: string, resumeId: string, data: ResumeData, title?: string): Promise<void> {
+  const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const cleanData = JSON.parse(JSON.stringify(data));
-  await setDoc(ref, cleanData);
+  const updateData: any = { ...cleanData, updatedAt: Date.now() };
+  if (title) {
+      updateData.title = title;
+  }
+  await setDoc(ref, updateData, { merge: true });
 }
 
 /**
- * Load the resume JSON from Firestore. Returns `null` if no saved data exists.
+ * Load the resume JSON from Firestore by resumeId.
  */
-export async function loadResume(uid: string): Promise<ResumeData | null> {
-  const ref = doc(db, COLLECTION, uid, 'data', DOC_ID);
+export async function loadResumeById(uid: string, resumeId: string): Promise<ResumeData | null> {
+  const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const snap = await getDoc(ref);
   if (!snap.exists()) return null;
   return snap.data() as ResumeData;
+}
+
+/**
+ * List all resumes for a user.
+ */
+export async function listResumes(uid: string): Promise<ResumeMeta[]> {
+  const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
+  const snap = await getDocs(colRef);
+  const resumes: ResumeMeta[] = [];
+  snap.forEach(doc => {
+    const data = doc.data();
+    resumes.push({
+      id: doc.id,
+      title: data.title || 'Untitled Resume',
+      createdAt: data.createdAt || Date.now(),
+      updatedAt: data.updatedAt || Date.now(),
+      publicLink: data.publicLink
+    });
+  });
+  return resumes.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/**
+ * Create a new resume.
+ */
+export async function createNewResume(uid: string, title: string = 'Untitled Resume'): Promise<string> {
+  const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
+  const newDocRef = doc(colRef);
+  const now = Date.now();
+  const data = {
+    ...defaultResume,
+    title,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await setDoc(newDocRef, data);
+  return newDocRef.id;
+}
+
+/**
+ * Rename a resume.
+ */
+export async function renameResume(uid: string, resumeId: string, newTitle: string): Promise<void> {
+  const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
+  await setDoc(ref, { title: newTitle, updatedAt: Date.now() }, { merge: true });
+}
+
+/**
+ * Delete a resume and its associated public link if one exists.
+ */
+export async function deleteResumeById(uid: string, resumeId: string): Promise<void> {
+  const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
+  const snap = await getDoc(ref);
+  
+  if (snap.exists()) {
+    const data = snap.data();
+    if (data.publicLink) {
+      // Delete the public link document
+      const linkRef = doc(db, 'public_links', data.publicLink);
+      await deleteDoc(linkRef);
+    }
+  }
+  
+  await deleteDoc(ref);
 }
 
 /**
@@ -37,7 +106,7 @@ export async function checkLinkAvailability(linkId: string): Promise<boolean> {
 /**
  * Create a public link for a user's resume
  */
-export async function createPublicLink(uid: string, customLinkId: string): Promise<string> {
+export async function createPublicLink(uid: string, resumeId: string, customLinkId: string): Promise<string> {
   if (!customLinkId) {
     throw new Error('Link ID is required');
   }
@@ -52,11 +121,12 @@ export async function createPublicLink(uid: string, customLinkId: string): Promi
   const linkRef = doc(db, 'public_links', customLinkId);
   await setDoc(linkRef, {
     uid,
+    resumeId,
     createdAt: Date.now()
   });
 
-  // 2. Update the user's resume with the new linkId
-  const userResumeRef = doc(db, COLLECTION, uid, 'data', DOC_ID);
+  // 3. Update the user's resume with the new linkId
+  const userResumeRef = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const snap = await getDoc(userResumeRef);
   
   if (snap.exists()) {
@@ -70,15 +140,26 @@ export async function createPublicLink(uid: string, customLinkId: string): Promi
  * Load a resume via a public link ID
  */
 export async function loadResumeByPublicLink(linkId: string): Promise<ResumeData | null> {
-  // 1. Find the uid from the public_links collection
+  // 1. Find the uid and resumeId from the public_links collection
   const linkRef = doc(db, 'public_links', linkId);
   const linkSnap = await getDoc(linkRef);
   
   if (!linkSnap.exists()) return null;
   
-  const { uid } = linkSnap.data() as { uid: string };
+  const { uid, resumeId } = linkSnap.data() as { uid: string, resumeId?: string };
   if (!uid) return null;
 
-  // 2. Load the resume using that uid
-  return loadResume(uid);
+  // 2. Load the resume using that uid and resumeId
+  if (resumeId) {
+    return loadResumeById(uid, resumeId);
+  }
+  
+  // Fallback for older links without resumeId - they used to store at `data/resume`
+  // We can try to load the first resume from the list
+  const resumes = await listResumes(uid);
+  if (resumes.length > 0) {
+      return loadResumeById(uid, resumes[0].id);
+  }
+  
+  return null;
 }

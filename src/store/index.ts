@@ -10,6 +10,7 @@ import {
   REGISTER,
 } from 'redux-persist';
 import resumeReducer from './resumeSlice';
+import resumeManagerReducer from './resumeManagerSlice';
 import aiReducer from './aiSlice';
 import atsReducer from './atsSlice';
 import { resumeApi } from './resumeApi';
@@ -29,6 +30,7 @@ const aiPersistConfig = {
 
 const rootReducer = combineReducers({
   resume: persistReducer(resumePersistConfig, resumeReducer),
+  resumeManager: resumeManagerReducer,
   ai: persistReducer(aiPersistConfig, aiReducer),
   ats: atsReducer,
   [resumeApi.reducerPath]: resumeApi.reducer,

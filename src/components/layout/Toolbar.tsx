@@ -12,7 +12,6 @@ import {
   FileText,
   Share2,
   Check,
-  Bot,
   Sparkles,
   Settings,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import { useAISettings } from '../../hooks/useAISettings';
 import { NetworkSyncStatus } from './NetworkSyncStatus';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import { ShareModal } from '../shared/ShareModal';
+import { ResumeSwitcher } from '../shared/ResumeSwitcher';
 import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
 import { setPublicLink } from '../../store/resumeSlice';
 import { toggleGenerateModal } from '../../store/aiSlice';
@@ -57,8 +57,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const dataLoading = useSelector((state: RootState) => state.resume.dataLoading);
   const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user, loading: authLoading } = useAuth();
-  const isLoading = dataLoading || authLoading;
-  const { providers, isModalOpen, openSettings } = useAISettings();
+  const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
+  const isLoading = dataLoading || authLoading || !activeResumeId;
+  const { isModalOpen, openSettings } = useAISettings();
   const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const [downloading, setDownloading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -68,8 +69,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const [copied, setCopied] = useState(false);
   const [downloadDropdownOpen, setDownloadDropdownOpen] = useState(false);
   const downloadDropdownRef = useRef<HTMLDivElement>(null);
-  const hasConnectedProvider = providers.some((p) => p.isConnected);
-  const hasProviders = providers.length > 0;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -95,9 +94,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   };
 
   const handleCreateCustomLink = async (customLink: string) => {
-    if (!user) return;
+    if (!user || !activeResumeId) return;
     try {
-      const result = await generatePublicLink({ uid: user.uid, customLinkId: customLink }).unwrap();
+      const result = await generatePublicLink({ uid: user.uid, resumeId: activeResumeId, customLinkId: customLink }).unwrap();
       dispatch(setPublicLink(result));
       const url = `${window.location.origin}/s/${result}`;
       navigator.clipboard.writeText(url);
@@ -154,10 +153,19 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
         </div>
         <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
-        <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
-        <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
-          {resume.personal.name || 'Untitled'}
-        </span>
+        {user ? (
+            <>
+                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                <ResumeSwitcher />
+            </>
+        ) : (
+            <>
+                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
+                  {resume.personal.name || 'Untitled'}
+                </span>
+            </>
+        )}
       </div>
 
       <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-none lg:w-auto mt-2 lg:mt-0">
