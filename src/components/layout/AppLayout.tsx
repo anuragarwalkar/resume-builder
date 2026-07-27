@@ -15,6 +15,7 @@ import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
 import { trackModeSwitch } from '../../services/analyticsService';
+import { useAuth } from '../../context/AuthContext';
 
 export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,12 +37,15 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   
   const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 
+  const { loading: authLoading } = useAuth();
+  const isLoading = dataLoading || authLoading;
+
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       <Toolbar mode={mode} setMode={setMode} themeMode={themeMode} cycleTheme={cycleTheme} />
       <main className="flex-1 overflow-hidden relative">
         {mode === 'editor' && (
-          dataLoading ? (
+          isLoading ? (
             <EditorSkeleton panelWidth={panelWidth} />
           ) : (
             <div className="flex h-full flex-col md:flex-row">
@@ -89,7 +93,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
         )}
 
         {mode === 'preview' && (
-          dataLoading ? (
+          isLoading ? (
             <PreviewModeSkeleton />
           ) : (
             <div ref={previewContainerRef} className="h-full overflow-auto bg-[var(--content-bg)] py-10 relative">
@@ -106,7 +110,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
         )}
 
         {mode === 'portfolio' && (
-          dataLoading ? (
+          isLoading ? (
             <PortfolioSkeleton />
           ) : (
             <div className="h-full overflow-y-auto">

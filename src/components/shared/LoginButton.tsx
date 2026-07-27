@@ -14,7 +14,7 @@ function GoogleLogo({ size = 16 }: { size?: number }) {
 }
 
 export function LoginButton() {
-  const { user, signInWithGoogle, signOut } = useAuth();
+  const { user, loading, signInWithGoogle, signOut } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -42,6 +42,12 @@ export function LoginButton() {
       setSigningIn(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="w-[84px] h-[34px] bg-[var(--hover-overlay)] animate-pulse rounded-lg border border-[var(--border-color)]"></div>
+    );
+  }
 
   // ─── Not logged in: show sign-in button ───
   if (!user) {
@@ -87,11 +93,6 @@ export function LoginButton() {
             {initials}
           </div>
         )}
-        <div className="overflow-hidden max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100 group-hover:ml-2 group-hover:mr-0.5 transition-all duration-300 ease-in-out flex items-center">
-          <span className="text-xs text-[var(--text-secondary)] whitespace-nowrap truncate">
-            {user.displayName || user.email}
-          </span>
-        </div>
         <ChevronDown size={12} className="text-[var(--text-muted)] shrink-0 ml-1.5" />
       </button>
 

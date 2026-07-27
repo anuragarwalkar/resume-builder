@@ -55,7 +55,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const resume = useSelector((state: RootState) => state.resume.data);
   const dataLoading = useSelector((state: RootState) => state.resume.dataLoading);
   const { exportPdf, generatePdfUrl } = usePdfExport();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const isLoading = dataLoading || authLoading;
   const { providers, isModalOpen, openSettings } = useAISettings();
   const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const [downloading, setDownloading] = useState(false);
@@ -163,7 +164,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           <button
             key={tab.id}
             onClick={() => setMode(tab.id)}
-            disabled={dataLoading}
+            disabled={isLoading}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
               dataLoading
                 ? 'opacity-50 cursor-not-allowed'
@@ -188,9 +189,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {hasProviders && (
           <button
             onClick={() => dispatch(toggleGenerateModal(true))}
-            disabled={dataLoading}
+            disabled={isLoading}
             title="Generate Resume with AI"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${dataLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
             <Sparkles size={13} />
             <span className="hidden sm:inline">AI Generate</span>
@@ -200,9 +201,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {/* AI Settings */}
         <button
           onClick={openSettings}
-          disabled={dataLoading}
+          disabled={isLoading}
           title="AI Model Settings"
-          className={`relative w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${dataLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          className={`relative w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
           <Bot size={14} />
           {hasProviders && (
@@ -217,9 +218,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {/* Theme toggle */}
         <button
           onClick={cycleTheme}
-          disabled={dataLoading}
+          disabled={isLoading}
           title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${dataLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
           {THEME_ICONS[themeMode]}
         </button>
@@ -227,7 +228,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         <div className="flex items-center gap-1.5">
           <button
             onClick={handleShare}
-            disabled={isGeneratingLink || dataLoading}
+            disabled={isGeneratingLink || isLoading}
             title="Share Resume"
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm border ${
               dataLoading
@@ -246,8 +247,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           <div className="relative flex" ref={downloadDropdownRef}>
             <button
               onClick={handleDownload}
-              disabled={downloading || dataLoading}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${dataLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              disabled={downloading || isLoading}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <Download size={13} />
               <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
@@ -255,8 +256,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <div className="w-[1px] bg-indigo-500/40 my-1 z-10"></div>
             <button
               onClick={() => setDownloadDropdownOpen((p) => !p)}
-              disabled={downloading || previewing || dataLoading}
-              className={`flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${dataLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              disabled={downloading || previewing || isLoading}
+              className={`flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <ChevronDown size={14} />
             </button>
