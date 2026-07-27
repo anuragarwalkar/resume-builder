@@ -8,6 +8,7 @@ import {
 } from '../store/aiSlice';
 import { loadResumeData } from '../store/resumeSlice';
 import { generateResume } from '../services/langchainService';
+import { trackAIAction } from '../services/analyticsService';
 
 export function useAIResumeModal() {
   const dispatch = useDispatch();
@@ -33,6 +34,7 @@ export function useAIResumeModal() {
     dispatch(setGenerateError(null));
 
     try {
+      trackAIAction('generate', activeProvider.provider);
       const generatedData = await generateResume(activeProvider, prompt);
       
       const mergedData = { ...generatedData };

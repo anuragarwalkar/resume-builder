@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Download, FileText, Globe, AlertCircle } from 'lucide-react';
+import { trackPublicView } from '../../services/analyticsService';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
 import { PortfolioView } from '../portfolio/PortfolioView';
@@ -13,16 +14,22 @@ import { ZoomControls } from '../shared/ZoomControls';
 import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
 
 export function PublicResumeView() {
+  const [viewMode, setViewMode] = useState<'resume' | 'portfolio'>('resume');
   const { linkId } = useParams<{ linkId: string }>();
   const { data: resume, isLoading, isError } = useGetPublicResumeQuery(linkId || '', {
     skip: !linkId,
   });
   
-  const [viewMode, setViewMode] = useState<'resume' | 'portfolio'>('resume');
   const { exportPdf } = usePdfExport();
   const [downloading, setDownloading] = useState(false);
   // Theme is applied globally by AppLayout in the builder, but here we can just use the hook to ensure it's loaded if needed.
   useTheme();
+
+  useEffect(() => {
+    if (linkId) {
+      trackPublicView(linkId);
+    }
+  }, [linkId]);
 
   const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 

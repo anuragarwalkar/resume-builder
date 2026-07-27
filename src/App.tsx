@@ -1,6 +1,7 @@
 import { useTheme } from './hooks/useTheme';
 import { Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 
 const PublicResumeView = lazy(() => 
   import('./components/public/PublicResumeView').then(module => ({ 
@@ -16,6 +17,8 @@ const BuilderRoute = lazy(() =>
 
 function App() {
   const { mode: themeMode, cycleTheme } = useTheme();
+  
+  useAnalyticsPageView();
 
   return (
     <Suspense fallback={

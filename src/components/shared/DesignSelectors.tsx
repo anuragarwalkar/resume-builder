@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setThemeColor, setFontFamily, setFontSize, setSkillsDisplayStyle, setTemplate } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import { THEME_COLORS, FONTS, TEMPLATES } from '../../data/designOptions';
+import { trackThemeChange, trackFontChange } from '../../services/analyticsService';
 
 export function TemplateSelector() {
   const dispatch = useDispatch();
@@ -52,7 +53,10 @@ export function AccentColorSelector() {
         return (
           <button
             key={colorValue}
-            onClick={() => dispatch(setThemeColor(colorValue))}
+            onClick={() => {
+              dispatch(setThemeColor(colorValue));
+              trackThemeChange(colorValue);
+            }}
             className="flex flex-col items-center gap-1.5 p-2 rounded-lg border transition-all"
             style={{
               borderColor: resume.themeColor === colorValue ? colorValue : 'var(--border-color)',
@@ -80,7 +84,10 @@ export function FontFamilySelector() {
       {FONTS.map((font) => (
         <button
           key={font}
-          onClick={() => dispatch(setFontFamily(font))}
+          onClick={() => {
+            dispatch(setFontFamily(font));
+            trackFontChange(font);
+          }}
           className="px-3 py-2.5 rounded-lg border text-sm transition-all"
           style={{
             fontFamily: font,

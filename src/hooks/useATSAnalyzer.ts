@@ -10,6 +10,7 @@ import {
   resetStream,
   toggleAIReview,
 } from '../store/atsSlice';
+import { trackATSAnalysis } from '../services/analyticsService';
 
 export function useATSAnalyzer() {
   const dispatch = useDispatch();
@@ -66,6 +67,7 @@ export function useATSAnalyzer() {
 
       const offlineResult = analyzeATS(resume);
       dispatch(setResult(offlineResult));
+      trackATSAnalysis(offlineResult.overallScore);
 
       // 2. If AI is requested and available, stream the review
       if (useAIReview && activeProvider) {

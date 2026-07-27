@@ -6,6 +6,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth, googleProvider } from '../firebase/firebaseConfig';
+import { trackAuth, setAnalyticsUserId } from '../services/analyticsService';
 
 interface AuthContextValue {
   user: User | null;
@@ -24,16 +25,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
+      setAnalyticsUserId(firebaseUser ? firebaseUser.uid : null);
     });
     return unsubscribe;
   }, []);
 
   const signInWithGoogle = async () => {
     await signInWithPopup(auth, googleProvider);
+    trackAuth('login');
   };
 
   const signOut = async () => {
     await firebaseSignOut(auth);
+    trackAuth('logout');
   };
 
   return (

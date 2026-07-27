@@ -14,6 +14,7 @@ import { ZoomControls } from '../shared/ZoomControls';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
+import { trackModeSwitch } from '../../services/analyticsService';
 
 export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,6 +22,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   const mode: AppMode = modeParam && ['editor', 'preview', 'portfolio'].includes(modeParam) ? modeParam : 'editor';
 
   const setMode = (newMode: AppMode) => {
+    trackModeSwitch(newMode);
     setSearchParams((prev) => {
       prev.set('mode', newMode);
       return prev;

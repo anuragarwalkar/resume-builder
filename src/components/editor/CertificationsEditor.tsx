@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addCertification, updateCertification, deleteCertification, reorderCertifications } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker } from '../shared/FormControls';
+import { trackItemAction } from '../../services/analyticsService';
 import type { Certification } from '../../types/resume';
 import {
   DndContext,
@@ -132,6 +133,7 @@ export function CertificationsEditor() {
         onClick={() => {
           const c = newCert();
           dispatch(addCertification(c));
+          trackItemAction('add', 'certification', resume.certifications.length + 1);
           setExpanded(c.id);
         }}
       >
@@ -150,6 +152,7 @@ export function CertificationsEditor() {
                 onUpdate={(c) => dispatch(updateCertification(c))}
                 onDelete={() => {
                   dispatch(deleteCertification(cert.id));
+                  trackItemAction('delete', 'certification', resume.certifications.length - 1);
                   if (expanded === cert.id) setExpanded(null);
                 }}
               />

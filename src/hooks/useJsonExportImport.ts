@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { loadResumeData } from '../store/resumeSlice';
 import type { RootState } from '../store';
 import type { ResumeData } from '../types/resume';
+import { trackExport, trackImport } from '../services/analyticsService';
 
 export function useJsonExportImport() {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ export function useJsonExportImport() {
     link.download = `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.json`;
     document.body.appendChild(link);
     link.click();
+    trackExport('json');
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
@@ -35,6 +37,7 @@ export function useJsonExportImport() {
           if (parsed && typeof parsed === 'object') {
              // We dispatch loadResumeData to merge it with defaults
              dispatch(loadResumeData(parsed));
+             trackImport();
              resolve();
           } else {
             reject(new Error('Invalid JSON format'));

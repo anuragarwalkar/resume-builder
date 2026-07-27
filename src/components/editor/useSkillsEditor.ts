@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addSkill, updateSkill, deleteSkill, reorderSkills } from '../../store/resumeSlice';
 import type { Skill } from '../../types/resume';
+import { trackItemAction } from '../../services/analyticsService';
 
 const DEFAULT_CATEGORIES = [
   'Languages',
@@ -71,6 +72,7 @@ export function useSkillsEditor() {
     if (!finalCat) return;
 
     dispatch(addSkill({ ...newSkill(), category: finalCat }));
+    trackItemAction('add', 'skill', resume.skills.length + 1);
 
     if (isCustomCategory) {
       setNewCat(finalCat);
@@ -81,6 +83,7 @@ export function useSkillsEditor() {
 
   const handleDelete = (id: string) => {
     dispatch(deleteSkill(id));
+    trackItemAction('delete', 'skill', resume.skills.length - 1);
   };
 
   const handleCategoryChange = (val: string) => {

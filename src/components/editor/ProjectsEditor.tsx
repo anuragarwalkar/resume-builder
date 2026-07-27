@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addProject, updateProject, deleteProject, reorderProjects } from '../../store/resumeSlice';
 import { Input, Button, RichTextEditor, CommaInput } from '../shared/FormControls';
+import { trackItemAction } from '../../services/analyticsService';
 import type { Project } from '../../types/resume';
 import {
   DndContext,
@@ -163,6 +164,7 @@ export function ProjectsEditor() {
         onClick={() => {
           const p = newProject();
           dispatch(addProject(p));
+          trackItemAction('add', 'project', resume.projects.length + 1);
           setExpanded(p.id);
         }}
       >
@@ -181,6 +183,7 @@ export function ProjectsEditor() {
                 onUpdate={(p) => dispatch(updateProject(p))}
                 onDelete={() => {
                   dispatch(deleteProject(proj.id));
+                  trackItemAction('delete', 'project', resume.projects.length - 1);
                   if (expanded === proj.id) setExpanded(null);
                 }}
               />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { trackThemeModeChange } from '../services/analyticsService';
 
 export type ThemeMode = 'system' | 'dark' | 'light';
 export type ResolvedTheme = 'dark' | 'light';
@@ -41,6 +42,10 @@ export function useTheme() {
       return 'system';
     });
   };
+
+  useEffect(() => {
+    trackThemeModeChange(mode);
+  }, [mode]);
 
   return { mode, setMode, resolved, cycleTheme };
 }

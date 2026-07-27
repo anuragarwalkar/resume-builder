@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import type { ResumeData } from '../types/resume';
 import { resolveLayout } from './useResolvedLayout';
+import { trackExport } from '../services/analyticsService';
 
 interface PdfOptions {
   filename?: string;
@@ -109,6 +110,7 @@ export function usePdfExport() {
     link.download = options.filename ?? 'resume.pdf';
     document.body.appendChild(link);
     link.click();
+    trackExport('pdf', resume.template || 'classic');
     
     // Cleanup
     setTimeout(() => {

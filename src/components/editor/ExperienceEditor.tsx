@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addExperience, updateExperience, deleteExperience, reorderExperience } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker, RichTextEditor, CommaInput } from '../shared/FormControls';
+import { trackItemAction } from '../../services/analyticsService';
 import type { WorkExperience } from '../../types/resume';
 import {
   DndContext,
@@ -185,6 +186,7 @@ export function ExperienceEditor() {
         onClick={() => {
           const e = newExp();
           dispatch(addExperience(e));
+          trackItemAction('add', 'experience', resume.experience.length + 1);
           setExpanded(e.id);
         }}
       >
@@ -203,6 +205,7 @@ export function ExperienceEditor() {
                 onUpdate={(e) => dispatch(updateExperience(e))}
                 onDelete={() => {
                   dispatch(deleteExperience(exp.id));
+                  trackItemAction('delete', 'experience', resume.experience.length - 1);
                   if (expanded === exp.id) setExpanded(null);
                 }}
               />

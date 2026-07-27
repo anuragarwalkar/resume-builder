@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { addEducation, updateEducation, deleteEducation, reorderEducation } from '../../store/resumeSlice';
 import { Input, Button, MonthPicker, RichTextEditor } from '../shared/FormControls';
+import { trackItemAction } from '../../services/analyticsService';
 import type { Education } from '../../types/resume';
 import {
   DndContext,
@@ -151,6 +152,7 @@ export function EducationEditor() {
         onClick={() => {
           const e = newEdu();
           dispatch(addEducation(e));
+          trackItemAction('add', 'education', resume.education.length + 1);
           setExpanded(e.id);
         }}
       >
@@ -169,6 +171,7 @@ export function EducationEditor() {
                 onUpdate={(e) => dispatch(updateEducation(e))}
                 onDelete={() => {
                   dispatch(deleteEducation(edu.id));
+                  trackItemAction('delete', 'education', resume.education.length - 1);
                   if (expanded === edu.id) setExpanded(null);
                 }}
               />
