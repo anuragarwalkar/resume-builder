@@ -13,7 +13,10 @@ import {
   RefreshCw,
   Zap,
   Info,
+  Settings,
+  Bot
 } from 'lucide-react';
+import { useState } from 'react';
 import type { AIProvider } from '../../types/ai';
 import { useAISettingsModal } from '../../hooks/useAISettingsModal';
 import { PROVIDER_LIST, PROVIDER_META } from '../../data/aiProviders';
@@ -26,7 +29,8 @@ const PROVIDER_ICONS_SM: Record<string, React.ReactNode> = {
   server: <Server size={15} />,
 };
 
-export function AISettingsModal() {
+export function SettingsModal() {
+  const [activeTab, setActiveTab] = useState<'general' | 'ai'>('general');
   const {
     form,
     editingId,
@@ -59,19 +63,19 @@ export function AISettingsModal() {
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-3xl max-h-[85vh] mx-4 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-4xl max-h-[85vh] mx-4 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-600/20 flex items-center justify-center">
-              <Zap size={18} className="text-indigo-400" />
+              <Settings size={18} className="text-indigo-400" />
             </div>
             <div>
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                AI Model Settings
+                Settings
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Configure AI providers for resume assistance
+                Manage your application preferences
               </p>
             </div>
           </div>
@@ -85,41 +89,80 @@ export function AISettingsModal() {
 
         {/* Body */}
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          {/* Left: Provider list */}
-          <div className="w-56 border-r border-[var(--border-color)] flex flex-col shrink-0">
-            <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
-                Providers
-              </span>
-              <button
-                onClick={handleNewProvider}
-                className="w-6 h-6 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-indigo-400 hover:bg-indigo-600/10 transition-all"
-                title="Add provider"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
-              {providers.length === 0 && (
-                <div className="text-xs text-[var(--text-muted)] text-center py-8 px-2">
-                  No providers configured yet.
-                  <br />
-                  Add one to get started.
-                </div>
-              )}
-              {providers.map((p) => (
-                <ProviderCard
-                  key={p.id}
-                  config={p}
-                  isActive={editingId === p.id}
-                  onEdit={handleEditProvider}
-                  onDelete={handleDelete}
-                  onSetActive={() => handleEditProvider(p)}
-                />
-              ))}
-            </div>
+          {/* Main Left: Tabs */}
+          <div className="w-48 border-r border-[var(--border-color)] flex flex-col shrink-0 p-3 gap-1">
+            <button
+              onClick={() => setActiveTab('general')}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeTab === 'general'
+                  ? 'bg-[var(--hover-overlay)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Settings size={16} />
+              General
+            </button>
+            <button
+              onClick={() => setActiveTab('ai')}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeTab === 'ai'
+                  ? 'bg-[var(--hover-overlay)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Bot size={16} />
+              AI Models
+            </button>
           </div>
+
+          {/* Main Right: Tab Content */}
+          <div className="flex-1 flex min-h-0 overflow-hidden">
+            {activeTab === 'general' && (
+              <div className="p-6 flex-1 overflow-y-auto">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-4">General Settings</h3>
+                <p className="text-sm text-[var(--text-muted)]">
+                  More generic settings can be added here in the future (e.g. PDF Export preferences, Theme overrides, etc.)
+                </p>
+              </div>
+            )}
+
+            {activeTab === 'ai' && (
+              <>
+                {/* AI Models Left: Provider list */}
+                <div className="w-56 border-r border-[var(--border-color)] flex flex-col shrink-0 bg-[var(--sidebar-bg)]/50">
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
+                      Providers
+                    </span>
+                    <button
+                      onClick={handleNewProvider}
+                      className="w-6 h-6 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-indigo-400 hover:bg-indigo-600/10 transition-all"
+                      title="Add provider"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
+                    {providers.length === 0 && (
+                      <div className="text-xs text-[var(--text-muted)] text-center py-8 px-2">
+                        No providers configured yet.
+                        <br />
+                        Add one to get started.
+                      </div>
+                    )}
+                    {providers.map((p) => (
+                      <ProviderCard
+                        key={p.id}
+                        config={p}
+                        isActive={editingId === p.id}
+                        onEdit={handleEditProvider}
+                        onDelete={handleDelete}
+                        onSetActive={() => handleEditProvider(p)}
+                      />
+                    ))}
+                  </div>
+                </div>
 
           {/* Right: Form */}
           <div className="flex-1 overflow-y-auto p-6">
@@ -344,6 +387,9 @@ export function AISettingsModal() {
                     : `Connection failed: ${(testResult.error ?? '').length > 200 ? testResult.error!.slice(0, 200) + '…' : testResult.error}`}
                 </span>
               </div>
+            )}
+          </div>
+              </>
             )}
           </div>
         </div>

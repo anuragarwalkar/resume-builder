@@ -14,6 +14,7 @@ import {
   Check,
   Bot,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoginButton } from '../shared/LoginButton';
@@ -30,8 +31,8 @@ import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
 
-const AISettingsModal = lazy(() =>
-  import('../shared/AISettingsModal').then((m) => ({ default: m.AISettingsModal }))
+const SettingsModal = lazy(() =>
+  import('../shared/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
 
 const AIResumeModal = lazy(() =>
@@ -186,34 +187,17 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         {user && <NetworkSyncStatus />}
 
         {/* AI Generate */}
-        {hasProviders && (
-          <button
-            onClick={() => dispatch(toggleGenerateModal(true))}
-            disabled={isLoading}
-            title="Generate Resume with AI"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-          >
-            <Sparkles size={13} />
-            <span className="hidden sm:inline">AI Generate</span>
-          </button>
-        )}
-
-        {/* AI Settings */}
         <button
-          onClick={openSettings}
+          onClick={() => dispatch(toggleGenerateModal(true))}
           disabled={isLoading}
-          title="AI Model Settings"
-          className={`relative w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          title="Generate Resume with AI"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
-          <Bot size={14} />
-          {hasProviders && (
-            <span
-              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-[var(--sidebar-bg)] ${
-                hasConnectedProvider ? 'bg-emerald-400' : 'bg-amber-400'
-              }`}
-            />
-          )}
+          <Sparkles size={13} />
+          <span className="hidden sm:inline">AI Generate</span>
         </button>
+
+
 
         {/* Theme toggle */}
         <button
@@ -285,8 +269,16 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           </div>
         </div>
 
-        {/* Login / user avatar */}
+        {/* Settings & Login */}
         <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
+        <button
+          onClick={openSettings}
+          disabled={isLoading}
+          title="Settings"
+          className={`w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+        >
+          <Settings size={14} />
+        </button>
         <LoginButton />
       </div>
       
@@ -313,7 +305,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             </div>
           }
         >
-          <AISettingsModal />
+          <SettingsModal />
         </Suspense>
       )}
       {generateModalOpen && (

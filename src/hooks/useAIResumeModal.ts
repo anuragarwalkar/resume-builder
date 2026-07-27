@@ -5,14 +5,21 @@ import {
   toggleGenerateModal,
   setGenerateStatus,
   setGenerateError,
+  toggleSettingsModal,
 } from '../store/aiSlice';
 import { loadResumeData } from '../store/resumeSlice';
 import { generateResume } from '../services/langchainService';
 import { trackAIAction } from '../services/analyticsService';
+import { buildGenerateResumePrompt } from '../services/promptBuilder';
 
 export function useAIResumeModal() {
   const dispatch = useDispatch();
   const [prompt, setPrompt] = useState('');
+  const [jsonPasteText, setJsonPasteText] = useState('');
+  const [promptCopied, setPromptCopied] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  
+  const [fallbackMode, setFallbackMode] = useState<'options' | 'copy_paste'>('options');
   
   const isOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const status = useSelector((state: RootState) => state.ai.generateStatus);
@@ -25,6 +32,10 @@ export function useAIResumeModal() {
 
   const handleClose = useCallback(() => {
     dispatch(toggleGenerateModal(false));
+    setPromptCopied(false);
+    setJsonPasteText('');
+    setImportError(null);
+    setFallbackMode('options');
   }, [dispatch]);
 
   const handleGenerate = useCallback(async () => {
@@ -61,14 +72,57 @@ export function useAIResumeModal() {
     }
   }, [prompt, activeProvider, currentResume, dispatch, handleClose]);
 
+  const handleOpenSettings = useCallback(() => {
+    dispatch(toggleGenerateModal(false));
+    dispatch(toggleSettingsModal(true));
+  }, [dispatch]);
+
+  const handleCopyPrompt = useCallback(() => {
+    const fullPrompt = buildGenerateResumePrompt(prompt);
+    navigator.clipboard.writeText(fullPrompt);
+    setPromptCopied(true);
+    setTimeout(() => setPromptCopied(false), 2000);
+  }, [prompt]);
+
+  const handleImportJson = useCallback(() => {
+    setImportError(null);
+    try {
+      const parsed = JSON.parse(jsonPasteText);
+      const currentPersonal = currentResume.personal;
+      const genPersonal = parsed.personal || {} as any;
+      
+      const mergedData = { ...parsed };
+      mergedData.personal = {
+        ...currentPersonal,
+        summary: genPersonal.summary || currentPersonal.summary || '',
+      };
+
+      dispatch(loadResumeData(mergedData));
+      handleClose();
+      setPrompt('');
+      setJsonPasteText('');
+    } catch (err: any) {
+      setImportError('Invalid JSON format. Please ensure you copied the exact JSON response from the AI.');
+    }
+  }, [jsonPasteText, currentResume, dispatch, handleClose]);
+
   return {
     isOpen,
     status,
     error,
     prompt,
     setPrompt,
+    jsonPasteText,
+    setJsonPasteText,
+    promptCopied,
+    importError,
     activeProvider,
+    fallbackMode,
+    setFallbackMode,
     handleClose,
     handleGenerate,
+    handleOpenSettings,
+    handleCopyPrompt,
+    handleImportJson,
   };
 }
