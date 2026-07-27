@@ -26,6 +26,8 @@ import { useAISettingsModal } from '../../hooks/useAISettingsModal';
 import { PROVIDER_LIST, PROVIDER_META } from '../../data/aiProviders';
 import { ProviderCard } from './ProviderCard';
 import { ShowQrCodeSelector } from './DesignSelectors';
+import { useGuidedTour } from '../../hooks/useGuidedTour';
+import { useAuth } from '../../context/AuthContext';
 
 const PROVIDER_ICONS_SM: Record<string, React.ReactNode> = {
   brain: <Brain size={15} />,
@@ -59,6 +61,8 @@ export function SettingsModal() {
     setShowApiKey,
     closeSettings,
   } = useAISettingsModal();
+  const { restartTour } = useGuidedTour();
+  const { user } = useAuth();
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center">
@@ -181,6 +185,30 @@ export function SettingsModal() {
                     <ShowQrCodeSelector />
                   </div>
                 </div>
+
+                {/* Onboarding */}
+                {user && (
+                  <div className="mb-6">
+                    <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide block mb-3">
+                      Onboarding
+                    </label>
+                    <div className="max-w-sm">
+                      <button
+                        onClick={() => {
+                          closeSettings();
+                          restartTour();
+                        }}
+                        className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md text-sm font-medium border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all bg-[var(--input-bg)] shadow-sm"
+                      >
+                        <Sparkles size={15} />
+                        Restart Guided Tour
+                      </button>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-2">
+                        Replay the interactive welcome tour.
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

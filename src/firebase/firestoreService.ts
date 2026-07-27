@@ -6,6 +6,7 @@ import { defaultResume } from '../data/defaultResume';
 
 const COLLECTION = 'users';
 const RESUMES_COLLECTION = 'resumes';
+const PREFERENCES_COLLECTION = 'preferences';
 
 /**
  * Save the entire resume JSON to Firestore at `users/{uid}/resumes/{resumeId}`.
@@ -162,4 +163,22 @@ export async function loadResumeByPublicLink(linkId: string): Promise<ResumeData
   }
   
   return null;
+}
+
+/**
+ * Save user preferences
+ */
+export async function saveUserPreferences(uid: string, prefs: Record<string, any>): Promise<void> {
+  const ref = doc(db, COLLECTION, uid, PREFERENCES_COLLECTION, 'general');
+  await setDoc(ref, { ...prefs, updatedAt: Date.now() }, { merge: true });
+}
+
+/**
+ * Load user preferences
+ */
+export async function loadUserPreferences(uid: string): Promise<Record<string, any> | null> {
+  const ref = doc(db, COLLECTION, uid, PREFERENCES_COLLECTION, 'general');
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  return snap.data();
 }

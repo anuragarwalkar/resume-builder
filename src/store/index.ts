@@ -13,6 +13,7 @@ import resumeReducer from './resumeSlice';
 import resumeManagerReducer from './resumeManagerSlice';
 import aiReducer from './aiSlice';
 import atsReducer from './atsSlice';
+import onboardingReducer from './onboardingSlice';
 import { resumeApi } from './resumeApi';
 import { idbStorage } from './idbStorage';
 
@@ -33,6 +34,7 @@ const rootReducer = combineReducers({
   resumeManager: resumeManagerReducer,
   ai: persistReducer(aiPersistConfig, aiReducer),
   ats: atsReducer,
+  onboarding: onboardingReducer,
   [resumeApi.reducerPath]: resumeApi.reducer,
 });
 

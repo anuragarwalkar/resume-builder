@@ -157,10 +157,10 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         </div>
         <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
         {user ? (
-            <>
+            <div data-tour-step="resume-switcher" className="flex items-center gap-1">
                 <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
                 <ResumeSwitcher />
-            </>
+            </div>
         ) : (
             <>
                 <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
@@ -171,7 +171,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         )}
       </div>
 
-      <nav className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-none lg:w-auto mt-2 lg:mt-0">
+      <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-none lg:w-auto mt-2 lg:mt-0">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -199,6 +199,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
 
         {/* AI Generate */}
         <button
+          data-tour-step="ai-generate"
           onClick={() => dispatch(toggleGenerateModal(true))}
           disabled={isLoading}
           title="Generate Resume with AI"
@@ -222,6 +223,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
 
         <div className="flex items-center gap-1.5">
           <button
+            data-tour-step="share-button"
             onClick={handleShare}
             disabled={isGeneratingLink || isLoading}
             title="Share Resume"
@@ -239,7 +241,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <span className="hidden sm:inline">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
           </button>
 
-          <div className="relative flex" ref={downloadDropdownRef}>
+          <div data-tour-step="download-pdf" className="relative flex" ref={downloadDropdownRef}>
             <button
               onClick={handleDownload}
               disabled={downloading || isLoading}

@@ -16,6 +16,7 @@ import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
 import { trackModeSwitch } from '../../services/analyticsService';
 import { useAuth } from '../../context/AuthContext';
+import { GuidedTour } from '../shared/GuidedTour';
 
 export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -43,6 +44,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       <Toolbar mode={mode} setMode={setMode} themeMode={themeMode} cycleTheme={cycleTheme} />
+      <GuidedTour />
       <main className="flex-1 overflow-hidden relative">
         {mode === 'editor' && (
           isLoading ? (
@@ -60,6 +62,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
               </div>
               <div 
                 ref={previewContainerRef}
+                data-tour-step="live-preview"
                 className={`hidden md:block flex-1 overflow-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}
               >
                 <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10 gap-4">
