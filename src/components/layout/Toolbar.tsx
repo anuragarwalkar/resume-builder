@@ -58,6 +58,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const { exportPdf, generatePdfUrl } = usePdfExport();
   const { user, loading: authLoading } = useAuth();
   const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
+  const resumes = useSelector((state: RootState) => state.resumeManager.resumes);
+  const activeResume = resumes.find(r => r.id === activeResumeId);
+  const resumeTitle = activeResume?.title || resume.personal.name.replace(/\s+/g, '_') || 'resume';
   const isLoading = dataLoading || authLoading || !activeResumeId;
   const { isModalOpen, openSettings } = useAISettings();
   const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
@@ -135,7 +138,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
     setDownloading(true);
     await new Promise((r) => setTimeout(r, 300));
     await exportPdf(resume, {
-      filename: `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`,
+      filename: `${resumeTitle}.pdf`,
     });
     setDownloading(false);
   };
@@ -294,7 +297,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         isOpen={isPreviewModalOpen}
         onClose={handleClosePreviewModal}
         pdfUrl={pdfPreviewUrl}
-        filename={`${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.pdf`}
+        filename={`${resumeTitle}.pdf`}
       />
 
       <ShareModal
