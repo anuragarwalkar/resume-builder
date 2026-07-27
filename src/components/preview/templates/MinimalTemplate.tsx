@@ -93,7 +93,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                 <div className="flex flex-col gap-5">
                   {experience.map((exp) => (
                     <div key={exp.id} className="grid grid-cols-[1fr_auto] gap-x-6">
-                      <div>
+                      <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} />
                         </div>
@@ -140,7 +140,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                 <div className="flex flex-col gap-3">
                   {education.map((edu) => (
                     <div key={edu.id} className="grid grid-cols-[1fr_auto] gap-x-6">
-                      <div>
+                      <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} />
                         </div>
@@ -283,7 +283,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   <div className="flex flex-col gap-5">
                     {customSection.items.map((item) => (
                       <div key={item.id} className="grid grid-cols-[1fr_auto] gap-x-6">
-                        <div>
+                        <div className="min-w-0">
                           <div className="text-sm font-semibold text-gray-800">
                             <InlineEditor as="div" value={item.title} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, title: v } }))} isEditable={isEditable} />
                           </div>
