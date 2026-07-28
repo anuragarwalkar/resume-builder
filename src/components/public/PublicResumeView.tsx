@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
-import { Download, FileText, Globe, AlertCircle } from 'lucide-react';
+import { Download, FileText, Globe, AlertCircle, Sun, Moon, Monitor } from 'lucide-react';
 import { trackPublicView } from '../../services/analyticsService';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
@@ -9,9 +9,22 @@ import { PreviewScaler } from '../preview/PreviewScaler';
 import { AppFooter } from '../layout/AppFooter';
 import { usePdfExport } from '../../hooks/usePdfExport';
 import { useTheme } from '../../hooks/useTheme';
+import type { ThemeMode } from '../../hooks/useTheme';
 import { useZoom } from '../../hooks/useZoom';
 import { ZoomControls } from '../shared/ZoomControls';
 import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
+
+const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
+  system: <Monitor size={14} />,
+  dark: <Moon size={14} />,
+  light: <Sun size={14} />,
+};
+
+const THEME_LABELS: Record<ThemeMode, string> = {
+  system: 'System',
+  dark: 'Dark',
+  light: 'Light',
+};
 
 export function PublicResumeView() {
   const [viewMode, setViewMode] = useState<'resume' | 'portfolio'>('resume');
@@ -38,8 +51,7 @@ export function PublicResumeView() {
   
   const { exportPdf } = usePdfExport();
   const [downloading, setDownloading] = useState(false);
-  // Theme is applied globally by AppLayout in the builder, but here we can just use the hook to ensure it's loaded if needed.
-  useTheme();
+  const { mode: themeMode, cycleTheme } = useTheme();
 
   useEffect(() => {
     if (linkId) {
@@ -134,6 +146,15 @@ export function PublicResumeView() {
         </nav>
 
         <div className="flex items-center gap-2 w-1/3 justify-end">
+          {/* Theme toggle */}
+          <button
+            onClick={cycleTheme}
+            title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
+          >
+            {THEME_ICONS[themeMode]}
+          </button>
+
           {viewMode === 'resume' && (
             <button
               onClick={handleDownload}
