@@ -94,6 +94,7 @@ export function useResumeManager() {
     }
 
     try {
+      dispatch(setDataLoading(true));
       const newResumeId = await createResumeMutation({ uid, title }).unwrap();
       const newMeta = {
         id: newResumeId,
@@ -117,10 +118,12 @@ export function useResumeManager() {
       };
       dispatch(loadResumeData(newResumeData));
       dispatch(setActiveResumeId(newResumeId));
+      dispatch(setDataLoading(false));
       
       return newResumeId;
     } catch (e) {
       console.error("Failed to create resume", e);
+      dispatch(setDataLoading(false));
       return null;
     }
   }, [uid, resumes.length, dispatch, user, createResumeMutation]);

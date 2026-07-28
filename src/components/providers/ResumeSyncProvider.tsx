@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDispatch, useSelector } from 'react-redux';
-import { setIsOffline, setHasUnsyncedChanges, setSaveStatus } from '../../store/resumeSlice';
+import { setIsOffline, setHasUnsyncedChanges, setSaveStatus, setDataLoading } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import { useResumeManager } from '../../hooks/useResumeManager';
 import { resumeApi } from '../../store/resumeApi';
@@ -69,11 +69,12 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
         setInitializedUid(uid);
       } else {
         setInitializedUid(uid);
+        dispatch(setDataLoading(false));
       }
     };
 
     initializeData();
-  }, [user, uid, authLoading, initializedUid, loadResumeList]);
+  }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch]);
 
   // Handle setting active resume after list loads
   useEffect(() => {
