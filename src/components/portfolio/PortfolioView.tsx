@@ -542,7 +542,7 @@ export function PortfolioView({ resume }: Props) {
           </div>
           {p.location && (
             <div className="flex items-center justify-center gap-1.5 text-xs md:text-sm text-slate-500 mt-6 md:mt-8">
-              <MapPin size={14} shrink-0 /> <span className="break-words">{p.location}</span>
+              <MapPin size={14} className="shrink-0" /> <span className="break-words">{p.location}</span>
             </div>
           )}
         </div>
