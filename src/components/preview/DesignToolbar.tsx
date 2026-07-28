@@ -32,7 +32,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'templates' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Template"
           >
-            <LayoutTemplate size={16} />
+            <LayoutTemplate size={14} />
             <span className="text-xs font-medium">Template</span>
           </button>
           {activeMenu === 'templates' && (
@@ -49,7 +49,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Customize Layout"
           >
-            <LayoutGrid size={16} />
+            <LayoutGrid size={14} />
             <span className="text-xs font-medium">Layout</span>
           </button>
           {activeMenu === 'section-layout' && (
@@ -66,7 +66,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'colors' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Theme Color"
           >
-            <Palette size={16} />
+            <Palette size={14} />
             <span className="text-xs font-medium">Theme</span>
           </button>
           {activeMenu === 'colors' && (
@@ -83,7 +83,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'fonts' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Family"
           >
-            <Type size={16} />
+            <Type size={14} />
             <span className="text-xs font-medium">Font</span>
           </button>
           {activeMenu === 'fonts' && (
@@ -100,7 +100,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'size' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Size"
           >
-            <Heading size={16} />
+            <Heading size={14} />
             <span className="text-xs font-medium">Size</span>
           </button>
           {activeMenu === 'size' && (
@@ -117,7 +117,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Skills Layout"
           >
-            <List size={16} />
+            <List size={14} />
             <span className="text-xs font-medium">Format</span>
           </button>
           {activeMenu === 'layout' && (
@@ -134,7 +134,7 @@ export function DesignToolbar() {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'ats' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="ATS Score Analysis"
           >
-            <ScanSearch size={16} />
+            <ScanSearch size={14} />
             <span className="text-xs font-medium">
               {result ? `${result.overallScore}% ${result.grade}` : 'ATS'}
             </span>

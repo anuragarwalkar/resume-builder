@@ -34,21 +34,21 @@ export function NetworkSyncStatus() {
         title="Network & Sync Status"
       >
         {isOffline ? (
-          <WifiOff size={13} className="text-red-400" />
+          <WifiOff size={14} className="text-red-400" />
         ) : (
-          <Wifi size={13} className="text-emerald-400" />
+          <Wifi size={14} className="text-emerald-400" />
         )}
 
         {isOffline && hasUnsyncedChanges ? (
-          <CloudOff size={13} className="text-red-400" />
+          <CloudOff size={14} className="text-red-400" />
         ) : saveStatus === 'saving' ? (
-          <Cloud size={13} className="text-[var(--text-muted)] animate-pulse" />
+          <Cloud size={14} className="text-[var(--text-muted)] animate-pulse" />
         ) : saveStatus === 'error' ? (
-          <CloudOff size={13} className="text-red-400" />
+          <CloudOff size={14} className="text-red-400" />
         ) : hasUnsyncedChanges ? (
-           <Cloud size={13} className="text-amber-400" />
+           <Cloud size={14} className="text-amber-400" />
         ) : (
-          <Cloud size={13} className="text-emerald-400" />
+          <Cloud size={14} className="text-emerald-400" />
         )}
       </button>
 
