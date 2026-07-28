@@ -24,7 +24,7 @@ export function NetworkSyncStatus() {
     <div className="relative hidden sm:block" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border transition-all cursor-pointer ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
           isOffline || saveStatus === 'error'
             ? 'border-red-400/50 bg-red-400/10 hover:bg-red-400/20'
             : hasUnsyncedChanges
@@ -34,21 +34,21 @@ export function NetworkSyncStatus() {
         title="Network & Sync Status"
       >
         {isOffline ? (
-          <WifiOff size={14} className="text-red-400" />
+          <WifiOff size={16} className="text-red-400" />
         ) : (
-          <Wifi size={14} className="text-emerald-400" />
+          <Wifi size={16} className="text-emerald-400" />
         )}
 
         {isOffline && hasUnsyncedChanges ? (
-          <CloudOff size={14} className="text-red-400" />
+          <CloudOff size={16} className="text-red-400" />
         ) : saveStatus === 'saving' ? (
-          <Cloud size={14} className="text-[var(--text-muted)] animate-pulse" />
+          <Cloud size={16} className="text-[var(--text-muted)] animate-pulse" />
         ) : saveStatus === 'error' ? (
-          <CloudOff size={14} className="text-red-400" />
+          <CloudOff size={16} className="text-red-400" />
         ) : hasUnsyncedChanges ? (
-           <Cloud size={14} className="text-amber-400" />
+           <Cloud size={16} className="text-amber-400" />
         ) : (
-          <Cloud size={14} className="text-emerald-400" />
+          <Cloud size={16} className="text-emerald-400" />
         )}
       </button>
 

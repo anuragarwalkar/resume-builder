@@ -61,11 +61,20 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                 <div className={`w-0.5 h-full transition-colors ${isResizing ? 'bg-indigo-500' : 'bg-transparent group-hover:bg-indigo-500/50'}`} />
               </div>
               <div 
-                ref={previewContainerRef}
                 data-tour-step="live-preview"
-                className={`hidden md:block flex-1 overflow-auto bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}
+                className={`hidden md:flex flex-col flex-1 bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}
               >
-                <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] sticky top-0 z-10 gap-4">
+                <div ref={previewContainerRef} className="flex-1 overflow-auto relative">
+                  <div className="py-6 flex justify-center w-full relative">
+                    <PreviewScaler maxWidth={800} zoom={zoom} onAutoScaleChange={setAutoScale}>
+                      <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full" style={{ minHeight: '1131px' }}>
+                        <ResumePreview resume={resume} isEditable />
+                      </div>
+                    </PreviewScaler>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-t border-[var(--border-color)] bg-[var(--editor-bg)] z-10 gap-4">
                   <div className="flex-1 flex items-center min-w-max">
                     <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
                   </div>
@@ -82,13 +91,6 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                       <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">Auto-updating</span>
                     </div>
                   </div>
-                </div>
-                <div className="py-6 flex justify-center w-full relative">
-                  <PreviewScaler maxWidth={800} zoom={zoom} onAutoScaleChange={setAutoScale}>
-                    <div className="shadow-2xl rounded-sm overflow-hidden bg-white w-full" style={{ minHeight: '1131px' }}>
-                      <ResumePreview resume={resume} isEditable />
-                    </div>
-                  </PreviewScaler>
                 </div>
               </div>
             </div>

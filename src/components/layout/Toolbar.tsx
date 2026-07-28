@@ -150,28 +150,134 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   ];
 
   return (
-    <header className="min-h-14 h-auto py-2 sm:py-0 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-2 relative">
-      <div className="flex items-center gap-2.5 min-w-fit lg:flex-1">
-        <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
-          <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
+    <header className="min-h-14 h-auto py-2 sm:py-0 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap lg:flex-nowrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-2 relative">
+      <div className="flex items-center justify-between w-full lg:contents gap-2">
+        <div className="flex items-center gap-2.5 min-w-fit lg:flex-1 lg:order-1">
+          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
+            <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
+          </div>
+          <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
+          {user ? (
+              <div data-tour-step="resume-switcher" className="flex items-center gap-1">
+                  <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                  <ResumeSwitcher />
+              </div>
+          ) : (
+              <>
+                  <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                  <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
+                    {resume.personal.name || 'Untitled'}
+                  </span>
+              </>
+          )}
         </div>
-        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
-        {user ? (
-            <div data-tour-step="resume-switcher" className="flex items-center gap-1">
-                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
-                <ResumeSwitcher />
+
+        <div className="flex items-center gap-1.5 sm:gap-2 justify-end overflow-x-auto hide-scrollbar lg:flex-1 shrink-0 lg:order-3 pb-1 lg:pb-0">
+          {/* Network & Cloud sync status */}
+          {user && <NetworkSyncStatus />}
+
+          {/* AI Generate */}
+          <button
+            data-tour-step="ai-generate"
+            onClick={() => dispatch(toggleGenerateModal(true))}
+            disabled={isLoading}
+            title="Generate Resume with AI"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          >
+            <Sparkles size={13} />
+            <span className="hidden xl:inline whitespace-nowrap">AI Generate</span>
+          </button>
+
+
+
+          {/* Theme toggle */}
+          <button
+            onClick={cycleTheme}
+            disabled={isLoading}
+            title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          >
+            {THEME_ICONS[themeMode]}
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              data-tour-step="share-button"
+              onClick={handleShare}
+              disabled={isGeneratingLink || isLoading}
+              title="Share Resume"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm border ${
+                dataLoading
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer'
+              } ${
+                copied 
+                  ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' 
+                  : 'text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border-[var(--border-color)]'
+              }`}
+            >
+              {copied ? <Check size={13} /> : <Share2 size={13} />}
+              <span className="hidden xl:inline whitespace-nowrap">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
+            </button>
+
+            <div data-tour-step="download-pdf" className="relative flex" ref={downloadDropdownRef}>
+              <button
+                onClick={handleDownload}
+                disabled={downloading || isLoading}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              >
+                <Download size={13} />
+                <span className="hidden xl:inline whitespace-nowrap">{downloading ? 'Exporting…' : 'Download PDF'}</span>
+              </button>
+              <div className="w-[1px] bg-indigo-500/40 my-1 z-10"></div>
+              <button
+                onClick={() => setDownloadDropdownOpen((p) => !p)}
+                disabled={downloading || previewing || isLoading}
+                className={`flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              >
+                <ChevronDown size={14} />
+              </button>
+
+              {downloadDropdownOpen && (
+                <div
+                  className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-[var(--border-color)] shadow-2xl z-[100] overflow-hidden"
+                  style={{ background: 'var(--panel-bg)' }}
+                >
+                  <div className="p-1.5">
+                    <button
+                      onClick={() => {
+                        setDownloadDropdownOpen(false);
+                        handlePreview();
+                      }}
+                      disabled={previewing}
+                      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer"
+                    >
+                      <FileText size={13} />
+                      {previewing ? 'Loading Preview…' : 'Preview PDF'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-        ) : (
-            <>
-                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
-                <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
-                  {resume.personal.name || 'Untitled'}
-                </span>
-            </>
-        )}
+          </div>
+
+          {/* Settings & Login */}
+          <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block shrink-0"></div>
+          <button
+            onClick={openSettings}
+            disabled={isLoading}
+            title="Settings"
+            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          >
+            <Settings size={14} />
+          </button>
+          <div className="shrink-0">
+            <LoginButton />
+          </div>
+        </div>
       </div>
 
-      <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-none lg:w-auto mt-2 lg:mt-0">
+      <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-2 lg:w-auto mt-2 lg:mt-0 shrink-0">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -193,108 +299,6 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         ))}
       </nav>
 
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end order-2 lg:order-none lg:flex-1">
-        {/* Network & Cloud sync status */}
-        {user && <NetworkSyncStatus />}
-
-        {/* AI Generate */}
-        <button
-          data-tour-step="ai-generate"
-          onClick={() => dispatch(toggleGenerateModal(true))}
-          disabled={isLoading}
-          title="Generate Resume with AI"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-        >
-          <Sparkles size={13} />
-          <span className="hidden sm:inline">AI Generate</span>
-        </button>
-
-
-
-        {/* Theme toggle */}
-        <button
-          onClick={cycleTheme}
-          disabled={isLoading}
-          title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-        >
-          {THEME_ICONS[themeMode]}
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            data-tour-step="share-button"
-            onClick={handleShare}
-            disabled={isGeneratingLink || isLoading}
-            title="Share Resume"
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm border ${
-              dataLoading
-                ? 'opacity-50 cursor-not-allowed'
-                : 'cursor-pointer'
-            } ${
-              copied 
-                ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' 
-                : 'text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border-[var(--border-color)]'
-            }`}
-          >
-            {copied ? <Check size={13} /> : <Share2 size={13} />}
-            <span className="hidden sm:inline">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
-          </button>
-
-          <div data-tour-step="download-pdf" className="relative flex" ref={downloadDropdownRef}>
-            <button
-              onClick={handleDownload}
-              disabled={downloading || isLoading}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-            >
-              <Download size={13} />
-              <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
-            </button>
-            <div className="w-[1px] bg-indigo-500/40 my-1 z-10"></div>
-            <button
-              onClick={() => setDownloadDropdownOpen((p) => !p)}
-              disabled={downloading || previewing || isLoading}
-              className={`flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-            >
-              <ChevronDown size={14} />
-            </button>
-
-            {downloadDropdownOpen && (
-              <div
-                className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-[var(--border-color)] shadow-2xl z-[100] overflow-hidden"
-                style={{ background: 'var(--panel-bg)' }}
-              >
-                <div className="p-1.5">
-                  <button
-                    onClick={() => {
-                      setDownloadDropdownOpen(false);
-                      handlePreview();
-                    }}
-                    disabled={previewing}
-                    className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer"
-                  >
-                    <FileText size={13} />
-                    {previewing ? 'Loading Preview…' : 'Preview PDF'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Settings & Login */}
-        <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
-        <button
-          onClick={openSettings}
-          disabled={isLoading}
-          title="Settings"
-          className={`w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-        >
-          <Settings size={14} />
-        </button>
-        <LoginButton />
-      </div>
-      
       <PdfPreviewModal
         isOpen={isPreviewModalOpen}
         onClose={handleClosePreviewModal}
