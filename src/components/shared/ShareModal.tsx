@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Check, Globe, Loader2, AlertCircle } from 'lucide-react';
 import { useCheckLinkAvailabilityQuery } from '../../store/resumeApi';
+import { useAuth } from '../../context/AuthContext';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -12,6 +13,8 @@ interface ShareModalProps {
 }
 
 export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, initialSuggestion = '', currentLink }: ShareModalProps) {
+  const { user, signInWithGoogle } = useAuth();
+  const [signingIn, setSigningIn] = useState(false);
   const [slug, setSlug] = useState('');
   const [debouncedSlug, setDebouncedSlug] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -43,6 +46,45 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, initialSug
   });
 
   if (!isOpen) return null;
+
+  if (!user) {
+    return (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-col w-full max-w-sm overflow-hidden p-6 text-center relative">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-1.5 text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+          
+          <Globe size={48} className="mx-auto text-indigo-500/50 mb-4 mt-2" />
+          <h3 className="text-xl font-bold text-[var(--text-primary)] mb-2">Sign in to Share</h3>
+          <p className="text-sm text-[var(--text-secondary)] mb-6">
+            You need to sign in with your Google account to create and share a live public URL for your resume.
+          </p>
+          
+          <button
+            onClick={async () => {
+              setSigningIn(true);
+              try {
+                await signInWithGoogle();
+              } catch (e) {
+                console.error('Sign-in failed:', e);
+              } finally {
+                setSigningIn(false);
+              }
+            }}
+            disabled={signingIn}
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-70"
+          >
+            {signingIn ? <Loader2 size={16} className="animate-spin" /> : null}
+            {signingIn ? 'Signing in...' : 'Sign in with Google'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');

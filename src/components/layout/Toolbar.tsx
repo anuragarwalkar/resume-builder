@@ -61,7 +61,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const resumes = useSelector((state: RootState) => state.resumeManager.resumes);
   const activeResume = resumes.find(r => r.id === activeResumeId);
   const resumeTitle = activeResume?.title || resume.personal.name.replace(/\s+/g, '_') || 'resume';
-  const isLoading = dataLoading || authLoading || !activeResumeId;
+  const isLoading = dataLoading || authLoading || (!!user && !activeResumeId);
   const { isModalOpen, openSettings } = useAISettings();
   const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const [downloading, setDownloading] = useState(false);
