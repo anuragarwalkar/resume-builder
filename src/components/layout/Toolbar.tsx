@@ -172,8 +172,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2 justify-end min-w-max order-2 xl:order-3">
-          {/* Network & Cloud sync status */}
-          {user && <NetworkSyncStatus />}
+          {/* Network & Cloud sync status — always rendered to prevent layout shift */}
+          <NetworkSyncStatus />
 
           {/* AI Generate */}
           <button
