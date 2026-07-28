@@ -64,6 +64,25 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                 data-tour-step="live-preview"
                 className={`hidden md:flex flex-col flex-1 bg-[var(--content-bg)] ${isResizing ? 'select-none pointer-events-none' : ''}`}
               >
+                <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] z-10 gap-y-4 gap-x-2">
+                  <div className="flex items-center min-w-max order-1">
+                    <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest whitespace-nowrap">Live Preview</span>
+                  </div>
+                
+                  <div className="flex justify-center order-3 w-full xl:order-2 xl:w-auto xl:flex-1">
+                    <DesignToolbar />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 sm:gap-4 order-2 xl:order-3 min-w-max">
+                    <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} />
+
+                    <div className="hidden sm:flex items-center gap-2 shrink-0">
+                      <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                      <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">Auto-updating</span>
+                    </div>
+                  </div>
+                </div>
+
                 <div ref={previewContainerRef} className="flex-1 overflow-auto relative">
                   <div className="py-6 flex justify-center w-full relative">
                     <PreviewScaler maxWidth={800} zoom={zoom} onAutoScaleChange={setAutoScale}>
@@ -71,25 +90,6 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                         <ResumePreview resume={resume} isEditable />
                       </div>
                     </PreviewScaler>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between px-4 lg:px-6 py-3 border-t border-[var(--border-color)] bg-[var(--editor-bg)] z-10 gap-4">
-                  <div className="flex-1 flex items-center min-w-max">
-                    <span className="text-xs text-[var(--text-muted)] font-medium uppercase tracking-widest">Live Preview</span>
-                  </div>
-                
-                  <div className="flex-none flex justify-center min-w-max">
-                    <DesignToolbar />
-                  </div>
-
-                  <div className="flex-1 flex items-center justify-end gap-4 min-w-max">
-                    <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} />
-
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                      <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">Auto-updating</span>
-                    </div>
                   </div>
                 </div>
               </div>

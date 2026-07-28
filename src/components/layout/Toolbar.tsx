@@ -150,29 +150,28 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   ];
 
   return (
-    <header className="min-h-14 h-auto py-2 sm:py-0 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap lg:flex-nowrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-2 relative">
-      <div className="flex items-center justify-between w-full lg:contents gap-2">
-        <div className="flex items-center gap-2.5 min-w-fit lg:flex-1 lg:order-1">
-          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
-            <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
-          </div>
-          <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
-          {user ? (
-              <div data-tour-step="resume-switcher" className="flex items-center gap-1">
-                  <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
-                  <ResumeSwitcher />
-              </div>
-          ) : (
-              <>
-                  <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
-                  <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
-                    {resume.personal.name || 'Untitled'}
-                  </span>
-              </>
-          )}
+    <header className="min-h-14 h-auto py-2 sm:py-3 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-y-3 gap-x-2 relative">
+      <div className="flex items-center gap-2.5 min-w-max order-1">
+        <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
+          <img src="/favicon.svg" alt="zapCV Logo" className="w-full h-full object-cover" />
         </div>
+        <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">zapCV</span>
+        {user ? (
+            <div data-tour-step="resume-switcher" className="flex items-center gap-1 min-w-0 shrink">
+                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                <ResumeSwitcher />
+            </div>
+        ) : (
+            <div className="flex items-center gap-1 min-w-0 shrink">
+                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+                <span className="text-sm text-[var(--text-muted)] hidden sm:block truncate max-w-32 lg:max-w-48">
+                  {resume.personal.name || 'Untitled'}
+                </span>
+            </div>
+        )}
+      </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 justify-end overflow-x-auto hide-scrollbar lg:flex-1 shrink-0 lg:order-3 pb-1 lg:pb-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 justify-end min-w-max order-2 xl:order-3">
           {/* Network & Cloud sync status */}
           {user && <NetworkSyncStatus />}
 
@@ -275,10 +274,10 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <LoginButton />
           </div>
         </div>
-      </div>
 
-      <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 order-3 w-full justify-center lg:order-2 lg:w-auto mt-2 lg:mt-0 shrink-0">
-        {tabs.map((tab) => (
+      <div className="flex justify-center order-3 w-full xl:order-2 xl:w-auto xl:flex-1">
+        <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 w-full justify-center lg:w-auto shrink-0">
+          {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setMode(tab.id)}
@@ -297,7 +296,8 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             <span className="hidden sm:inline">{tab.label}</span>
           </button>
         ))}
-      </nav>
+        </nav>
+      </div>
 
       <PdfPreviewModal
         isOpen={isPreviewModalOpen}
