@@ -1,7 +1,8 @@
-import { logEvent, setUserId } from 'firebase/analytics';
+import { logEvent, setUserId, setUserProperties } from 'firebase/analytics';
 import { analytics } from '../firebase/firebaseConfig';
 import type { AppMode } from '../types/resume';
 import type { AIProvider } from '../types/ai';
+import type { GuestProfile } from '../types/guest';
 
 export const trackPageView = (path: string, title: string) => {
   if (!analytics) return;
@@ -72,4 +73,21 @@ export const trackATSAnalysis = (score: number) => {
 export const setAnalyticsUserId = (uid: string | null) => {
   if (!analytics) return;
   setUserId(analytics, uid);
+};
+
+export const setGuestUserProperties = (profile: GuestProfile) => {
+  if (!analytics) return;
+  setUserProperties(analytics, {
+    user_type: 'guest',
+    guest_name: profile.name,
+    age_range: profile.age,
+    profession: profile.profession,
+  });
+};
+
+export const trackGuestSignup = (profile: GuestProfile) => {
+  trackEvent('guest_signup', {
+    age_range: profile.age,
+    profession: profile.profession,
+  });
 };

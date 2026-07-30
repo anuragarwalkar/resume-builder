@@ -6,7 +6,8 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth, googleProvider } from '../firebase/firebaseConfig';
-import { trackAuth, setAnalyticsUserId } from '../services/analyticsService';
+import { trackAuth, setAnalyticsUserId, setGuestUserProperties } from '../services/analyticsService';
+import { loadGuestProfile } from '../services/guestProfileService';
 
 interface AuthContextValue {
   user: User | null;
@@ -22,10 +23,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
       setAnalyticsUserId(firebaseUser ? firebaseUser.uid : null);
+      
+      if (!firebaseUser) {
+        const guestProfile = await loadGuestProfile();
+        if (guestProfile) {
+          setGuestUserProperties(guestProfile);
+        }
+      }
     });
     return unsubscribe;
   }, []);

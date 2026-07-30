@@ -102,7 +102,7 @@ function SectionScoreCard({
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="p-4 pt-0 border-t border-[var(--border-color)]">
+            <div className="p-4 border-t border-[var(--border-color)]">
               {hasIssues ? (
                 sectionScore.issues.map(issue => (
                   <IssueItem key={issue.id} issue={issue} />

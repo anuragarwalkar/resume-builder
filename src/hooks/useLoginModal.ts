@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { loadGuestProfile } from '../services/guestProfileService';
 
 export function useLoginModal() {
   const { user, loading } = useAuth();
@@ -9,9 +10,9 @@ export function useLoginModal() {
   useEffect(() => {
     if (loading) return;
 
-    if (!user && localStorage.getItem('hideLoginPopup') !== 'true') {
+    if (!user) {
       setShowLoginModal(true);
-    } else if (user) {
+    } else {
       setShowLoginModal(false);
     }
   }, [user, loading]);
