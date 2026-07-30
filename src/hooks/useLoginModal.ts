@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { loadGuestProfile } from '../services/guestProfileService';
 
 export function useLoginModal() {
   const { user, loading } = useAuth();

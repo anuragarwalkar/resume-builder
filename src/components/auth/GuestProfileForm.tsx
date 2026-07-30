@@ -1,4 +1,3 @@
-import React from 'react';
 import { useGuestProfileForm } from '../../hooks/useGuestProfileForm';
 import { Input, Button } from '../shared/FormControls';
 import { User, Briefcase, Calendar } from 'lucide-react';
