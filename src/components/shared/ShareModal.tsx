@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { X, Check, Globe, Loader2, AlertCircle } from 'lucide-react';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store';
 import { useCheckLinkAvailabilityQuery } from '../../store/resumeApi';
 import { useAuth } from '../../context/AuthContext';
 import { generateShortId } from '../../utils/shortId';
@@ -21,10 +19,6 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLin
   const [slug, setSlug] = useState('');
   const [debouncedSlug, setDebouncedSlug] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const userResumes = useSelector((state: RootState) => state.resumeManager.resumes);
-  const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
 
   // Set initial suggestion when modal opens or editing starts
   useEffect(() => {
