@@ -24,7 +24,7 @@ import { NetworkSyncStatus } from './NetworkSyncStatus';
 import { PdfPreviewModal } from '../shared/PdfPreviewModal';
 import { ShareModal } from '../shared/ShareModal';
 import { ResumeSwitcher } from '../shared/ResumeSwitcher';
-import { useGeneratePublicLinkMutation } from '../../store/resumeApi';
+import { useGeneratePublicLinkMutation, useRemovePublicLinkMutation } from '../../store/resumeApi';
 import { setPublicLink } from '../../store/resumeSlice';
 import { toggleGenerateModal } from '../../store/aiSlice';
 import type { RootState } from '../../store';
@@ -86,6 +86,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   }, [downloadDropdownOpen]);
 
   const [generatePublicLink, { isLoading: isGeneratingLink }] = useGeneratePublicLinkMutation();
+  const [removePublicLink, { isLoading: isRemovingLink }] = useRemovePublicLinkMutation();
 
   const handleShare = async () => {
     if (!user) {
@@ -109,6 +110,18 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
     } catch (err: any) {
       console.error("Failed to generate link", err);
       alert(err.message || "Failed to generate public link.");
+    }
+  };
+
+  const handleRemoveLink = async () => {
+    if (!user || !activeResumeId || !resume.publicLink) return;
+    try {
+      await removePublicLink({ uid: user.uid, resumeId: activeResumeId, currentLinkId: resume.publicLink }).unwrap();
+      dispatch(setPublicLink('')); // Clear from Redux state
+      setIsShareModalOpen(false);
+    } catch (err: any) {
+      console.error("Failed to remove link", err);
+      alert("Failed to remove public link.");
     }
   };
 
@@ -310,9 +323,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
         onSubmit={handleCreateCustomLink}
-        isSubmitting={isGeneratingLink}
-        initialSuggestion={resume.personal.name}
+        isSubmitting={isGeneratingLink || isRemovingLink}
         currentLink={resume.publicLink}
+        onRemoveLink={handleRemoveLink}
       />
       {isModalOpen && (
         <Suspense

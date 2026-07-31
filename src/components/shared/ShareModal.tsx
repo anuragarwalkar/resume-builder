@@ -1,36 +1,41 @@
 import { useState, useEffect } from 'react';
 import { X, Check, Globe, Loader2, AlertCircle } from 'lucide-react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store';
 import { useCheckLinkAvailabilityQuery } from '../../store/resumeApi';
 import { useAuth } from '../../context/AuthContext';
+import { generateShortId } from '../../utils/shortId';
 
 interface ShareModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (customLink: string) => void;
   isSubmitting: boolean;
-  initialSuggestion?: string;
   currentLink?: string;
+  onRemoveLink?: () => void;
 }
 
-export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, initialSuggestion = '', currentLink }: ShareModalProps) {
+export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLink, onRemoveLink }: ShareModalProps) {
   const { user, signInWithGoogle } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
   const [slug, setSlug] = useState('');
   const [debouncedSlug, setDebouncedSlug] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // Set initial suggestion when modal opens
+  const userResumes = useSelector((state: RootState) => state.resumeManager.resumes);
+  const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
+
+  // Set initial suggestion when modal opens or editing starts
   useEffect(() => {
     if (isOpen) {
-      setIsEditing(false);
-      const formattedSuggestion = initialSuggestion
-        .toLowerCase()
-        .replace(/[^a-z0-9-]/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
-      setSlug(formattedSuggestion);
+      if (!currentLink || isEditing) {
+        setSlug(generateShortId(8));
+      } else {
+        setSlug('');
+      }
     }
-  }, [isOpen, initialSuggestion]);
+  }, [isOpen, currentLink, isEditing]);
 
   // Debounce slug for API check
   useEffect(() => {
@@ -123,26 +128,40 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, initialSug
                   Current Active Link
                 </label>
               </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 text-sm text-[var(--text-primary)] select-all truncate">
-                  {window.location.host}/s/{currentLink}
-                </code>
-                {!isEditing && (
+              <div className="flex flex-col gap-3">
+                <div className="bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-md p-2">
+                  <code className="block w-full text-sm text-[var(--text-primary)] select-all truncate">
+                    {window.location.host}/s/{currentLink}
+                  </code>
+                </div>
+                <div className="flex items-center justify-end gap-2 mt-1">
+                  {!isEditing && (
+                    <>
+                      <button
+                        onClick={() => setIsEditing(true)}
+                        className="px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      {onRemoveLink && (
+                        <button
+                          onClick={onRemoveLink}
+                          className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                        >
+                          Unlink
+                        </button>
+                      )}
+                    </>
+                  )}
                   <button
-                    onClick={() => setIsEditing(true)}
-                    className="px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/s/${currentLink}`);
+                    }}
+                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md transition-colors"
                   >
-                    Edit
+                    Copy
                   </button>
-                )}
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(`${window.location.origin}/s/${currentLink}`);
-                  }}
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md transition-colors"
-                >
-                  Copy
-                </button>
+                </div>
               </div>
             </div>
           )}
@@ -150,12 +169,14 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, initialSug
           {(!currentLink || isEditing) && (
             <>
               <p className="text-sm text-[var(--text-secondary)] mb-4 leading-relaxed">
-                {currentLink ? "Choose a new custom link below. Your old link will be replaced." : "Choose a unique custom link to share your resume. Only lowercase letters, numbers, and hyphens are allowed."}
+                {currentLink 
+                  ? "We've generated a new short link for you. You can use it, or type your own custom vanity URL (like your name)."
+                  : "We've generated a unique short link for your resume. You can use it, or edit it to create a custom vanity URL."}
               </p>
-
+              
               <div className="mb-2">
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5 uppercase tracking-wider">
-                  Your Custom URL
+                  Your Public URL
                 </label>
                 <div className="flex rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--editor-bg)] focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
                   <span className="flex items-center px-3 text-sm text-[var(--text-muted)] bg-[var(--sidebar-bg)] border-r border-[var(--border-color)] select-none">

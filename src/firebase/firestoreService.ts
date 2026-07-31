@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, collection, getDocs, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
@@ -28,7 +28,26 @@ export async function loadResumeById(uid: string, resumeId: string): Promise<Res
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const snap = await getDoc(ref);
   if (!snap.exists()) return null;
-  return snap.data() as ResumeData;
+  const data = snap.data() as ResumeData;
+
+  // Auto-cleanup for corrupted data (e.g., from old JSON imports):
+  // Verify that if a resume claims to have a public link, the link actually points back to it.
+  if (data.publicLink) {
+    try {
+      const linkRef = doc(db, 'public_links', data.publicLink);
+      const linkSnap = await getDoc(linkRef);
+      if (!linkSnap.exists() || linkSnap.data()?.resumeId !== resumeId) {
+        // Link doesn't exist or is owned by another resume. Clean it up.
+        delete data.publicLink;
+        // Asynchronously fix it in Firestore
+        updateDoc(ref, { publicLink: deleteField() }).catch((e) => console.warn('Failed to auto-cleanup link', e));
+      }
+    } catch (e) {
+      console.error('Error verifying link ownership:', e);
+    }
+  }
+
+  return data;
 }
 
 /**
@@ -86,9 +105,12 @@ export async function deleteResumeById(uid: string, resumeId: string): Promise<v
   if (snap.exists()) {
     const data = snap.data();
     if (data.publicLink) {
-      // Delete the public link document
+      // Check if the public link actually belongs to this resume before deleting
       const linkRef = doc(db, 'public_links', data.publicLink);
-      await deleteDoc(linkRef);
+      const linkSnap = await getDoc(linkRef);
+      if (linkSnap.exists() && linkSnap.data().resumeId === resumeId) {
+        await deleteDoc(linkRef);
+      }
     }
   }
   
@@ -135,6 +157,22 @@ export async function createPublicLink(uid: string, resumeId: string, customLink
   }
 
   return customLinkId;
+}
+
+export async function removePublicLink(uid: string, resumeId: string, currentLinkId: string): Promise<void> {
+  // 1. Check if the public link actually belongs to this resume before deleting
+  const linkRef = doc(db, 'public_links', currentLinkId);
+  const linkSnap = await getDoc(linkRef);
+  
+  if (linkSnap.exists() && linkSnap.data().resumeId === resumeId) {
+    await deleteDoc(linkRef);
+  }
+
+  // 2. Update the user's resume to remove the linkId
+  const userResumeRef = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
+  await updateDoc(userResumeRef, {
+    publicLink: deleteField()
+  });
 }
 
 /**

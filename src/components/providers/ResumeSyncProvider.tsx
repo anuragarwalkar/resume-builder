@@ -62,10 +62,20 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
     const initializeData = async () => {
       if (user) {
-        await loadResumeList();
+        let loadedResumes = [];
+        try {
+          loadedResumes = await loadResumeList();
+        } catch (e) {
+          console.error("Failed to load resume list during initialization", e);
+        }
         
-        // We need to check state after loadResumeList updates it, but we can't await Redux state directly here easily.
-        // We'll rely on a second effect to handle the "list loaded but no active resume" state.
+        // Handle setting active resume after list loads safely
+        if (loadedResumes.length === 0 && activeResumeId === null) {
+          createResume("My Resume");
+        } else if (loadedResumes.length > 0 && !activeResumeId) {
+          switchResume(loadedResumes[0].id);
+        }
+        
         setInitializedUid(uid);
       } else {
         setInitializedUid(uid);
@@ -74,23 +84,8 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     };
 
     initializeData();
-  }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch]);
+  }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch, activeResumeId, switchResume, createResume]);
 
-  // Handle setting active resume after list loads
-  useEffect(() => {
-    if (initializedUid !== uid) return;
-    if (!uid) return;
-    
-    // If we have resumes but none active, switch to the first one
-    if (resumes.length > 0 && !activeResumeId) {
-      switchResume(resumes[0].id);
-    }
-    
-    // If we have no resumes, create one
-    if (resumes.length === 0 && activeResumeId === null) {
-      createResume("My Resume");
-    }
-  }, [uid, initializedUid, resumes, activeResumeId, switchResume, createResume]);
 
   // Auto-save Logic
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -3,6 +3,7 @@ import {
   loadResumeById, 
   saveResumeById, 
   createPublicLink, 
+  removePublicLink,
   loadResumeByPublicLink, 
   checkLinkAvailability,
   listResumes,
@@ -42,6 +43,16 @@ export const resumeApi = createApi({
         try {
           const linkId = await createPublicLink(uid, resumeId, customLinkId);
           return { data: linkId };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+    }),
+    removePublicLink: builder.mutation<void, { uid: string; resumeId: string; currentLinkId: string }>({
+      queryFn: async ({ uid, resumeId, currentLinkId }) => {
+        try {
+          await removePublicLink(uid, resumeId, currentLinkId);
+          return { data: undefined };
         } catch (error: any) {
           return { error: { message: error.message } };
         }
@@ -114,6 +125,7 @@ export const {
   useGetResumeByIdQuery, 
   useSaveResumeDataMutation, 
   useGeneratePublicLinkMutation, 
+  useRemovePublicLinkMutation,
   useGetPublicResumeQuery, 
   useCheckLinkAvailabilityQuery,
   useListResumesQuery,

@@ -33,10 +33,11 @@ export function useJsonExportImport() {
           const content = e.target?.result as string;
           const parsed = JSON.parse(content) as Partial<ResumeData>;
           
-          // Basic validation to ensure it looks like a resume object
           if (parsed && typeof parsed === 'object') {
+             // Strip publicLink so we don't accidentally copy the old resume's link to the new resume
+             const { publicLink, ...safeData } = parsed;
              // We dispatch loadResumeData to merge it with defaults
-             dispatch(loadResumeData(parsed));
+             dispatch(loadResumeData(safeData));
              trackImport();
              resolve();
           } else {

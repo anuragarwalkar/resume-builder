@@ -46,9 +46,10 @@ export function useResumeManager() {
   const [getResumeById] = resumeApi.endpoints.getResumeById.useLazyQuery();
 
   const loadResumeList = useCallback(async () => {
-    if (!uid) return;
+    if (!uid) return [];
     const result = await refetchResumes().unwrap();
     dispatch(setResumes(result));
+    return result;
   }, [uid, refetchResumes, dispatch]);
 
   const switchResume = useCallback(async (resumeId: string) => {
