@@ -6,12 +6,12 @@ import type { RootState } from '../../store';
 import { useResumeManager } from '../../hooks/useResumeManager';
 import { resumeApi } from '../../store/resumeApi';
 
-export function ResumeSyncProvider({ children }: { children: React.ReactNode }) {
+export function ResumeSyncProvider({ children, routeResumeId }: { children: React.ReactNode, routeResumeId?: string }) {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid;
   const dispatch = useDispatch();
 
-  const { resumes, activeResumeId, loadResumeList, switchResume, createResume } = useResumeManager();
+  const { activeResumeId, loadResumeList, switchResume, createResume } = useResumeManager();
 
   const currentResumeData = useSelector((state: RootState) => state.resume.data);
   const isOffline = useSelector((state: RootState) => state.resume.isOffline);
@@ -62,7 +62,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
 
     const initializeData = async () => {
       if (user) {
-        let loadedResumes = [];
+        let loadedResumes: { id: string }[] = [];
         try {
           loadedResumes = await loadResumeList();
         } catch (e) {
@@ -70,7 +70,9 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
         }
         
         // Handle setting active resume after list loads safely
-        if (loadedResumes.length === 0 && activeResumeId === null) {
+        if (routeResumeId && loadedResumes.find((r) => r.id === routeResumeId)) {
+          if (activeResumeId !== routeResumeId) switchResume(routeResumeId);
+        } else if (loadedResumes.length === 0 && activeResumeId === null) {
           createResume("My Resume");
         } else if (loadedResumes.length > 0 && !activeResumeId) {
           switchResume(loadedResumes[0].id);
@@ -84,7 +86,7 @@ export function ResumeSyncProvider({ children }: { children: React.ReactNode }) 
     };
 
     initializeData();
-  }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch, activeResumeId, switchResume, createResume]);
+  }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch, activeResumeId, switchResume, createResume, routeResumeId]);
 
 
   // Auto-save Logic

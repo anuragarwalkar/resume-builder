@@ -4,6 +4,8 @@ import { lazy, Suspense } from 'react';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 import { BuilderRoute } from './components/layout/BuilderRoute';
 
+import { HomePage } from './components/home/HomePage';
+
 const PublicResumeView = lazy(() => 
   import('./components/public/PublicResumeView').then(module => ({ 
     default: module.PublicResumeView 
@@ -17,7 +19,9 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+      <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
       <Route path="/s/:linkId" element={
         <Suspense fallback={
           <div className="flex h-screen items-center justify-center bg-[var(--content-bg)]">
