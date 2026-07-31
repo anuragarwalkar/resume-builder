@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store';
 
 function GoogleLogo({ size = 16 }: { size?: number }) {
   return (
@@ -43,14 +45,43 @@ export function LoginButton() {
     }
   };
 
+  const guestResumeName = useSelector((state: RootState) => state.resume.data.personal.name);
+  const isGuestResumeCreated = useSelector((state: RootState) => state.resume.isGuestResumeCreated);
+  const [guestProfileName, setGuestProfileName] = useState('');
+  const [hasGuestProfile, setHasGuestProfile] = useState(false);
+  
+  useEffect(() => {
+    const fetchProfile = () => {
+      if (!user) {
+        import('../../services/guestProfileService').then(({ loadGuestProfile }) => {
+          loadGuestProfile().then(profile => {
+            if (profile) {
+              setHasGuestProfile(true);
+              if (profile.name) {
+                setGuestProfileName(profile.name);
+              }
+            } else {
+              setHasGuestProfile(false);
+              setGuestProfileName('');
+            }
+          });
+        });
+      }
+    };
+    
+    fetchProfile();
+    window.addEventListener('guest-profile-updated', fetchProfile);
+    return () => window.removeEventListener('guest-profile-updated', fetchProfile);
+  }, [user]);
+
   if (loading) {
     return (
       <div className="w-[84px] h-[34px] bg-[var(--hover-overlay)] animate-pulse rounded-lg border border-[var(--border-color)]"></div>
     );
   }
 
-  // ─── Not logged in: show sign-in button ───
-  if (!user) {
+  // ─── Render Sign-in Button (if completely fresh) ───
+  if (!user && !isGuestResumeCreated && !hasGuestProfile) {
     return (
       <button
         onClick={handleSignIn}
@@ -64,13 +95,23 @@ export function LoginButton() {
     );
   }
 
-  // ─── Logged in: show user avatar + dropdown ───
-  const initials = (user.displayName || user.email || '?')
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  // ─── Render Avatar + Dropdown ───
+  const isGuest = !user;
+  
+  const displayGuestName = (guestProfileName || guestResumeName || '').trim() || 'Guest User';
+  
+  const initials = isGuest 
+    ? (displayGuestName === 'Guest User' ? 'G' : displayGuestName.charAt(0).toUpperCase())
+    : (user.displayName || user.email || '?')
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+  const photoURL = user?.photoURL;
+  const displayName = user?.displayName || (isGuest ? displayGuestName : 'User');
+  const email = user?.email || (isGuest ? 'Not signed in' : '');
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -78,10 +119,10 @@ export function LoginButton() {
         onClick={() => setDropdownOpen((p) => !p)}
         className="group flex items-center px-1.5 py-1.5 rounded-lg transition-all cursor-pointer border border-[var(--border-color)] hover:bg-[var(--hover-overlay)]"
       >
-        {user.photoURL ? (
+        {photoURL ? (
           <img
-            src={user.photoURL}
-            alt={user.displayName || 'User'}
+            src={photoURL}
+            alt={displayName}
             className="w-6 h-6 rounded-full object-cover shrink-0"
             referrerPolicy="no-referrer"
           />
@@ -104,9 +145,9 @@ export function LoginButton() {
           {/* User info header */}
           <div className="px-3.5 py-3 border-b border-[var(--border-color)]">
             <div className="flex items-center gap-2.5">
-              {user.photoURL ? (
+              {photoURL ? (
                 <img
-                  src={user.photoURL}
+                  src={photoURL}
                   alt=""
                   className="w-8 h-8 rounded-full object-cover shrink-0"
                   referrerPolicy="no-referrer"
@@ -121,27 +162,58 @@ export function LoginButton() {
               )}
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[var(--text-primary)] truncate">
-                  {user.displayName || 'User'}
+                  {displayName}
                 </p>
-                <p className="text-[10px] text-[var(--text-muted)] truncate">
-                  {user.email}
-                </p>
+                {email && (
+                  <p className="text-[10px] text-[var(--text-muted)] truncate">
+                    {email}
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
           {/* Actions */}
           <div className="p-1.5">
-            <button
-              onClick={() => {
-                setDropdownOpen(false);
-                signOut();
-              }}
-              className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
-            >
-              <LogOut size={13} />
-              Sign out
-            </button>
+            {isGuest ? (
+              <>
+                <button
+                  onClick={() => {
+                    setDropdownOpen(false);
+                    handleSignIn();
+                  }}
+                  disabled={signingIn}
+                  className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] disabled:opacity-60"
+                >
+                  <GoogleLogo size={14} />
+                  {signingIn ? 'Signing in…' : 'Sign in with Google'}
+                </button>
+                <div className="h-px bg-[var(--border-color)] my-1.5 mx-1" />
+                <button
+                  onClick={() => {
+                    setDropdownOpen(false);
+                    if (window.confirm('Are you sure you want to clear your guest session? All your local data, including your resume draft, will be permanently deleted.')) {
+                      signOut();
+                    }
+                  }}
+                  className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
+                >
+                  <LogOut size={13} />
+                  Clear Data & Exit
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => {
+                  setDropdownOpen(false);
+                  signOut();
+                }}
+                className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
+              >
+                <LogOut size={13} />
+                Sign out
+              </button>
+            )}
           </div>
         </div>
       )}

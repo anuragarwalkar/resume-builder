@@ -20,7 +20,7 @@ import { idbStorage } from './idbStorage';
 const resumePersistConfig = {
   key: 'resume',
   storage: idbStorage,
-  whitelist: ['data'], // Only persist the data object, not status/loading flags
+  whitelist: ['data', 'isGuestResumeCreated'], // Persist data and guest creation flag
 };
 
 const aiPersistConfig = {

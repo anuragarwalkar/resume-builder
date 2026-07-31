@@ -167,10 +167,10 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   return (
     <header className="min-h-14 h-auto py-2 sm:py-3 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-y-3 gap-x-2 relative">
       <div className="flex items-center gap-2.5 min-w-max order-1">
-        <Link to="/" className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 hover:opacity-80 transition-opacity shrink-0">
+        <Link to="/dashboard" className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 hover:opacity-80 transition-opacity shrink-0">
           <Zap size={18} fill="currentColor" />
         </Link>
-        <Link to="/" className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0 hover:opacity-80 transition-opacity">zapCV</Link>
+        <Link to="/dashboard" className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0 hover:opacity-80 transition-opacity">zapCV</Link>
         {user ? (
             <div data-tour-step="resume-switcher" className="flex items-center gap-1 min-w-0 shrink">
                 <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />

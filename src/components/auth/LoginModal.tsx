@@ -39,6 +39,7 @@ export function LoginModal({ onClose }: LoginModalProps) {
   };
 
   const handleSkip = async () => {
+    localStorage.setItem('skipLoginModal', 'true');
     const profile = await loadGuestProfile();
     if (profile) {
       onClose();

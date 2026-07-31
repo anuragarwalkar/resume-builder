@@ -9,7 +9,7 @@ export function useLoginModal() {
   useEffect(() => {
     if (loading) return;
 
-    if (!user) {
+    if (!user && localStorage.getItem('skipLoginModal') !== 'true') {
       setShowLoginModal(true);
     } else {
       setShowLoginModal(false);

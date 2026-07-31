@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -33,9 +33,27 @@ export function useResumeManager() {
   const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
   const currentResumeData = useSelector((state: RootState) => state.resume.data);
 
-  const { refetch: refetchResumes } = useListResumesQuery(uid as string, {
+  const { data: fetchedResumes, refetch: refetchResumes, isLoading: isListLoading, isFetching: isListFetching, isError: isListError } = useListResumesQuery(uid as string, {
     skip: !uid,
   });
+
+  useEffect(() => {
+    if (fetchedResumes) {
+      dispatch(setResumes(fetchedResumes));
+    }
+  }, [fetchedResumes, dispatch]);
+
+  const isGuestResumeCreated = useSelector((state: RootState) => state.resume.isGuestResumeCreated);
+
+  // Check if guest has initiated a resume
+  const hasGuestEdits = !uid && isGuestResumeCreated;
+
+  const displayResumes = uid ? resumes : (hasGuestEdits ? [{
+    id: 'default',
+    title: currentResumeData.personal.name ? `${currentResumeData.personal.name}'s Resume` : 'Local Resume',
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  }] : []);
 
   const [createResumeMutation] = useCreateResumeMutation();
   const [renameResumeMutation] = useRenameResumeMutation();
@@ -143,7 +161,15 @@ export function useResumeManager() {
   }, [uid, resumes, dispatch, renameResumeMutation]);
 
   const deleteResume = useCallback(async (resumeId: string) => {
-    if (!uid) return;
+    if (!uid) {
+      if (!window.confirm("Are you sure you want to delete this resume? All your local data will be lost. This cannot be undone.")) {
+        return;
+      }
+      dispatch(loadResumeData(defaultResume));
+      dispatch(setHasUnsyncedChanges(false));
+      dispatch({ type: 'resume/setGuestResumeCreated', payload: false });
+      return;
+    }
     
     if (resumes.length <= 1) {
       alert("You cannot delete your only resume.");
@@ -180,12 +206,16 @@ export function useResumeManager() {
   }, [uid, resumes, activeResumeId, dispatch, deleteResumeMutation, getResumeById]);
 
   return {
-    resumes,
+    resumes: displayResumes,
     activeResumeId,
     loadResumeList,
     switchResume,
     createResume,
     renameResume,
     deleteResume,
+    isListLoading,
+    isListFetching,
+    isListError,
+    refetchResumes,
   };
 }

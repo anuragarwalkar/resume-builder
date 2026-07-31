@@ -83,3 +83,26 @@ body {
 #resume-preview div {
   overflow-wrap: break-word;
 }
+
+/* Shimmer gradient animation for marketing hero */
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Blinking typewriter cursor */
+.typewriter-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-left: 4px;
+  background: linear-gradient(135deg, #818cf8, #c084fc);
+  border-radius: 2px;
+  vertical-align: text-bottom;
+  animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

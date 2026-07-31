@@ -46,6 +46,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await firebaseSignOut(auth);
     trackAuth('logout');
+    
+    // Clear all storage for a completely fresh start
+    localStorage.clear();
+    sessionStorage.clear();
+    
+    const { clear: clearIdb } = await import('idb-keyval');
+    await clearIdb();
+    
+    // Force a full page reload to clear all in-memory Redux state
+    window.location.href = '/';
   };
 
   return (

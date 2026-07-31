@@ -25,6 +25,7 @@ interface ResumeState {
   saveStatus: SaveStatus;
   isOffline: boolean;
   hasUnsyncedChanges: boolean;
+  isGuestResumeCreated: boolean;
 }
 
 const initialState: ResumeState = {
@@ -33,6 +34,7 @@ const initialState: ResumeState = {
   saveStatus: 'idle',
   isOffline: !navigator.onLine,
   hasUnsyncedChanges: false,
+  isGuestResumeCreated: false,
 };
 
 export const resumeSlice = createSlice({
@@ -44,6 +46,9 @@ export const resumeSlice = createSlice({
     },
     setHasUnsyncedChanges: (state, action: PayloadAction<boolean>) => {
       state.hasUnsyncedChanges = action.payload;
+    },
+    setGuestResumeCreated: (state, action: PayloadAction<boolean>) => {
+      state.isGuestResumeCreated = action.payload;
     },
     setDataLoading: (state, action: PayloadAction<boolean>) => {
       state.dataLoading = action.payload;
@@ -319,6 +324,7 @@ export const {
   setLayoutConfig,
   setLayoutColumnWidths,
   toggleSectionVisibility,
+  setGuestResumeCreated,
   loadResumeData,
   resetResume,
 } = resumeSlice.actions;
