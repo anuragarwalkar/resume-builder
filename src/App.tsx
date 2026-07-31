@@ -2,9 +2,24 @@ import { useTheme } from './hooks/useTheme';
 import { Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
-import { BuilderRoute } from './components/layout/BuilderRoute';
 
-import { DashboardPage, MarketingPage } from './components/home/HomePage';
+const BuilderRoute = lazy(() => 
+  import('./components/layout/BuilderRoute').then(module => ({ 
+    default: module.BuilderRoute 
+  }))
+);
+
+const MarketingPage = lazy(() => 
+  import('./components/home/HomePage').then(module => ({ 
+    default: module.MarketingPage 
+  }))
+);
+
+const DashboardPage = lazy(() => 
+  import('./components/home/HomePage').then(module => ({ 
+    default: module.DashboardPage 
+  }))
+);
 
 const PublicResumeView = lazy(() => 
   import('./components/public/PublicResumeView').then(module => ({ 
@@ -12,27 +27,40 @@ const PublicResumeView = lazy(() =>
   }))
 );
 
+function LoadingFallback() {
+  return (
+    <div className="flex flex-col min-h-screen bg-[var(--app-bg)]">
+      <header className="h-16 border-b border-[var(--border-color)] bg-[var(--panel-bg)] flex items-center px-4 sm:px-6 lg:px-8 justify-between">
+        <div className="w-32 h-8 bg-[var(--border-color)] rounded-lg animate-pulse opacity-50" />
+        <div className="w-10 h-10 bg-[var(--border-color)] rounded-full animate-pulse opacity-50" />
+      </header>
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
+        <div className="h-10 w-64 bg-[var(--border-color)] rounded-lg animate-pulse opacity-50 mb-10" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="h-40 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl animate-pulse opacity-50" />
+          <div className="h-40 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl animate-pulse opacity-50 hidden sm:block" />
+          <div className="h-40 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl animate-pulse opacity-50 hidden lg:block" />
+        </div>
+      </main>
+    </div>
+  );
+}
+
 function App() {
   const { mode: themeMode, cycleTheme } = useTheme();
   
   useAnalyticsPageView();
 
   return (
-    <Routes>
-      <Route path="/" element={<MarketingPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-      <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-      <Route path="/s/:linkId" element={
-        <Suspense fallback={
-          <div className="flex h-screen items-center justify-center bg-[var(--content-bg)]">
-            <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          </div>
-        }>
-          <PublicResumeView />
-        </Suspense>
-      } />
-    </Routes>
+    <Suspense fallback={<LoadingFallback />}>
+      <Routes>
+        <Route path="/" element={<MarketingPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+        <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+        <Route path="/s/:linkId" element={<PublicResumeView />} />
+      </Routes>
+    </Suspense>
   );
 }
 

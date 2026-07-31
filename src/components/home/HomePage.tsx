@@ -18,6 +18,7 @@ export function MarketingPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const isGuestResumeCreated = useSelector((state: RootState) => state.resume.isGuestResumeCreated);
+  const [checkingGuest, setCheckingGuest] = useState(true);
 
   useEffect(() => {
     if (loading) return;
@@ -31,10 +32,24 @@ export function MarketingPage() {
       loadGuestProfile().then(profile => {
         if (profile) {
           navigate('/dashboard', { replace: true });
+        } else {
+          setCheckingGuest(false);
         }
       });
     });
   }, [user, loading, isGuestResumeCreated, navigate]);
+
+  if (loading || checkingGuest || user || isGuestResumeCreated) {
+    return (
+      <div className="flex flex-col min-h-screen bg-[var(--app-bg)] selection:bg-indigo-500/30">
+        <HomeNavbar />
+        <main className="flex-1 flex flex-col">
+          <DashboardSkeleton />
+        </main>
+        <HomeFooter />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--app-bg)] selection:bg-indigo-500/30">
@@ -157,9 +172,9 @@ function MarketingHero({ onGetStarted }: { onGetStarted: () => void }) {
           </div>
           
           {/* Headline */}
-          <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight mb-8 leading-[1.05]" style={{ color: 'var(--text-primary)' }}>
-            Your Winning Resume,{' '}
-            <span className="text-transparent bg-clip-text inline-block min-w-[3ch]" style={{
+          <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight mb-8 leading-[1.05] flex flex-col items-center justify-start min-h-[220px] sm:min-h-[260px] lg:min-h-[240px]" style={{ color: 'var(--text-primary)' }}>
+            <span className="text-center">Your Winning Resume,</span>
+            <span className="text-transparent bg-clip-text inline-block text-center mt-2 sm:mt-4" style={{
               backgroundImage: 'linear-gradient(135deg, #818cf8, #a78bfa, #c084fc, #818cf8)',
               backgroundSize: '300% 100%',
               animation: 'shimmer 6s linear infinite',
@@ -399,7 +414,7 @@ function ResumeDashboard() {
                       e.preventDefault();
                       deleteResume(resume.id);
                     }}
-                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
                     title="Delete Resume"
                   >
                     <Trash2 size={16} />
