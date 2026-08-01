@@ -158,7 +158,7 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
       )}
       <div 
         ref={containerRef}
-        className="relative bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[100px] [&_.ql-editor]:pb-10"
+        className="relative bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg overflow-hidden [&_.ql-toolbar]:border-none [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-[var(--border-color)] [&_.ql-container]:border-none [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--text-primary)] [&_.ql-editor.ql-blank::before]:text-[var(--text-muted)] [&_.ql-editor]:min-h-[120px] md:[&_.ql-editor]:min-h-[100px] [&_.ql-editor]:pb-10 [&_.ql-toolbar_button]:min-w-[40px] [&_.ql-toolbar_button]:min-h-[40px] md:[&_.ql-toolbar_button]:min-w-[28px] md:[&_.ql-toolbar_button]:min-h-[28px]"
       >
         <div id={toolbarId}>
           <span className="ql-formats">
@@ -284,7 +284,7 @@ export function MonthPicker({ label, value, onChange, className = '', disabled }
         showFullMonthYearPicker
         placeholderText="Select month"
         disabled={disabled}
-        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all cursor-pointer ${className}`}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-3 md:py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all cursor-pointer ${className}`}
       />
     </div>
   );
@@ -303,7 +303,7 @@ export function Input({ label, className = '', ...props }: InputProps) {
       )}
       <input
         {...props}
-        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all ${className}`}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-3 md:py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all ${className}`}
       />
     </div>
   );
@@ -353,7 +353,7 @@ export function Textarea({ label, className = '', ...props }: TextareaProps) {
       )}
       <textarea
         {...props}
-        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none ${className}`}
+        className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-3 md:py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none ${className}`}
       />
     </div>
   );
@@ -375,9 +375,9 @@ const variantStyles: Record<string, string> = {
 };
 
 const sizeStyles: Record<string, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-base',
+  sm: 'px-3 py-2 text-xs md:py-1.5',
+  md: 'px-4 py-3 text-sm md:py-2',
+  lg: 'px-6 py-4 text-base md:py-3',
 };
 
 export function Button({

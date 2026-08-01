@@ -17,6 +17,8 @@ import type { ThemeMode } from '../../hooks/useTheme';
 import { trackModeSwitch } from '../../services/analyticsService';
 import { useAuth } from '../../context/AuthContext';
 import { GuidedTour } from '../shared/GuidedTour';
+import { useMobilePreview } from '../../hooks/useMobilePreview';
+import { FileText, X } from 'lucide-react';
 
 export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cycleTheme: () => void }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,8 +43,10 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   const { loading: authLoading } = useAuth();
   const isLoading = dataLoading || authLoading;
 
+  const { isPreviewOpen, setIsPreviewOpen, isMobile } = useMobilePreview();
+
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="flex flex-col fixed inset-0 overflow-hidden bg-[var(--editor-bg)]">
       <Toolbar mode={mode} setMode={setMode} themeMode={themeMode} cycleTheme={cycleTheme} />
       <GuidedTour />
       <main className="flex-1 overflow-hidden relative">
@@ -93,6 +97,39 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
                   </div>
                 </div>
               </div>
+              
+              {/* Mobile FAB to open preview */}
+              {isMobile && (
+                <button
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+24px)] right-6 z-40 bg-indigo-600 text-white p-4 rounded-full shadow-2xl flex items-center justify-center hover:bg-indigo-500 active:scale-95 transition-all"
+                  aria-label="Preview Resume"
+                >
+                  <FileText size={24} />
+                </button>
+              )}
+
+              {/* Mobile Preview Bottom Sheet Overlay */}
+              {isMobile && isPreviewOpen && (
+                <div className="fixed inset-0 z-50 flex flex-col bg-black/60 backdrop-blur-sm bottom-sheet-up">
+                  <div className="flex-1" onClick={() => setIsPreviewOpen(false)} />
+                  <div className="bg-[var(--content-bg)] rounded-t-3xl overflow-hidden flex flex-col h-[90vh] shadow-2xl relative border-t border-[var(--border-color)]">
+                    <div className="flex items-center justify-center px-4 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] relative">
+                      <DesignToolbar />
+                      <button onClick={() => setIsPreviewOpen(false)} className="absolute right-4 p-2 rounded-full bg-[var(--hover-overlay)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                        <X size={18} />
+                      </button>
+                    </div>
+                    <div ref={previewContainerRef} className="flex-1 overflow-auto p-4 flex justify-center pb-[env(safe-area-inset-bottom,20px)]">
+                      <PreviewScaler maxWidth={800} zoom="auto">
+                         <div className="shadow-xl rounded-sm overflow-hidden bg-white w-full mx-auto" style={{ minHeight: '1131px' }}>
+                          <ResumePreview resume={resume} />
+                        </div>
+                      </PreviewScaler>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )
         )}
@@ -124,7 +161,9 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
           )
         )}
       </main>
-      <AppFooter />
+      <div className={`${isMobile && mode === 'editor' ? 'hidden' : 'block'}`}>
+        <AppFooter />
+      </div>
     </div>
   );
 }

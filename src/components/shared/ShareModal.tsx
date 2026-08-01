@@ -48,8 +48,8 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLin
 
   if (!user) {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-        <div className="bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-col w-full max-w-sm overflow-hidden p-6 text-center relative">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 md:p-4 animate-in fade-in duration-200">
+        <div className="bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-xl shadow-2xl flex flex-col w-full h-full md:h-auto md:max-w-sm overflow-hidden p-6 text-center relative justify-center">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors cursor-pointer"
@@ -94,8 +94,8 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLin
   const canSubmit = isLengthValid && isAvailable === true && !isFetching && !isSubmitting;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-col w-full max-w-md overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 md:p-4 animate-in fade-in duration-200">
+      <div className="bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-xl shadow-2xl flex flex-col w-full h-full md:h-auto md:max-w-md overflow-hidden">
         
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-color)] bg-[var(--editor-bg)]">
@@ -114,7 +114,7 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLin
         </div>
         
         {/* Content */}
-        <div className="p-6">
+        <div className="p-6 flex-1 overflow-y-auto">
           {currentLink && (
             <div className={`p-4 rounded-lg bg-indigo-500/10 border border-indigo-500/20 ${(!currentLink || isEditing) ? 'mb-6' : ''}`}>
               <div className="mb-2">

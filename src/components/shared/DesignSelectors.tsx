@@ -25,7 +25,7 @@ export function TemplateSelector({ onSelect }: { onSelect?: () => void }) {
   const { resume, templates, selectTemplate, getPreviewData } = useTemplateSelector();
 
   return (
-    <div className="flex gap-4 p-2 overflow-x-auto w-[680px]">
+    <div className="flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar">
       {templates.map((t) => {
         const previewData = getPreviewData(t.id);
         const isActive = resume.template === t.id;

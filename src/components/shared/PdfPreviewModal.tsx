@@ -37,8 +37,8 @@ export function PdfPreviewModal({ isOpen, onClose, pdfUrl, filename }: PdfPrevie
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 sm:p-6 md:p-8 animate-in fade-in duration-200">
-      <div className="bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-col w-full max-w-5xl h-full max-h-full overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 md:p-4 sm:p-6 md:p-8 animate-in fade-in duration-200">
+      <div className="bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-xl shadow-2xl flex flex-col w-full max-w-5xl h-full max-h-full overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-color)] bg-[var(--editor-bg)] shrink-0">
           <h3 className="font-semibold text-[var(--text-primary)]">PDF Preview</h3>

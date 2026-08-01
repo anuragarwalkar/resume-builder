@@ -13,6 +13,22 @@ import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
 
 const ATSScorePanel = lazy(() => import('../editor/ATSScorePanel').then(m => ({ default: m.ATSScorePanel })));
 
+function MenuWrapper({ children, isOpen, onClose, mobileHeight = 'auto' }: { children: React.ReactNode, isOpen: boolean, onClose: () => void, mobileHeight?: string }) {
+  if (!isOpen) return null;
+  return (
+    <>
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[90] md:hidden" onClick={onClose} />
+      <div className={`fixed inset-x-0 bottom-0 z-[100] bg-[var(--editor-bg)] rounded-t-3xl p-4 shadow-2xl border-t border-[var(--border-color)] bottom-sheet-up md:absolute md:inset-auto md:top-full md:mt-3 md:rounded-xl md:p-3 md:border md:animate-none flex flex-col`} style={{ height: mobileHeight }}>
+        {/* Mobile drag indicator */}
+        <div className="w-12 h-1.5 bg-[var(--border-color)] rounded-full mx-auto mb-4 md:hidden" />
+        <div className="flex-1 overflow-y-auto hide-scrollbar">
+          {children}
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function DesignToolbar() {
   const {
     activeMenu,
@@ -23,131 +39,131 @@ export function DesignToolbar() {
 
   return (
     <div className="relative z-50" ref={containerRef}>
-      <div className="flex bg-[var(--editor-bg)]/90 shadow-sm rounded-xl p-1 gap-1 border border-[var(--border-color)]">
+      <div className="flex bg-[var(--editor-bg)]/90 shadow-sm rounded-xl p-1 gap-1 border border-[var(--border-color)] overflow-x-auto max-w-[calc(100vw-4rem)] sm:max-w-full hide-scrollbar">
         
         {/* Templates */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('templates')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'templates' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'templates' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Template"
           >
-            <LayoutTemplate size={14} />
-            <span className="text-xs font-medium">Template</span>
+            <LayoutTemplate size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Template</span>
           </button>
-          {activeMenu === 'templates' && (
-            <div className="absolute top-full left-0 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-auto max-w-[90vw] md:max-w-[720px] overflow-hidden">
+          <MenuWrapper isOpen={activeMenu === 'templates'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-auto md:max-w-[720px]">
               <TemplateSelector onSelect={() => toggleMenu(null)} />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* Section Layout */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('section-layout')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'section-layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Customize Layout"
           >
-            <LayoutGrid size={14} />
-            <span className="text-xs font-medium">Layout</span>
+            <LayoutGrid size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Layout</span>
           </button>
-          {activeMenu === 'section-layout' && (
-            <div className="absolute top-full left-1/2 -ml-[210px] mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[420px] z-50">
+          <MenuWrapper isOpen={activeMenu === 'section-layout'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-[420px] md:-ml-[210px] md:relative md:left-1/2">
               <LayoutCustomizer />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* Colors */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('colors')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'colors' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'colors' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Theme Color"
           >
-            <Palette size={14} />
-            <span className="text-xs font-medium">Theme</span>
+            <Palette size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Theme</span>
           </button>
-          {activeMenu === 'colors' && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
+          <MenuWrapper isOpen={activeMenu === 'colors'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-[240px] md:-translate-x-1/2 md:relative md:left-1/2">
               <AccentColorSelector />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* Fonts */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('fonts')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'fonts' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'fonts' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Family"
           >
-            <Type size={14} />
-            <span className="text-xs font-medium">Font</span>
+            <Type size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Font</span>
           </button>
-          {activeMenu === 'fonts' && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[240px]">
+          <MenuWrapper isOpen={activeMenu === 'fonts'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-[240px] md:-translate-x-1/2 md:relative md:left-1/2">
               <FontFamilySelector />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* Font Size */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('size')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'size' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'size' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Font Size"
           >
-            <Heading size={14} />
-            <span className="text-xs font-medium">Size</span>
+            <Heading size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Size</span>
           </button>
-          {activeMenu === 'size' && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[280px]">
+          <MenuWrapper isOpen={activeMenu === 'size'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-[280px] md:-translate-x-1/2 md:relative md:left-1/2">
               <FontSizeSelector />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* Skills Layout */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('layout')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'layout' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="Change Skills Layout"
           >
-            <List size={14} />
-            <span className="text-xs font-medium">Format</span>
+            <List size={16} />
+            <span className="hidden sm:inline text-xs font-medium">Format</span>
           </button>
-          {activeMenu === 'layout' && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 p-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[280px]">
+          <MenuWrapper isOpen={activeMenu === 'layout'} onClose={() => toggleMenu(null)}>
+            <div className="w-full md:w-[280px] md:-translate-x-1/2 md:relative md:left-1/2">
               <SkillsLayoutSelector />
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
         {/* ATS Score */}
         <div className="relative group">
           <button
             onClick={() => toggleMenu('ats')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${activeMenu === 'ats' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg transition-all shrink-0 ${activeMenu === 'ats' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
             title="ATS Score Analysis"
           >
-            <ScanSearch size={14} />
-            <span className="text-xs font-medium">
+            <ScanSearch size={16} />
+            <span className="hidden sm:inline text-xs font-medium">
               {result ? `${result.overallScore}% ${result.grade}` : 'ATS'}
             </span>
           </button>
-          {activeMenu === 'ats' && (
-            <div className="absolute top-full right-0 mt-3 bg-[var(--editor-bg)] rounded-xl shadow-xl border border-[var(--border-color)] w-[500px] z-50 h-[600px] overflow-hidden flex flex-col">
-              <div className="flex-1 p-4 overflow-hidden">
+          <MenuWrapper isOpen={activeMenu === 'ats'} onClose={() => toggleMenu(null)} mobileHeight="90vh">
+            <div className="w-full md:w-[500px] h-[calc(90vh-40px)] md:h-[600px] md:relative md:right-0 md:float-right flex flex-col">
+              <div className="flex-1 overflow-hidden">
                 <Suspense fallback={<div className="h-full flex items-center justify-center"><ScanSearch size={24} className="animate-pulse text-indigo-300" /></div>}>
                   <ATSScorePanel />
                 </Suspense>
               </div>
             </div>
-          )}
+          </MenuWrapper>
         </div>
 
       </div>

@@ -73,7 +73,7 @@ export function SettingsModal() {
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-4xl max-h-[85vh] mx-4 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative w-full h-full md:h-auto max-w-4xl md:max-h-[85vh] md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] shrink-0">
           <div className="flex items-center gap-3">
@@ -98,9 +98,9 @@ export function SettingsModal() {
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           {/* Main Left: Tabs */}
-          <div className="w-48 border-r border-[var(--border-color)] flex flex-col shrink-0 p-3 gap-1">
+          <div className="w-full md:w-48 border-b md:border-b-0 md:border-r border-[var(--border-color)] flex flex-row md:flex-col shrink-0 p-2 md:p-3 gap-1 overflow-x-auto hide-scrollbar">
             <button
               onClick={() => setSettingsTab('general')}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -126,7 +126,7 @@ export function SettingsModal() {
           </div>
 
           {/* Main Right: Tab Content */}
-          <div className="flex-1 flex min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             {settingsModalTab === 'general' && (
               <div className="p-6 flex-1 overflow-y-auto">
                 <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-6">General Settings</h3>
@@ -213,9 +213,9 @@ export function SettingsModal() {
             )}
 
             {settingsModalTab === 'ai' && (
-              <>
+              <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
                 {/* AI Models Left: Provider list */}
-                <div className="w-56 border-r border-[var(--border-color)] flex flex-col shrink-0 bg-[var(--sidebar-bg)]/50">
+                <div className="w-full md:w-56 border-b md:border-b-0 md:border-r border-[var(--border-color)] flex flex-col shrink-0 bg-[var(--sidebar-bg)]/50 max-h-[30vh] md:max-h-none">
                   <div className="flex items-center justify-between px-4 py-3">
                     <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
                       Providers
@@ -475,7 +475,7 @@ export function SettingsModal() {
               </div>
             )}
           </div>
-              </>
+              </div>
             )}
           </div>
         </div>

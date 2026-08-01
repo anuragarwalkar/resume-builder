@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, type TouchEvent } from 'react';
 import {
   User,
   Briefcase,
@@ -121,16 +121,48 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
     e.target.value = '';
   };
 
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
+  const handleTouchStart = (e: TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    
+    const distance = touchStartX.current - touchEndX.current;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe || isRightSwipe) {
+      const currentIndex = sections.findIndex(s => s.id === active);
+      if (isLeftSwipe && currentIndex < sections.length - 1) {
+        setActive(sections[currentIndex + 1].id);
+      }
+      if (isRightSwipe && currentIndex > 0) {
+        setActive(sections[currentIndex - 1].id);
+      }
+    }
+    
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
   return (
-    <aside className="flex h-full w-full md:w-auto bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
+    <aside className="flex flex-col md:flex-row h-full w-full md:w-auto bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
       {/* Nav rail */}
-      <nav data-tour-step="sidebar-nav" className="w-14 flex flex-col items-center py-4 gap-1 border-r border-[var(--border-color)] shrink-0">
+      <nav data-tour-step="sidebar-nav" className="w-full md:w-14 flex flex-row md:flex-col items-center justify-center md:justify-start py-2 md:py-4 px-2 md:px-0 gap-1 md:border-r border-b md:border-b-0 border-[var(--border-color)] shrink-0 overflow-x-auto hide-scrollbar">
         {sections.map((s) => (
           <button
             key={s.id}
             onClick={() => setActive(s.id)}
             title={s.label}
-            className={`relative w-10 h-10 flex items-center justify-center rounded-lg transition-all ${
+            className={`relative shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-all ${
               active === s.id
                 ? 'bg-indigo-600/20 text-indigo-400'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
@@ -148,15 +180,15 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
           </button>
         ))}
 
-        <div className="flex-1" />
+        <div className="hidden md:block md:flex-auto" />
 
         {/* Import */}
-        <label title="Import JSON" className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer">
+        <label title="Import JSON" className="hidden md:flex w-10 h-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer">
           <Upload size={15} />
           <input type="file" accept=".json" className="hidden" onChange={importJson} />
         </label>
         {/* Export */}
-        <button title="Export JSON" onClick={exportJson} className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all">
+        <button title="Export JSON" onClick={exportJson} className="hidden md:flex w-10 h-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all">
           <Download size={15} />
         </button>
       </nav>
@@ -165,7 +197,10 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
       <div 
         data-tour-step="editor-panel"
         style={{ '--panel-width': `${panelWidth}px` } as React.CSSProperties} 
-        className="flex flex-col min-w-0 shrink-0 flex-1 md:flex-none md:w-[var(--panel-width)]"
+        className="flex flex-col min-h-0 min-w-0 shrink-0 flex-1 md:flex-none md:w-[var(--panel-width)]"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[var(--border-color)] shrink-0">
           <span className="text-[var(--text-secondary)]">
@@ -177,7 +212,7 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
           <ChevronRight size={12} className="text-[var(--text-muted)] ml-auto" />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-20 md:pb-4">
           {sectionComponents[active]}
         </div>
       </div>

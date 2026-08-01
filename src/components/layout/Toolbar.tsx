@@ -171,15 +171,20 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   ];
 
   return (
-    <header className="min-h-14 h-auto py-2 sm:py-3 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-y-3 gap-x-2 relative">
-      <div className="flex items-center gap-2.5 min-w-max order-1">
-        <Link to="/dashboard" className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 hover:opacity-80 transition-opacity shrink-0">
-          <Zap size={18} fill="currentColor" />
+    <header className="min-h-14 h-auto py-2 sm:py-3 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-col xl:flex-row items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-y-3 gap-x-2 relative w-full">
+      
+      {/* Mobile Wrapper for Top Row */}
+      <div className="flex items-center justify-center gap-3 sm:gap-4 w-full xl:contents">
+        
+        {/* 1. Logo */}
+        <div className="flex items-center gap-2.5 min-w-max xl:order-1">
+          <Link to="/dashboard" className="w-10 h-10 md:w-8 md:h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 hover:opacity-80 transition-opacity shrink-0">
+          <Zap className="w-5 h-5 md:w-[18px] md:h-[18px]" fill="currentColor" />
         </Link>
         <Link to="/dashboard" className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0 hover:opacity-80 transition-opacity">zapCV</Link>
         {user ? (
-            <div data-tour-step="resume-switcher" className="flex items-center gap-1 min-w-0 shrink">
-                <ChevronRight size={12} className="text-[var(--text-muted)] hidden md:block shrink-0" />
+            <div data-tour-step="resume-switcher" className="hidden md:flex items-center gap-1 min-w-0 shrink">
+                <ChevronRight size={12} className="text-[var(--text-muted)] shrink-0" />
                 <ResumeSwitcher />
             </div>
         ) : (
@@ -190,9 +195,10 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
                 </span>
             </div>
         )}
-      </div>
-
-      <div className="flex items-center gap-1.5 sm:gap-2 justify-end min-w-max order-2 xl:order-3">
+        </div>
+        
+        {/* 3. Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 justify-center min-w-max xl:order-3">
           {/* Network & Cloud sync status — always rendered to prevent layout shift */}
           <NetworkSyncStatus />
 
@@ -202,9 +208,9 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             onClick={() => dispatch(toggleGenerateModal(true))}
             disabled={isLoading}
             title="Generate Resume with AI"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`flex items-center justify-center gap-1.5 w-10 h-10 md:w-8 md:h-8 xl:w-auto xl:h-auto xl:px-3 xl:py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
-            <Sparkles size={13} />
+            <Sparkles size={14} />
             <span className="hidden xl:inline whitespace-nowrap">AI Generate</span>
           </button>
 
@@ -215,7 +221,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             onClick={cycleTheme}
             disabled={isLoading}
             title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
-            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`shrink-0 w-10 h-10 md:w-8 md:h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
             {THEME_ICONS[themeMode]}
           </button>
@@ -226,7 +232,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
               onClick={handleShare}
               disabled={isGeneratingLink || isLoading}
               title="Share Resume"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm border ${
+              className={`flex items-center justify-center gap-2 w-10 h-10 md:w-8 md:h-8 xl:w-auto xl:h-auto xl:px-3 xl:py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm border ${
                 dataLoading
                   ? 'opacity-50 cursor-not-allowed'
                   : 'cursor-pointer'
@@ -236,7 +242,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
                   : 'text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border-[var(--border-color)]'
               }`}
             >
-              {copied ? <Check size={13} /> : <Share2 size={13} />}
+              {copied ? <Check size={14} /> : <Share2 size={14} />}
               <span className="hidden xl:inline whitespace-nowrap">{copied ? 'Copied!' : isGeneratingLink ? 'Generating…' : 'Share'}</span>
             </button>
 
@@ -244,16 +250,16 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
               <button
                 onClick={handleDownload}
                 disabled={downloading || isLoading}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                className={`flex items-center justify-center gap-2 w-10 h-10 md:w-8 md:h-8 xl:w-auto xl:h-auto xl:px-3 xl:py-1.5 rounded-l-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
               >
-                <Download size={13} />
+                <Download size={14} />
                 <span className="hidden xl:inline whitespace-nowrap">{downloading ? 'Exporting…' : 'Download PDF'}</span>
               </button>
               <div className="w-[1px] bg-indigo-500/40 my-1 z-10"></div>
               <button
                 onClick={() => setDownloadDropdownOpen((p) => !p)}
                 disabled={downloading || previewing || isLoading}
-                className={`flex items-center justify-center px-1.5 py-1.5 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                className={`flex items-center justify-center w-8 h-10 md:w-6 md:h-8 rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 border-l-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 <ChevronDown size={14} />
               </button>
@@ -287,23 +293,25 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             onClick={() => openSettings()}
             disabled={isLoading}
             title="Settings"
-            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`shrink-0 w-10 h-10 md:w-8 md:h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
-            <Settings size={14} />
+            <Settings size={15} />
           </button>
           <div className="shrink-0">
             <LoginButton />
           </div>
         </div>
+      </div>
 
-      <div className="flex justify-center order-3 w-full xl:order-2 xl:w-auto xl:flex-1">
+      {/* 2. Mode Tabs */}
+      <div className="flex justify-center w-full xl:w-auto xl:flex-1 xl:order-2">
         <nav data-tour-step="mode-tabs" className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1 w-full justify-center lg:w-auto shrink-0">
           {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setMode(tab.id)}
             disabled={isLoading}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+            className={`flex items-center gap-1.5 px-4 py-2 md:px-3 md:py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex-1 justify-center md:flex-none ${
               dataLoading
                 ? 'opacity-50 cursor-not-allowed'
                 : 'cursor-pointer'
@@ -314,7 +322,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             }`}
           >
             {tab.icon}
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span className="hidden md:inline">{tab.label}</span>
           </button>
         ))}
         </nav>

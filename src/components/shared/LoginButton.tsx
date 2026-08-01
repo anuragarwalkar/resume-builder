@@ -117,7 +117,7 @@ export function LoginButton() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setDropdownOpen((p) => !p)}
-        className="group flex items-center px-1.5 py-1.5 rounded-lg transition-all cursor-pointer border border-[var(--border-color)] hover:bg-[var(--hover-overlay)]"
+        className="group flex items-center justify-center px-1.5 h-10 md:h-8 rounded-lg transition-all cursor-pointer border border-[var(--border-color)] hover:bg-[var(--hover-overlay)]"
       >
         {photoURL ? (
           <img

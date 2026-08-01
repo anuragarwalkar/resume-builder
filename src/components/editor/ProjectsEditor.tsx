@@ -74,11 +74,11 @@ function SortableProjectCard({
       <div className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[var(--hover-overlay)] transition-colors">
         {/* Drag handle */}
         <button
-          className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] touch-none"
+          className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] touch-none p-2 -ml-2"
           {...attributes}
           {...listeners}
         >
-          <GripVertical size={14} />
+          <GripVertical size={16} />
         </button>
         {/* Featured star */}
         {proj.featured && <Star size={13} className="text-yellow-400 shrink-0 fill-yellow-400" />}
@@ -89,8 +89,8 @@ function SortableProjectCard({
             <div className="text-xs text-[var(--text-muted)] mt-0.5 truncate">{proj.technologies.slice(0, 3).join(', ')}</div>
           )}
         </button>
-        <button onClick={onToggle} className="text-[var(--text-muted)]">
-          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        <button onClick={onToggle} className="text-[var(--text-muted)] p-2 -mr-2">
+          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
       </div>
 

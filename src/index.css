@@ -16,6 +16,7 @@
   --accent-light: #818cf8;
   --scrollbar-thumb:       #3d3d50;
   --scrollbar-thumb-hover: #5555aa;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* ── Light theme ──────────────────────────────────────────── */
@@ -105,4 +106,20 @@ body {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* ── Mobile Utilities ─────────────────────────────────────── */
+@media (max-width: 767px) {
+  input, textarea {
+    font-size: 16px !important; /* Prevents iOS Safari zoom on focus */
+  }
+}
+
+.bottom-sheet-up {
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(0); }
 }

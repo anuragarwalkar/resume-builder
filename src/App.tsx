@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 import { UpdateToast } from './components/shared/UpdateToast';
+import { PWAPrompt } from './components/shared/PWAPrompt';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 
 const BuilderRoute = lazy(() => 
@@ -66,6 +67,7 @@ function App() {
         </Routes>
       </Suspense>
       <UpdateToast show={needRefresh} onUpdate={updateApp} onDismiss={dismissUpdate} />
+      <PWAPrompt />
     </>
   );
 }

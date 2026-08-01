@@ -56,11 +56,11 @@ function SortableSkillRow({
       <div className="flex gap-2 items-center">
         {/* Drag handle */}
         <button
-          className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] touch-none shrink-0"
+          className="cursor-grab active:cursor-grabbing text-[var(--text-muted)] hover:text-[var(--text-primary)] touch-none shrink-0 p-2 -ml-2"
           {...attributes}
           {...listeners}
         >
-          <GripVertical size={13} />
+          <GripVertical size={16} />
         </button>
         <input
           value={skill.name}
@@ -70,9 +70,9 @@ function SortableSkillRow({
         />
         <button
           onClick={onDelete}
-          className="text-slate-600 hover:text-red-400 transition-colors shrink-0"
+          className="text-slate-600 hover:text-red-400 transition-colors shrink-0 p-2 -mr-2"
         >
-          <Trash2 size={13} />
+          <Trash2 size={16} />
         </button>
       </div>
       <div className="flex items-center gap-2">
