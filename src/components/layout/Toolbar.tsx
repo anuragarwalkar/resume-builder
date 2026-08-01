@@ -174,7 +174,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
     <header className="min-h-14 h-auto py-2 sm:py-3 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex flex-col xl:flex-row items-center justify-between px-2 sm:px-4 shrink-0 z-50 gap-y-3 gap-x-2 relative w-full">
       
       {/* Mobile Wrapper for Top Row */}
-      <div className="flex items-center justify-center gap-3 sm:gap-4 w-full xl:contents">
+      <div className="flex items-center justify-between gap-3 sm:gap-4 w-full overflow-x-auto hide-scrollbar xl:contents">
         
         {/* 1. Logo */}
         <div className="flex items-center gap-2.5 min-w-max xl:order-1">
@@ -221,7 +221,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
             onClick={cycleTheme}
             disabled={isLoading}
             title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
-            className={`shrink-0 w-10 h-10 md:w-8 md:h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`hidden sm:flex shrink-0 w-10 h-10 md:w-8 md:h-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
             {THEME_ICONS[themeMode]}
           </button>
