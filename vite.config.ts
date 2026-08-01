@@ -53,8 +53,14 @@ export default defineConfig({
   ],
   server: {
     headers: {
-      // Allow Firebase Auth popup to communicate back to the opener window
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+      'Cross-Origin-Embedder-Policy': 'unsafe-none',
+    },
+  },
+  preview: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+      'Cross-Origin-Embedder-Policy': 'unsafe-none',
     },
   },
   build: {
