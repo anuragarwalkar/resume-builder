@@ -91,8 +91,8 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   Experience
                 </h3>
                 <div className="flex flex-col gap-5">
-                  {experience.map((exp) => (
-                    <div key={exp.id} className="grid grid-cols-[1fr_auto] gap-x-6">
+                  {experience.map((exp, idx) => (
+                    <div key={exp.id || idx} className="grid grid-cols-[1fr_3fr] gap-6 items-start">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} />
@@ -138,8 +138,8 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   Education
                 </h3>
                 <div className="flex flex-col gap-3">
-                  {education.map((edu) => (
-                    <div key={edu.id} className="grid grid-cols-[1fr_auto] gap-x-6">
+                  {education.map((edu, idx) => (
+                    <div key={edu.id || idx} className="grid grid-cols-[1fr_3fr] gap-6 items-start">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} />
@@ -172,13 +172,13 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   Skills
                 </h3>
                 <div className="flex flex-col gap-1.5">
-                  {skillCategories.map((cat) => (
-                    <div key={cat} className="flex gap-3 text-xs">
+                  {skillCategories.map((cat, idx) => (
+                    <div key={cat || idx} className="flex gap-3 text-xs">
                       <span className="text-gray-400 w-24 shrink-0">{cat}</span>
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <div className="flex flex-wrap gap-1">
-                          {skills.filter((s) => s.category === cat).map((s) => (
-                            <span key={s.id} className="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] text-gray-500">
+                          {skills.filter((s) => s.category === cat).map((s, idx) => (
+                            <span key={s.id || idx} className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: hexToRgba(themeColor, 0.1), color: themeColor }}>
                               <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                             </span>
                           ))}
@@ -186,7 +186,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                       ) : (
                         <span className="text-gray-600">
                           {skills.filter((s) => s.category === cat).map((s, idx, arr) => (
-                            <span key={s.id}>
+                            <span key={s.id || idx}>
                               <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                               {idx < arr.length - 1 ? (resume.skillsDisplayStyle === 'dots' ? ' · ' : ', ') : ''}
                             </span>
@@ -209,8 +209,8 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   Projects
                 </h3>
                 <div className="flex flex-col gap-3">
-                  {projects.map((proj) => (
-                    <div key={proj.id}>
+                  {projects.map((proj, idx) => (
+                    <div key={proj.id || idx}>
                       <div className="flex items-center gap-2">
                         <InlineEditor as="span" value={proj.name} onChange={v => dispatch(updateProject({ ...proj, name: v }))} isEditable={isEditable} className="text-sm font-semibold text-gray-800" />
                         {proj.liveUrl && (
@@ -256,8 +256,8 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                   Certifications
                 </h3>
                 <div className="flex flex-col gap-2">
-                  {certifications.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between text-xs">
+                  {certifications.map((c, idx) => (
+                    <div key={c.id || idx} className="flex justify-between items-start gap-4">
                       <div>
                         <InlineEditor as="span" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="font-medium text-gray-700" />
                         {c.issuer && <span className="text-gray-400 ml-2">· <InlineEditor as="span" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} /></span>}
@@ -281,8 +281,8 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                     <InlineEditor as="span" value={customSection.name} onChange={v => dispatch(updateCustomSection({ ...customSection, name: v }))} isEditable={isEditable} />
                   </h3>
                   <div className="flex flex-col gap-5">
-                    {customSection.items.map((item) => (
-                      <div key={item.id} className="grid grid-cols-[1fr_auto] gap-x-6">
+                    {customSection.items.map((item, idx) => (
+                      <div key={item.id || idx} className="grid grid-cols-[1fr_auto] gap-x-6">
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-gray-800">
                             <InlineEditor as="div" value={item.title} onChange={v => dispatch(updateCustomItem({ sectionId: customSection.id, item: { ...item, title: v } }))} isEditable={isEditable} />

@@ -13,7 +13,8 @@ const PREFERENCES_COLLECTION = 'preferences';
  */
 export async function saveResumeById(uid: string, resumeId: string, data: ResumeData, title?: string): Promise<void> {
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
-  const cleanData = structuredClone(data);
+  // Use JSON stringify/parse to deeply remove any undefined values which Firestore rejects
+  const cleanData = JSON.parse(JSON.stringify(data));
   const updateData: any = { ...cleanData, updatedAt: Date.now() };
   if (title) {
       updateData.title = title;

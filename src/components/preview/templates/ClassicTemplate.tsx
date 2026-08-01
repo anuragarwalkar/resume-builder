@@ -85,7 +85,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
         switch (sectionId) {
           case 'summary':
             return p.summary ? (
-              <section key="summary" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Summary" color={themeColor} />
                 <InlineEditor as="div" rich value={p.summary} onChange={v => setP('summary', v)} isEditable={isEditable} className="text-sm text-gray-600 leading-relaxed break-words [&>p:not(:last-child)]:mb-2 [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5" />
               </section>
@@ -93,16 +93,16 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'skills':
             return skills.length > 0 ? (
-              <section key="skills" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Skills" color={themeColor} />
                 <div className="flex flex-col gap-2">
-                  {skillCategories.map((cat) => (
-                    <div key={cat} className="flex gap-3 text-xs">
+                  {skillCategories.map((cat, idx) => (
+                    <div key={cat || idx} className="flex gap-3 text-xs">
                       <span className="font-semibold text-gray-700 w-28 shrink-0">{cat}</span>
                       {resume.skillsDisplayStyle === 'pills' ? (
                         <div className="flex flex-wrap gap-1">
-                          {skills.filter((s) => s.category === cat).map((s) => (
-                            <span key={s.id} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">
+                          {skills.filter((s) => s.category === cat).map((s, idx) => (
+                            <span key={s.id || idx} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">
                               <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                             </span>
                           ))}
@@ -110,7 +110,7 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                       ) : (
                         <span className="text-gray-600">
                           {skills.filter((s) => s.category === cat).map((s, idx, arr) => (
-                            <span key={s.id}>
+                            <span key={s.id || idx}>
                               <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                               {idx < arr.length - 1 ? (resume.skillsDisplayStyle === 'comma' ? ', ' : ' · ') : ''}
                             </span>
@@ -125,11 +125,11 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'experience':
             return experience.length > 0 ? (
-              <section key="experience" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Experience" color={themeColor} />
                 <div className="flex flex-col gap-4">
-                  {experience.map((exp) => (
-                    <div key={exp.id}>
+                  {experience.map((exp, idx) => (
+                    <div key={exp.id || idx}>
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} className="text-sm font-bold text-gray-800" />
@@ -170,11 +170,11 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'education':
             return education.length > 0 ? (
-              <section key="education" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Education" color={themeColor} />
                 <div className="flex flex-col gap-4">
-                  {education.map((edu) => (
-                    <div key={edu.id} className="flex items-start justify-between gap-4">
+                  {education.map((edu, idx) => (
+                    <div key={edu.id || idx} className="flex items-start justify-between gap-4">
                       <div>
                         <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} className="text-sm font-bold text-gray-800" />
                         <div className="text-xs text-gray-600 mt-0.5">
@@ -197,11 +197,11 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'projects':
             return projects.length > 0 ? (
-              <section key="projects" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Projects" color={themeColor} />
                 <div className="flex flex-col gap-4">
-                  {projects.map((proj) => (
-                    <div key={proj.id}>
+                  {projects.map((proj, idx) => (
+                    <div key={proj.id || idx}>
                       <div className="flex items-center gap-2">
                         <InlineEditor as="span" value={proj.name} onChange={v => dispatch(updateProject({ ...proj, name: v }))} isEditable={isEditable} className="text-sm font-bold text-gray-800" />
                         {proj.liveUrl && (
@@ -238,11 +238,11 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
 
           case 'certifications':
             return certifications.length > 0 ? (
-              <section key="certifications" className="mb-5">
+              <section key={sectionId} className="mb-5">
                 <SectionHeading title="Certifications" color={themeColor} />
                 <div className="flex flex-col gap-2">
-                  {certifications.map((c) => (
-                    <div key={c.id} className="flex items-start justify-between gap-4">
+                  {certifications.map((c, idx) => (
+                    <div key={c.id || idx} className="flex items-start justify-between gap-4">
                       <div>
                         <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700" />
                         {c.issuer && <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5" />}
@@ -266,8 +266,8 @@ export function ClassicTemplate({ resume, isEditable = false }: Props) {
                     <div className="mt-1 h-0.5" style={{ background: themeColor }} />
                   </div>
                   <div className="flex flex-col gap-4">
-                    {customSection.items.map((item) => (
-                      <div key={item.id}>
+                    {customSection.items.map((item, idx) => (
+                      <div key={item.id || idx}>
                         {(item.title || item.subtitle || item.startDate || item.endDate) && (
                           <div className="flex items-start justify-between gap-4">
                             <div>

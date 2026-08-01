@@ -146,8 +146,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         </h3>
                         <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
                         <div className="flex flex-col gap-5">
-                          {experience.map((exp) => (
-                            <div key={exp.id} className="flex gap-4">
+                          {experience.map((exp, idx) => (
+                            <div key={exp.id || idx} className="flex gap-4">
                               <div className="flex flex-col items-center w-[10px] shrink-0">
                                 <div
                                   className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5"
@@ -203,15 +203,15 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
                           Skills
                         </h3>
-                        {skillCategories.map((cat) => (
-                          <div key={cat} className="mb-3">
+                        {skillCategories.map((cat, idx) => (
+                          <div key={cat || idx} className="mb-3">
                             <div className="text-xs font-semibold text-gray-500 uppercase mb-1.5">{cat}</div>
                             {(!resume.skillsDisplayStyle || resume.skillsDisplayStyle === 'dots') && (
                               <div className="flex flex-col gap-1.5">
                                 {skills
                                   .filter((s) => s.category === cat)
-                                  .map((s) => (
-                                    <div key={s.id}>
+                                  .map((s, idx) => (
+                                    <div key={s.id || idx}>
                                       <InlineEditor as="div" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} className="text-xs text-gray-700 font-medium block" />
                                       <SkillDots level={s.level} color={themeColor} />
                                     </div>
@@ -223,7 +223,7 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                                 {skills
                                   .filter((s) => s.category === cat)
                                   .map((s, idx, arr) => (
-                                    <span key={s.id}>
+                                    <span key={s.id || idx}>
                                       <InlineEditor as="span" value={s.name} onChange={v => dispatch(updateSkill({ ...s, name: v }))} isEditable={isEditable} />
                                       {idx < arr.length - 1 ? ', ' : ''}
                                     </span>
@@ -234,9 +234,9 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                               <div className="flex flex-wrap gap-1.5">
                                 {skills
                                   .filter((s) => s.category === cat)
-                                  .map((s) => (
+                                  .map((s, idx) => (
                                     <span
-                                      key={s.id}
+                                      key={s.id || idx}
                                       className="px-1.5 py-0.5 rounded text-[10px] font-medium"
                                       style={{ background: hexToRgba(themeColor, 0.08), color: themeColor }}
                                     >
@@ -256,8 +256,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
                           Education
                         </h3>
-                        {education.map((edu) => (
-                          <div key={edu.id} className="mb-4">
+                        {education.map((edu, idx) => (
+                          <div key={edu.id || idx} className="mb-4">
                             <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} className="text-sm font-semibold text-gray-800 leading-tight block" />
                             <InlineEditor as="div" value={edu.degree} onChange={v => dispatch(updateEducation({ ...edu, degree: v }))} isEditable={isEditable} className="text-xs text-gray-600 mt-0.5 block" />
                             {edu.field && <InlineEditor as="div" value={edu.field} onChange={v => dispatch(updateEducation({ ...edu, field: v }))} isEditable={isEditable} className="text-xs text-gray-500 block" />}
@@ -281,8 +281,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         </h3>
                         <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
                         <div className="flex flex-col gap-4">
-                          {projects.map((proj) => (
-                            <div key={proj.id}>
+                          {projects.map((proj, idx) => (
+                            <div key={proj.id || idx}>
                               <div className="flex items-center gap-2">
                                 <InlineEditor as="span" value={proj.name} onChange={v => dispatch(updateProject({ ...proj, name: v }))} isEditable={isEditable} className="text-sm font-bold text-gray-800 inline-block" />
                                 {proj.liveUrl && (
@@ -326,8 +326,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: themeColor }}>
                           Certifications
                         </h3>
-                        {certifications.map((c) => (
-                          <div key={c.id} className="mb-1.5">
+                        {certifications.map((c, idx) => (
+                          <div key={c.id || idx} className="mb-1.5">
                             <InlineEditor as="div" value={c.name} onChange={v => dispatch(updateCertification({ ...c, name: v }))} isEditable={isEditable} className="text-xs font-semibold text-gray-700 leading-tight block" />
                             {c.issuer && <InlineEditor as="div" value={c.issuer} onChange={v => dispatch(updateCertification({ ...c, issuer: v }))} isEditable={isEditable} className="text-xs text-gray-500 mt-0.5 block" />}
                             {c.date && <InlineEditor as="div" value={formatDate(c.date)} onChange={v => dispatch(updateCertification({ ...c, date: v }))} isEditable={isEditable} className="text-xs text-gray-400 mt-0.5" />}
@@ -346,8 +346,8 @@ export function ModernTemplate({ resume, isEditable = false }: Props) {
                         </h3>
                         <div className="w-8 h-0.5 mb-4" style={{ background: themeColor }} />
                         <div className="flex flex-col gap-5">
-                          {customSection.items.map((item) => (
-                            <div key={item.id} className="flex gap-4">
+                          {customSection.items.map((item, idx) => (
+                            <div key={item.id || idx} className="flex gap-4">
                               <div className="flex flex-col items-center w-[10px] shrink-0">
                                 <div className="w-[10px] h-[10px] rounded-full border-2 bg-white shrink-0 mt-1.5" style={{ borderColor: themeColor }} />
                                 <div className="w-0.5 flex-1 mt-1" style={{ background: hexToRgba(themeColor, 0.25) }} />

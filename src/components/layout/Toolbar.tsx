@@ -153,8 +153,13 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const handleDownload = async () => {
     setDownloading(true);
     await new Promise((r) => setTimeout(r, 300));
+    
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const timestamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+    
     await exportPdf(resume, {
-      filename: `${resumeTitle}.pdf`,
+      filename: `${resumeTitle}_v0.1_${timestamp}.pdf`,
     });
     setDownloading(false);
   };

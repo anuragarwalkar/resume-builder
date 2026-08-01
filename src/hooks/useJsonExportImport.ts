@@ -16,7 +16,13 @@ export function useJsonExportImport() {
     
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${resume.personal.name.replace(/\s+/g, '_') || 'resume'}.json`;
+    
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const timestamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+    const baseName = resume.personal.name.replace(/\s+/g, '_') || 'resume';
+    
+    link.download = `${baseName}_v0.1_${timestamp}.json`;
     document.body.appendChild(link);
     link.click();
     trackExport('json');
