@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { setGuestResumeCreated } from '../../store/resumeSlice';
 import { HomeNavbar } from './HomeNavbar';
 import { HomeFooter } from './HomeFooter';
-import { Sparkles, FileText, Globe, LayoutTemplate, Plus, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Sparkles, FileText, Globe, LayoutTemplate, Plus, Trash2, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useResumeManager } from '../../hooks/useResumeManager';
 import { useTypewriter } from '../../hooks/useTypewriter';

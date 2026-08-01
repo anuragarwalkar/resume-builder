@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, collection, getDocs, getDocsFromServer, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocsFromServer, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
@@ -13,7 +13,7 @@ const PREFERENCES_COLLECTION = 'preferences';
  */
 export async function saveResumeById(uid: string, resumeId: string, data: ResumeData, title?: string): Promise<void> {
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
-  const cleanData = JSON.parse(JSON.stringify(data));
+  const cleanData = structuredClone(data);
   const updateData: any = { ...cleanData, updatedAt: Date.now() };
   if (title) {
       updateData.title = title;
