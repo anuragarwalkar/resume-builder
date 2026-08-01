@@ -18,6 +18,7 @@ export interface AISettingsState {
   providers: AIProviderConfig[];
   activeProviderId: string | null;
   settingsModalOpen: boolean;
+  settingsModalTab: 'general' | 'ai';
   availableModels: Record<string, string[]>;
   modelsFetching: Record<string, boolean>;
   generateModalOpen: boolean;

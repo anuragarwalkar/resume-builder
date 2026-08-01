@@ -26,7 +26,7 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
 
   const handleEnhance = async () => {
     if (!activeProvider) {
-      openSettings();
+      openSettings('ai');
       return;
     }
     

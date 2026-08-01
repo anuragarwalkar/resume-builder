@@ -10,6 +10,7 @@ const initialState: AISettingsState = {
   generateModalOpen: false,
   generateStatus: 'idle',
   generateError: null,
+  settingsModalTab: 'general',
 };
 
 export const aiSlice = createSlice({
@@ -53,8 +54,25 @@ export const aiSlice = createSlice({
       provider.isConnected = action.payload.connected;
     },
 
-    toggleSettingsModal: (state, action: PayloadAction<boolean>) => {
-      state.settingsModalOpen = action.payload;
+    toggleSettingsModal: (state, action: PayloadAction<boolean | { open: boolean; tab: 'general' | 'ai' }>) => {
+      if (typeof action.payload === 'boolean') {
+        state.settingsModalOpen = action.payload;
+        if (!action.payload) {
+          state.settingsModalTab = 'general';
+        }
+      } else {
+        state.settingsModalOpen = action.payload.open;
+        if (action.payload.tab) {
+          state.settingsModalTab = action.payload.tab;
+        }
+        if (!action.payload.open) {
+          state.settingsModalTab = 'general';
+        }
+      }
+    },
+
+    setSettingsModalTab: (state, action: PayloadAction<'general' | 'ai'>) => {
+      state.settingsModalTab = action.payload;
     },
 
     setAvailableModels: (state, action: PayloadAction<{ key: string; models: string[] }>) => {

@@ -75,7 +75,7 @@ export function useAIResumeModal() {
 
   const handleOpenSettings = useCallback(() => {
     dispatch(toggleGenerateModal(false));
-    dispatch(toggleSettingsModal(true));
+    dispatch(toggleSettingsModal({ open: true, tab: 'ai' }));
   }, [dispatch]);
 
   const handleCopyPrompt = useCallback(() => {

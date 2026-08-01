@@ -33,6 +33,8 @@ export function useAISettingsModal() {
     closeSettings,
     availableModels,
     modelsFetching,
+    settingsModalTab,
+    setSettingsTab,
   } = useAISettings();
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -191,5 +193,7 @@ export function useAISettingsModal() {
     handleRefreshModels,
     setShowApiKey,
     closeSettings,
+    settingsModalTab,
+    setSettingsTab,
   };
 }

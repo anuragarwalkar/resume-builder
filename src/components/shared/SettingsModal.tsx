@@ -19,7 +19,6 @@ import {
   Moon,
   Monitor
 } from 'lucide-react';
-import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import type { AIProvider } from '../../types/ai';
 import { useAISettingsModal } from '../../hooks/useAISettingsModal';
@@ -37,7 +36,6 @@ const PROVIDER_ICONS_SM: Record<string, React.ReactNode> = {
 };
 
 export function SettingsModal() {
-  const [activeTab, setActiveTab] = useState<'general' | 'ai'>('general');
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const {
     form,
@@ -60,6 +58,8 @@ export function SettingsModal() {
     handleRefreshModels,
     setShowApiKey,
     closeSettings,
+    settingsModalTab,
+    setSettingsTab,
   } = useAISettingsModal();
   const { restartTour } = useGuidedTour();
   const { user } = useAuth();
@@ -102,9 +102,9 @@ export function SettingsModal() {
           {/* Main Left: Tabs */}
           <div className="w-48 border-r border-[var(--border-color)] flex flex-col shrink-0 p-3 gap-1">
             <button
-              onClick={() => setActiveTab('general')}
+              onClick={() => setSettingsTab('general')}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'general'
+                settingsModalTab === 'general'
                   ? 'bg-[var(--hover-overlay)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'
               }`}
@@ -113,9 +113,9 @@ export function SettingsModal() {
               General
             </button>
             <button
-              onClick={() => setActiveTab('ai')}
+              onClick={() => setSettingsTab('ai')}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'ai'
+                settingsModalTab === 'ai'
                   ? 'bg-[var(--hover-overlay)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'
               }`}
@@ -127,7 +127,7 @@ export function SettingsModal() {
 
           {/* Main Right: Tab Content */}
           <div className="flex-1 flex min-h-0 overflow-hidden">
-            {activeTab === 'general' && (
+            {settingsModalTab === 'general' && (
               <div className="p-6 flex-1 overflow-y-auto">
                 <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-6">General Settings</h3>
                 
@@ -212,7 +212,7 @@ export function SettingsModal() {
               </div>
             )}
 
-            {activeTab === 'ai' && (
+            {settingsModalTab === 'ai' && (
               <>
                 {/* AI Models Left: Provider list */}
                 <div className="w-56 border-r border-[var(--border-color)] flex flex-col shrink-0 bg-[var(--sidebar-bg)]/50">

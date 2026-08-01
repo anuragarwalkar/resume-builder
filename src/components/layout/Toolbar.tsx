@@ -284,7 +284,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           {/* Settings & Login */}
           <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block shrink-0"></div>
           <button
-            onClick={openSettings}
+            onClick={() => openSettings()}
             disabled={isLoading}
             title="Settings"
             className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}

@@ -18,6 +18,7 @@ export function useAISettings() {
   const providers = useSelector((state: RootState) => state.ai.providers);
   const activeProviderId = useSelector((state: RootState) => state.ai.activeProviderId);
   const isModalOpen = useSelector((state: RootState) => state.ai.settingsModalOpen);
+  const settingsModalTab = useSelector((state: RootState) => state.ai.settingsModalTab);
   const availableModels = useSelector((state: RootState) => state.ai.availableModels);
   const modelsFetching = useSelector((state: RootState) => state.ai.modelsFetching);
 
@@ -77,14 +78,17 @@ export function useAISettings() {
     [dispatch]
   );
 
-  const openSettings = useCallback(() => dispatch(toggleSettingsModal(true)), [dispatch]);
+  const openSettings = useCallback((tab?: 'general' | 'ai') => dispatch(toggleSettingsModal(tab ? { open: true, tab } : true)), [dispatch]);
   const closeSettings = useCallback(() => dispatch(toggleSettingsModal(false)), [dispatch]);
+
+  const setSettingsTab = useCallback((tab: 'general' | 'ai') => dispatch({ type: 'ai/setSettingsModalTab', payload: tab }), [dispatch]);
 
   return {
     providers,
     activeProvider,
     activeProviderId,
     isModalOpen,
+    settingsModalTab,
     availableModels,
     modelsFetching,
     addProvider: handleAddProvider,
@@ -95,5 +99,6 @@ export function useAISettings() {
     fetchModels: handleFetchModels,
     openSettings,
     closeSettings,
+    setSettingsTab,
   };
 }

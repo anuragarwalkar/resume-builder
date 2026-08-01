@@ -56,7 +56,7 @@ export function HomeNavbar() {
               <>
                 <div className="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block shrink-0"></div>
                 <button
-                  onClick={openSettings}
+                  onClick={() => openSettings()}
                   title="Settings"
                   className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
                 >
