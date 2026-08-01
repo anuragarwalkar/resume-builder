@@ -2,6 +2,8 @@ import { useTheme } from './hooks/useTheme';
 import { Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
+import { UpdateToast } from './components/shared/UpdateToast';
+import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 
 const BuilderRoute = lazy(() => 
   import('./components/layout/BuilderRoute').then(module => ({ 
@@ -48,19 +50,23 @@ function LoadingFallback() {
 
 function App() {
   const { mode: themeMode, cycleTheme } = useTheme();
+  const { needRefresh, updateApp, dismissUpdate } = useServiceWorkerUpdate();
   
   useAnalyticsPageView();
 
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <Routes>
-        <Route path="/" element={<MarketingPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-        <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-        <Route path="/s/:linkId" element={<PublicResumeView />} />
-      </Routes>
-    </Suspense>
+    <>
+      <Suspense fallback={<LoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<MarketingPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+          <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+          <Route path="/s/:linkId" element={<PublicResumeView />} />
+        </Routes>
+      </Suspense>
+      <UpdateToast show={needRefresh} onUpdate={updateApp} onDismiss={dismissUpdate} />
+    </>
   );
 }
 
