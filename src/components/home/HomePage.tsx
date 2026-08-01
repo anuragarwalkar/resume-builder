@@ -44,7 +44,7 @@ export function MarketingPage() {
       <div className="flex flex-col min-h-screen bg-[var(--app-bg)] selection:bg-indigo-500/30">
         <HomeNavbar />
         <main className="flex-1 flex flex-col">
-          <DashboardSkeleton />
+          <DashboardSkeleton showTitle={false} />
         </main>
         <HomeFooter />
       </div>
@@ -68,12 +68,25 @@ export function DashboardPage() {
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+
     if (searchParams.get('login') === 'true' && !user) {
       setShowLoginModal(true);
       // Remove the parameter from the URL after reading it
       setSearchParams({});
+      return;
     }
-  }, [searchParams, user, setSearchParams]);
+
+    if (!user) {
+      import('../../services/guestProfileService').then(({ loadGuestProfile }) => {
+        loadGuestProfile().then(profile => {
+          if (!profile) {
+            setShowLoginModal(true);
+          }
+        });
+      });
+    }
+  }, [searchParams, user, authLoading, setSearchParams]);
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--app-bg)] selection:bg-indigo-500/30">
@@ -95,12 +108,21 @@ export function DashboardPage() {
   );
 }
 
-function DashboardSkeleton() {
+function DashboardSkeleton({ showTitle = true }: { showTitle?: boolean }) {
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-16 flex-1 w-full max-w-7xl mx-auto">
       <div className="mb-10">
-        <h2 className="text-3xl font-bold text-[var(--text-primary)]">Your Resumes</h2>
-        <p className="text-[var(--text-secondary)] mt-2">Manage and edit your saved resumes.</p>
+        {showTitle ? (
+          <>
+            <h2 className="text-3xl font-bold text-[var(--text-primary)]">Your Resumes</h2>
+            <p className="text-[var(--text-secondary)] mt-2">Manage and edit your saved resumes.</p>
+          </>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <div className="h-9 w-48 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-lg animate-pulse"></div>
+            <div className="h-5 w-72 bg-[var(--panel-bg)] border border-[var(--border-color)] rounded-lg animate-pulse"></div>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -370,26 +392,7 @@ function ResumeDashboard() {
 
   if (isListLoading) return <DashboardSkeleton />;
 
-  if (isListError) {
-    return (
-      <section className="px-4 sm:px-6 lg:px-8 py-16 flex-1 w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
-        <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mb-6">
-          <AlertCircle size={32} />
-        </div>
-        <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Failed to load resumes</h2>
-        <p className="text-[var(--text-secondary)] mb-6 max-w-md mx-auto">
-          We couldn't reach the server to fetch your resumes. Please check your connection and try again.
-        </p>
-        <button
-          onClick={() => refetchResumes()}
-          className="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition-all flex items-center gap-2"
-        >
-          <RefreshCw size={18} />
-          Reload Resumes
-        </button>
-      </section>
-    );
-  }
+
 
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-16 flex-1 w-full max-w-7xl mx-auto">
@@ -429,7 +432,17 @@ function ResumeDashboard() {
               </Link>
             ))}
 
-            {(user ? resumes.length < 3 : resumes.length === 0) && (
+            {isListError ? (
+              <button
+                onClick={() => refetchResumes()}
+                className="flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-red-500/30 hover:border-red-500/50 hover:bg-red-500/5 transition-all group cursor-pointer h-full min-h-[160px]"
+              >
+                <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <RefreshCw size={24} className="text-red-500 group-hover:text-red-400 transition-colors" />
+                </div>
+                <span className="font-semibold text-red-500 group-hover:text-red-400 text-center">Failed to load.<br/>Click to reload</span>
+              </button>
+            ) : (user ? resumes.length < 3 : resumes.length === 0) && (
               <button
                 onClick={handleCreate}
                 className="flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-indigo-500/50 hover:bg-[var(--panel-bg)] transition-all group cursor-pointer h-full min-h-[160px]"

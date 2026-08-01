@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, collection, getDocs, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, getDocsFromServer, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
@@ -55,7 +55,8 @@ export async function loadResumeById(uid: string, resumeId: string): Promise<Res
  */
 export async function listResumes(uid: string): Promise<ResumeMeta[]> {
   const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
-  const snap = await getDocs(colRef);
+  // Use getDocsFromServer to ensure we catch network failures instead of silently returning empty cache
+  const snap = await getDocsFromServer(colRef);
   const resumes: ResumeMeta[] = [];
   snap.forEach(doc => {
     const data = doc.data();

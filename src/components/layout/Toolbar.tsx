@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileEdit,
   Eye,
@@ -329,7 +330,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
         currentLink={resume.publicLink}
         onRemoveLink={handleRemoveLink}
       />
-      {isModalOpen && (
+      {isModalOpen && createPortal(
         <Suspense
           fallback={
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -338,12 +339,14 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           }
         >
           <SettingsModal />
-        </Suspense>
+        </Suspense>,
+        document.body
       )}
-      {generateModalOpen && (
+      {generateModalOpen && createPortal(
         <Suspense fallback={null}>
           <AIResumeModal />
-        </Suspense>
+        </Suspense>,
+        document.body
       )}
     </header>
   );
