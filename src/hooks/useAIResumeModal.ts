@@ -55,6 +55,7 @@ export function useAIResumeModal() {
       mergedData.personal = {
         ...currentPersonal,
         summary: genPersonal.summary || currentPersonal.summary || '',
+        title: genPersonal.title || currentPersonal.title || '',
       };
 
       dispatch(loadResumeData(mergedData));
@@ -95,6 +96,7 @@ export function useAIResumeModal() {
       mergedData.personal = {
         ...currentPersonal,
         summary: genPersonal.summary || currentPersonal.summary || '',
+        title: genPersonal.title || currentPersonal.title || '',
       };
 
       dispatch(loadResumeData(mergedData));
