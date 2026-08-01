@@ -17,6 +17,7 @@ import type { ResumeMeta } from '../types/resumeManager';
 export const resumeApi = createApi({
   reducerPath: 'resumeApi',
   baseQuery: fakeBaseQuery(),
+  tagTypes: ['Resumes', 'Resume'],
   endpoints: (builder) => ({
     getResumeById: builder.query<ResumeData | null, { uid: string, resumeId: string }>({
       queryFn: async ({ uid, resumeId }) => {
@@ -87,6 +88,7 @@ export const resumeApi = createApi({
           return { error: { message: error.message } };
         }
       },
+      providesTags: ['Resumes'],
     }),
     createResume: builder.mutation<string, { uid: string, title?: string }>({
       queryFn: async ({ uid, title }) => {
@@ -96,7 +98,8 @@ export const resumeApi = createApi({
         } catch (error: any) {
           return { error: { message: error.message } };
         }
-      }
+      },
+      invalidatesTags: ['Resumes'],
     }),
     renameResume: builder.mutation<void, { uid: string, resumeId: string, title: string }>({
       queryFn: async ({ uid, resumeId, title }) => {
@@ -106,7 +109,8 @@ export const resumeApi = createApi({
         } catch (error: any) {
           return { error: { message: error.message } };
         }
-      }
+      },
+      invalidatesTags: ['Resumes'],
     }),
     deleteResume: builder.mutation<void, { uid: string, resumeId: string }>({
       queryFn: async ({ uid, resumeId }) => {
@@ -116,7 +120,8 @@ export const resumeApi = createApi({
         } catch (error: any) {
           return { error: { message: error.message } };
         }
-      }
+      },
+      invalidatesTags: ['Resumes'],
     }),
   }),
 });

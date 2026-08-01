@@ -90,16 +90,28 @@ export function ResumeSwitcher() {
                     
                     <div className="flex flex-col flex-1 min-w-0">
                       {isEditing ? (
-                        <input 
-                          type="text"
-                          value={editTitle}
-                          onChange={e => setEditTitle(e.target.value)}
-                          onBlur={submitRename}
-                          onKeyDown={handleRenameKeyDown}
-                          autoFocus
-                          onClick={e => e.stopPropagation()}
-                          className="w-full bg-[var(--content-bg)] border border-indigo-500 rounded px-1.5 py-0.5 text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-indigo-500/50"
-                        />
+                        <div className="flex items-center gap-1">
+                          <input 
+                            type="text"
+                            value={editTitle}
+                            onChange={e => setEditTitle(e.target.value)}
+                            onBlur={submitRename}
+                            onKeyDown={handleRenameKeyDown}
+                            autoFocus
+                            onClick={e => e.stopPropagation()}
+                            className="w-full bg-[var(--content-bg)] border border-indigo-500 rounded px-1.5 py-0.5 text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-indigo-500/50"
+                          />
+                          <button
+                            onMouseDown={(e) => {
+                              e.preventDefault(); // Prevent onBlur from firing before onClick
+                              submitRename();
+                            }}
+                            className="p-1 rounded bg-indigo-500 hover:bg-indigo-600 text-white shrink-0 shadow-sm transition-colors"
+                            title="Save name"
+                          >
+                            <Check size={14} />
+                          </button>
+                        </div>
                       ) : (
                         <div className="flex items-center gap-2">
                             <span className={`text-sm font-medium truncate ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
