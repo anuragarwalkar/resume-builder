@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Input, Textarea, Button, Divider } from '../FormControls';
-import { Search } from 'lucide-react';
 
 describe('FormControls', () => {
   describe('Input', () => {

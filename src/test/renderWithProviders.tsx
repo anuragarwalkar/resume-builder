@@ -1,11 +1,10 @@
-import React, { PropsWithChildren } from 'react';
+import React, { type PropsWithChildren } from 'react';
 import { render } from '@testing-library/react';
 import type { RenderOptions } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
 import type { PreloadedStateShapeFromReducersMapObject } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
-import type { User } from 'firebase/auth';
 
 // As a basic setup we need to import our reducers
 import resumeReducer from '../store/resumeSlice';
@@ -56,7 +55,7 @@ export function renderWithProviders(
     ...renderOptions
   }: ExtendedRenderOptions = {}
 ) {
-  function Wrapper({ children }: PropsWithChildren<{}>): JSX.Element {
+  function Wrapper({ children }: PropsWithChildren<{}>): React.ReactElement {
     return (
       <Provider store={store}>
         <MemoryRouter initialEntries={[route]}>

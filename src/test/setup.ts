@@ -40,7 +40,7 @@ vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'test-project-id');
 vi.mock('firebase/auth', async () => {
   return {
     getAuth: vi.fn(),
-    onAuthStateChanged: vi.fn((auth, cb) => {
+    onAuthStateChanged: vi.fn((_auth, _cb) => {
       // call with no user initially or whatever default is needed
       // returning a dummy unsubscribe function
       return () => {};

@@ -93,7 +93,7 @@ export async function e2eRenameResume(_uid: string, resumeId: string, newTitle: 
   saveMockDB(db);
 }
 
-export async function e2eDeleteResumeById(uid: string, resumeId: string): Promise<void> {
+export async function e2eDeleteResumeById(_uid: string, resumeId: string): Promise<void> {
   const db = getMockDB();
   const item = db.resumes[resumeId];
   if (!item) return;
