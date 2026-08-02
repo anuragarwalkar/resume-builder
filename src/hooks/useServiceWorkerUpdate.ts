@@ -7,7 +7,7 @@ const UPDATE_INTERVAL = 60 * 60 * 1000;
 export function useServiceWorkerUpdate() {
   const [needRefresh, setNeedRefresh] = useState(false);
 
-  useRegisterSW({
+  const { updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_swUrl, r) {
       if (r) {
         // Run update check periodically
@@ -41,9 +41,10 @@ export function useServiceWorkerUpdate() {
   }, []);
 
   const updateApp = useCallback(() => {
-    // In autoUpdate mode, the SW is already updated. We just need to reload.
-    window.location.reload();
-  }, []);
+    // In autoUpdate mode, the SW is already updated.
+    // Use the plugin's updateServiceWorker(true) which safely reloads the page.
+    updateServiceWorker(true);
+  }, [updateServiceWorker]);
 
   const dismissUpdate = useCallback(() => {
     setNeedRefresh(false);
