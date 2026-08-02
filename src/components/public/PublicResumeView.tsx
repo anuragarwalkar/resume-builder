@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
-import { Download, FileText, Globe, AlertCircle, Sun, Moon, Monitor } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { Download, FileText, Globe, AlertCircle, Sun, Moon, Monitor, Sparkles } from 'lucide-react';
 import { trackPublicView } from '../../services/analyticsService';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
@@ -13,6 +13,8 @@ import type { ThemeMode } from '../../hooks/useTheme';
 import { useZoom } from '../../hooks/useZoom';
 import { ZoomControls } from '../shared/ZoomControls';
 import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
+import { CreateYourOwnBanner } from './CreateYourOwnBanner';
+import { useCreateYourOwnBanner } from '../../hooks/useCreateYourOwnBanner';
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
@@ -30,6 +32,9 @@ export function PublicResumeView() {
   const [viewMode, setViewMode] = useState<'resume' | 'portfolio'>('resume');
   const { linkId } = useParams<{ linkId: string }>();
   const location = useLocation();
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const { isVisible, dismiss } = useCreateYourOwnBanner();
   const { data: resume, isLoading, isError } = useGetPublicResumeQuery(linkId || '', {
     skip: !linkId,
   });
@@ -48,7 +53,7 @@ export function PublicResumeView() {
       }
     }
   }, [resume?.updatedAt, location.search]);
-  
+
   const { exportPdf } = usePdfExport();
   const [downloading, setDownloading] = useState(false);
   const { mode: themeMode, cycleTheme } = useTheme();
@@ -58,6 +63,24 @@ export function PublicResumeView() {
       trackPublicView(linkId);
     }
   }, [linkId]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsAtBottom(entry.isIntersecting);
+      },
+      { root: null, threshold: 0 }
+    );
+
+    const currentRef = bottomRef.current;
+    if (currentRef) {
+      observer.observe(currentRef);
+    }
+
+    return () => {
+      if (currentRef) observer.unobserve(currentRef);
+    };
+  }, [viewMode, resume]);
 
   const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 
@@ -114,34 +137,30 @@ export function PublicResumeView() {
 
         <nav className="flex items-center justify-center w-1/3">
           <div className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
-          <button
-            onClick={() => setViewMode('resume')}
-            disabled={isLoading}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
-              isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-            } ${
-              viewMode === 'resume'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
-            }`}
-          >
-            <FileText size={14} />
-            <span className="hidden sm:inline">Resume</span>
-          </button>
-          <button
-            onClick={() => setViewMode('portfolio')}
-            disabled={isLoading}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
-              isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-            } ${
-              viewMode === 'portfolio'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
-            }`}
-          >
-            <Globe size={14} />
-            <span className="hidden sm:inline">Portfolio</span>
-          </button>
+            <button
+              onClick={() => setViewMode('resume')}
+              disabled={isLoading}
+              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                } ${viewMode === 'resume'
+                  ? 'bg-indigo-600 text-white shadow'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
+                }`}
+            >
+              <FileText size={14} />
+              <span className="hidden sm:inline">Resume</span>
+            </button>
+            <button
+              onClick={() => setViewMode('portfolio')}
+              disabled={isLoading}
+              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                } ${viewMode === 'portfolio'
+                  ? 'bg-indigo-600 text-white shadow'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
+                }`}
+            >
+              <Globe size={14} />
+              <span className="hidden sm:inline">Portfolio</span>
+            </button>
           </div>
         </nav>
 
@@ -154,6 +173,15 @@ export function PublicResumeView() {
           >
             {THEME_ICONS[themeMode]}
           </button>
+
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all shrink-0"
+            title="Create your own"
+          >
+            <Sparkles size={13} className="text-indigo-400" />
+            <span className="hidden sm:inline">Create your own</span>
+          </Link>
 
           {viewMode === 'resume' && (
             <button
@@ -183,6 +211,7 @@ export function PublicResumeView() {
               <div className="fixed bottom-6 right-6 z-50">
                 <ZoomControls zoom={zoom} setZoom={setZoom} autoScale={autoScale} className="bg-[var(--panel-bg)] shadow-xl" />
               </div>
+              <div ref={bottomRef} className={`${isVisible ? 'h-40' : 'h-4'} w-full transition-all duration-300`} />
             </div>
           )
         ) : (
@@ -191,10 +220,12 @@ export function PublicResumeView() {
           ) : (
             <div className="flex-1 overflow-y-auto w-full">
               {resume && <PortfolioView resume={resume} />}
+              <div ref={bottomRef} className={`${isVisible ? 'h-40' : 'h-4'} w-full transition-all duration-300`} />
             </div>
           )
         )}
       </main>
+      {isVisible && !isLoading && !isError && resume && <CreateYourOwnBanner isAtBottom={isAtBottom} onDismiss={dismiss} />}
       <AppFooter />
     </div>
   );
