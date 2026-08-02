@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { ResumeData } from '../../types/resume';
 import { ModernTemplate } from './templates/ModernTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
 import { MinimalTemplate } from './templates/MinimalTemplate';
+import { useResumePreview } from '../../hooks/useResumePreview';
 
 interface Props {
   resume: ResumeData;
@@ -10,23 +10,7 @@ interface Props {
 }
 
 export function ResumePreview({ resume, isEditable = false }: Props) {
-  const scale = resume.fontSize === 'small' ? 0.9 : resume.fontSize === 'large' ? 1.1 : 1;
-  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (resume.showQrCode !== false && resume.publicLink) {
-      const url = `https://zapcv.web.app/s/${resume.publicLink}`;
-      import('qrcode').then(({ default: QRCode }) => {
-        QRCode.toDataURL(url, {
-          width: 120,
-          margin: 0,
-          color: { dark: '#000000', light: '#ffffff' }
-        }).then(setQrCodeUrl).catch(console.error);
-      }).catch(console.error);
-    } else {
-      setQrCodeUrl(null);
-    }
-  }, [resume.showQrCode, resume.publicLink]);
+  const { scale, qrCodeUrl } = useResumePreview(resume);
 
   return (
     <div

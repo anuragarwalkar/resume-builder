@@ -207,6 +207,7 @@ export async function generateResume(
 }
 
 import type { ATSResult } from '../types/ats';
+import { cleanResumeData } from './atsFormatter';
 
 export async function* streamATSReview(
   config: AIProviderConfig,
@@ -214,36 +215,6 @@ export async function* streamATSReview(
   offlineResult: ATSResult
 ): AsyncGenerator<string> {
   const model = await createChatModel(config);
-  
-  // Recursively clean HTML tags and entities from the resume object
-  // since the PDF export strips HTML, ATS will only see raw text.
-  const cleanResumeData = (data: any): any => {
-    if (typeof data === 'string') {
-      try {
-        // Replace non-breaking spaces with standard spaces before parsing
-        let cleanedHtml = data.replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ');
-        // Add newlines before list items and after block elements so they don't concatenate
-        cleanedHtml = cleanedHtml.replace(/<br\s*\/?>/gi, '\n');
-        cleanedHtml = cleanedHtml.replace(/<li>/gi, '\n• ');
-        cleanedHtml = cleanedHtml.replace(/<\/p>|<\/div>|<\/h[1-6]>/gi, '\n\n');
-        
-        const doc = new DOMParser().parseFromString(cleanedHtml, 'text/html');
-        return (doc.body.textContent || '').trim().replace(/\n{3,}/g, '\n\n');
-      } catch {
-        return data.replace(/<[^>]*>?/gm, ' ').replace(/\u00A0/g, ' ').trim();
-      }
-    }
-    if (Array.isArray(data)) return data.map(cleanResumeData);
-    if (typeof data === 'object' && data !== null) {
-      const cleaned: Record<string, any> = {};
-      for (const [k, v] of Object.entries(data)) {
-        cleaned[k] = cleanResumeData(v);
-      }
-      return cleaned;
-    }
-    return data;
-  };
-
   const cleanResume = cleanResumeData(resume);
 
   const prompt = `

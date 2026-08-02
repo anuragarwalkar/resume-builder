@@ -15,7 +15,7 @@ import { trackATSAnalysis } from '../services/analyticsService';
 export function useATSAnalyzer() {
   const dispatch = useDispatch();
   const resume = useSelector((state: RootState) => state.resume.data);
-  const { result, status, error, streamedText, useAIReview } = useSelector(
+  const { result, status, error, streamedText, useAIReview, viewMode } = useSelector(
     (state: RootState) => state.ats
   );
   const activeProviderId = useSelector((state: RootState) => state.ai.activeProviderId);
@@ -104,6 +104,7 @@ export function useATSAnalyzer() {
     streamedText,
     sectionAIAnalysis,
     useAIReview,
+    viewMode,
     hasAIProvider,
     sectionIssueMap,
     runAnalysis,

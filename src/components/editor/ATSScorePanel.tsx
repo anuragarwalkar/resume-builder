@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
+import { ATSViewToggle } from '../preview/ATSViewToggle';
+import { ATSTextView } from '../preview/ATSTextView';
 import type { ATSIssue, ATSSectionScore } from '../../types/ats';
 
 const SEVERITY_ICONS = {
@@ -56,7 +58,6 @@ function SectionScoreCard({
   status: 'idle' | 'analyzing' | 'streaming' | 'done' | 'error';
 }) {
   const hasIssues = sectionScore.issues.length > 0;
-  // Expand if there are issues, or if we have AI analysis coming in
   const [expanded, setExpanded] = useState(hasIssues || !!aiAnalysis);
   
   return (
@@ -114,7 +115,6 @@ function SectionScoreCard({
                 </div>
               )}
 
-              {/* Section-specific AI Analysis */}
               {(aiAnalysis || status === 'streaming') && (
                 <div className="mt-4 pt-4 border-t border-[var(--border-color)]">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2 flex items-center gap-2">
@@ -146,15 +146,17 @@ export function ATSScorePanel() {
     error, 
     streamedText,
     sectionAIAnalysis,
-    useAIReview, 
+    useAIReview,
+    viewMode,
     hasAIProvider, 
     runAnalysis, 
     toggleAIReview 
   } = useATSAnalyzer();
+  const isATS = viewMode === 'ats';
 
   return (
     <div className="flex flex-col h-full">
-      <div className="mb-6 flex justify-between items-center">
+      <div className="mb-4 flex justify-between items-center">
         <div>
           <h2 className="text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
             <ScanSearch size={20} className="text-indigo-500" />
@@ -178,7 +180,11 @@ export function ATSScorePanel() {
         </button>
       </div>
 
-      {hasAIProvider && (
+      <ATSViewToggle />
+
+      {isATS && <ATSTextView />}
+
+      {!isATS && hasAIProvider && (
         <div className="mb-6 bg-[var(--editor-bg)] border border-indigo-500/30 rounded-xl p-4 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-indigo-500 flex items-center gap-2">
@@ -203,14 +209,14 @@ export function ATSScorePanel() {
         </div>
       )}
 
-      {error && (
+      {!isATS && error && (
         <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-300 flex items-start gap-2">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           {error}
         </div>
       )}
 
-      {status === 'idle' && !result && !error && (
+      {!isATS && status === 'idle' && !result && !error && (
         <div className="flex-1 flex flex-col items-center justify-center text-center opacity-50">
           <ScanSearch size={48} className="mb-4" />
           <p className="text-sm font-medium">Ready to scan your resume</p>
@@ -218,9 +224,8 @@ export function ATSScorePanel() {
         </div>
       )}
 
-      {result && (
+      {!isATS && result && (
         <div className="flex-1 overflow-y-auto pr-1 -mr-1">
-          {/* Score Header */}
           <div className="flex items-center gap-6 mb-8 bg-[var(--editor-bg)] p-6 rounded-2xl border border-[var(--border-color)]">
             <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
@@ -259,7 +264,6 @@ export function ATSScorePanel() {
             </div>
           </div>
 
-          {/* AI Streamed Review (if active) */}
           {(status === 'streaming' || (status === 'done' && streamedText)) && (
             <div className="mb-8">
               <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3 flex items-center gap-2">
@@ -282,7 +286,6 @@ export function ATSScorePanel() {
             </div>
           )}
 
-          {/* Section Breakdown */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3">
               Section Breakdown

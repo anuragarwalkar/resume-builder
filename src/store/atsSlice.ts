@@ -7,6 +7,7 @@ interface ATSState {
   error: string | null;
   streamedText: string;
   useAIReview: boolean;
+  viewMode: 'analysis' | 'ats';
 }
 
 const initialState: ATSState = {
@@ -15,6 +16,7 @@ const initialState: ATSState = {
   error: null,
   streamedText: '',
   useAIReview: false,
+  viewMode: 'analysis',
 };
 
 export const atsSlice = createSlice({
@@ -39,6 +41,9 @@ export const atsSlice = createSlice({
     toggleAIReview: (state, action: PayloadAction<boolean>) => {
       state.useAIReview = action.payload;
     },
+    setATSViewMode: (state, action: PayloadAction<'analysis' | 'ats'>) => {
+      state.viewMode = action.payload;
+    },
   },
 });
 
@@ -49,6 +54,7 @@ export const {
   appendStreamText,
   resetStream,
   toggleAIReview,
+  setATSViewMode,
 } = atsSlice.actions;
 
 export default atsSlice.reducer;
