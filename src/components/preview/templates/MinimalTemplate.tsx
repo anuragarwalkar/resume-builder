@@ -92,7 +92,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                 </h3>
                 <div className="flex flex-col gap-5">
                   {experience.map((exp, idx) => (
-                    <div key={exp.id || idx} className="grid grid-cols-[1fr_3fr] gap-6 items-start">
+                    <div key={exp.id || idx} className="grid grid-cols-[1fr_auto] gap-6 items-start">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={exp.role} onChange={v => dispatch(updateExperience({ ...exp, role: v }))} isEditable={isEditable} />
@@ -139,7 +139,7 @@ export function MinimalTemplate({ resume, isEditable = false }: Props) {
                 </h3>
                 <div className="flex flex-col gap-3">
                   {education.map((edu, idx) => (
-                    <div key={edu.id || idx} className="grid grid-cols-[1fr_3fr] gap-6 items-start">
+                    <div key={edu.id || idx} className="grid grid-cols-[1fr_auto] gap-6 items-start">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-800">
                           <InlineEditor as="div" value={edu.institution} onChange={v => dispatch(updateEducation({ ...edu, institution: v }))} isEditable={isEditable} />
