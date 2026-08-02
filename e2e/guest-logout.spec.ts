@@ -1,0 +1,31 @@
+import { test, expect } from './fixtures/test-fixtures';
+import { SEL } from './helpers/selectors';
+
+test.describe('Guest Logout', () => {
+  test('clearing data and exiting', async ({ guestPage }) => {
+    // Create new resume
+    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
+    await guestPage.waitForURL('**/edit/default');
+    
+    // Open user menu
+    await guestPage.locator(SEL.USER_MENU_BTN).click();
+    
+    // Handle the confirmation dialog
+    guestPage.once('dialog', dialog => dialog.accept());
+    
+    // Click clear data
+    await guestPage.locator(SEL.CLEAR_DATA_BTN).click();
+    
+    // Wait for redirect to marketing page
+    await guestPage.waitForURL('/');
+    
+    // Verify GET STARTED is visible
+    await expect(guestPage.locator(SEL.GET_STARTED_BTN)).toBeVisible();
+    
+    // Try to go back to dashboard directly
+    await guestPage.goto('/dashboard');
+    
+    // Verify login modal appears because data is cleared
+    await expect(guestPage.locator(SEL.SKIP_LOGIN_BTN)).toBeVisible();
+  });
+});

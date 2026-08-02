@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Playwright
+e2e-results/
+playwright-report/
+test-results/
+
 # Environment secrets
 .env
 .env.local
