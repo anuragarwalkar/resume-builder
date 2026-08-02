@@ -27,12 +27,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg'],
-      workbox: {
-        clientsClaim: true,
-        skipWaiting: true,
-      },
       manifest: {
         name: 'zapCV - Resume Builder',
         short_name: 'zapCV',

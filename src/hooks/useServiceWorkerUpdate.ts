@@ -5,9 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 const UPDATE_INTERVAL = 60 * 60 * 1000;
 
 export function useServiceWorkerUpdate() {
-  const [needRefresh, setNeedRefresh] = useState(false);
-
-  const { updateServiceWorker } = useRegisterSW({
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
     onRegisteredSW(_swUrl, r) {
       if (r) {
         // Run update check periodically
@@ -27,28 +28,13 @@ export function useServiceWorkerUpdate() {
     },
   });
 
-  useEffect(() => {
-    // When the service worker updates in the background (autoUpdate),
-    // this event fires. We then show the toast to the user to reload the page.
-    const handleControllerChange = () => {
-      setNeedRefresh(true);
-    };
-
-    navigator.serviceWorker?.addEventListener('controllerchange', handleControllerChange);
-    return () => {
-      navigator.serviceWorker?.removeEventListener('controllerchange', handleControllerChange);
-    };
-  }, []);
-
   const updateApp = useCallback(() => {
-    // In autoUpdate mode, the SW is already updated.
-    // Use the plugin's updateServiceWorker(true) which safely reloads the page.
     updateServiceWorker(true);
   }, [updateServiceWorker]);
 
   const dismissUpdate = useCallback(() => {
     setNeedRefresh(false);
-  }, []);
+  }, [setNeedRefresh]);
 
   return {
     needRefresh,
