@@ -302,6 +302,7 @@ export function Input({ label, className = '', ...props }: InputProps) {
         </label>
       )}
       <input
+        aria-label={props['aria-label'] || label}
         {...props}
         className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-3 md:py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all ${className}`}
       />
@@ -352,6 +353,7 @@ export function Textarea({ label, className = '', ...props }: TextareaProps) {
         </label>
       )}
       <textarea
+        aria-label={props['aria-label'] || label}
         {...props}
         className={`w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-3 md:py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none ${className}`}
       />

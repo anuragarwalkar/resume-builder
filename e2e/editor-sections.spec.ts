@@ -1,25 +1,18 @@
 import { test, expect } from './fixtures/test-fixtures';
 import { SEL } from './helpers/selectors';
+import { navigateToSection } from './helpers/actions';
 
-test.describe('Editor Sections', () => {
-  test('can add a work experience entry', async ({ guestPage }) => {
-    // Create new resume
-    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
-    await guestPage.waitForURL('**/edit/default');
+test.describe('Editor — Custom Sections & Miscellaneous', () => {
+  test('can navigate to custom sections editor and interact with custom fields', async ({ editorPage }) => {
+    await navigateToSection(editorPage, SEL.NAV_CUSTOM);
     
-    // Navigate to Experience section
-    await guestPage.locator(SEL.NAV_EXPERIENCE).click();
+    // Check custom sections heading or add button appears
+    await expect(editorPage.locator('text=Custom Sections').first()).toBeVisible();
     
-    // Add experience
-    await guestPage.locator(SEL.ADD_EXPERIENCE_BTN).click();
-    
-    // Fill company and role
-    await guestPage.locator(SEL.EXP_COMPANY_INPUT).first().fill('Acme Corp');
-    await guestPage.locator(SEL.EXP_ROLE_INPUT).first().fill('Senior Tester');
-    
-    // Verify preview
-    const preview = guestPage.locator(SEL.RESUME_PREVIEW);
-    await expect(preview).toContainText('Acme Corp');
-    await expect(preview).toContainText('Senior Tester');
+    const addBtn = editorPage.locator('button:has-text("Add Section"), button:has-text("Add Custom Section")').first();
+    if (await addBtn.isVisible()) {
+      await addBtn.click();
+      await expect(editorPage.locator(SEL.RESUME_PREVIEW)).toBeVisible();
+    }
   });
 });

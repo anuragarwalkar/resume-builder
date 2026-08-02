@@ -3,6 +3,7 @@ import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
 import { defaultResume } from '../data/defaultResume';
+import * as e2e from '../services/e2eMockService';
 
 const COLLECTION = 'users';
 const RESUMES_COLLECTION = 'resumes';
@@ -12,6 +13,7 @@ const PREFERENCES_COLLECTION = 'preferences';
  * Save the entire resume JSON to Firestore at `users/{uid}/resumes/{resumeId}`.
  */
 export async function saveResumeById(uid: string, resumeId: string, data: ResumeData, title?: string): Promise<void> {
+  if (e2e.isE2EMode()) return e2e.e2eSaveResumeById(uid, resumeId, data, title);
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   // Use JSON stringify/parse to deeply remove any undefined values which Firestore rejects
   const cleanData = JSON.parse(JSON.stringify(data));
@@ -26,6 +28,7 @@ export async function saveResumeById(uid: string, resumeId: string, data: Resume
  * Load the resume JSON from Firestore by resumeId.
  */
 export async function loadResumeById(uid: string, resumeId: string): Promise<ResumeData | null> {
+  if (e2e.isE2EMode()) return e2e.e2eLoadResumeById(uid, resumeId);
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const snap = await getDoc(ref);
   if (!snap.exists()) return null;
@@ -60,6 +63,7 @@ export async function loadResumeById(uid: string, resumeId: string): Promise<Res
  * List all resumes for a user.
  */
 export async function listResumes(uid: string): Promise<ResumeMeta[]> {
+  if (e2e.isE2EMode()) return e2e.e2eListResumes(uid);
   const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
   // Use getDocsFromServer to ensure we catch network failures instead of silently returning empty cache
   const snap = await getDocsFromServer(colRef);
@@ -81,6 +85,7 @@ export async function listResumes(uid: string): Promise<ResumeMeta[]> {
  * Create a new resume.
  */
 export async function createNewResume(uid: string, title: string = 'Untitled Resume'): Promise<string> {
+  if (e2e.isE2EMode()) return e2e.e2eCreateNewResume(uid, title);
   const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
   const newDocRef = doc(colRef);
   const now = Date.now();
@@ -98,6 +103,7 @@ export async function createNewResume(uid: string, title: string = 'Untitled Res
  * Rename a resume.
  */
 export async function renameResume(uid: string, resumeId: string, newTitle: string): Promise<void> {
+  if (e2e.isE2EMode()) return e2e.e2eRenameResume(uid, resumeId, newTitle);
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   await setDoc(ref, { title: newTitle, updatedAt: Date.now() }, { merge: true });
 }
@@ -106,6 +112,7 @@ export async function renameResume(uid: string, resumeId: string, newTitle: stri
  * Delete a resume and its associated public link if one exists.
  */
 export async function deleteResumeById(uid: string, resumeId: string): Promise<void> {
+  if (e2e.isE2EMode()) return e2e.e2eDeleteResumeById(uid, resumeId);
   const ref = doc(db, COLLECTION, uid, RESUMES_COLLECTION, resumeId);
   const snap = await getDoc(ref);
   
@@ -143,6 +150,7 @@ export async function deleteResumeById(uid: string, resumeId: string): Promise<v
  * Check if a public link is available
  */
 export async function checkLinkAvailability(linkId: string): Promise<boolean> {
+  if (e2e.isE2EMode()) return e2e.e2eCheckLinkAvailability(linkId);
   const linkRef = doc(db, 'public_links', linkId);
   const snap = await getDoc(linkRef);
   return !snap.exists();
@@ -152,6 +160,7 @@ export async function checkLinkAvailability(linkId: string): Promise<boolean> {
  * Create a public link for a user's resume
  */
 export async function createPublicLink(uid: string, resumeId: string, customLinkId: string): Promise<string> {
+  if (e2e.isE2EMode()) return e2e.e2eCreatePublicLink(uid, resumeId, customLinkId);
   if (!customLinkId) {
     throw new Error('Link ID is required');
   }
@@ -182,6 +191,7 @@ export async function createPublicLink(uid: string, resumeId: string, customLink
 }
 
 export async function removePublicLink(uid: string, resumeId: string, currentLinkId: string): Promise<void> {
+  if (e2e.isE2EMode()) return e2e.e2eRemovePublicLink(uid, resumeId, currentLinkId);
   // 1. Check if the public link actually belongs to this resume before deleting
   const linkRef = doc(db, 'public_links', currentLinkId);
   const linkSnap = await getDoc(linkRef);
@@ -204,6 +214,7 @@ export async function removePublicLink(uid: string, resumeId: string, currentLin
  * Load a resume via a public link ID
  */
 export async function loadResumeByPublicLink(linkId: string): Promise<ResumeData | null> {
+  if (e2e.isE2EMode()) return e2e.e2eLoadResumeByPublicLink(linkId);
   // 1. Find the uid and resumeId from the public_links collection
   const linkRef = doc(db, 'public_links', linkId);
   const linkSnap = await getDoc(linkRef);
@@ -232,6 +243,7 @@ export async function loadResumeByPublicLink(linkId: string): Promise<ResumeData
  * Save user preferences
  */
 export async function saveUserPreferences(uid: string, prefs: Record<string, any>): Promise<void> {
+  if (e2e.isE2EMode()) return e2e.e2eSaveUserPreferences(uid, prefs);
   const ref = doc(db, COLLECTION, uid, PREFERENCES_COLLECTION, 'general');
   await setDoc(ref, { ...prefs, updatedAt: Date.now() }, { merge: true });
 }
@@ -240,6 +252,7 @@ export async function saveUserPreferences(uid: string, prefs: Record<string, any
  * Load user preferences
  */
 export async function loadUserPreferences(uid: string): Promise<Record<string, any> | null> {
+  if (e2e.isE2EMode()) return e2e.e2eLoadUserPreferences(uid);
   const ref = doc(db, COLLECTION, uid, PREFERENCES_COLLECTION, 'general');
   const snap = await getDoc(ref);
   if (!snap.exists()) return null;

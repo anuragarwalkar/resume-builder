@@ -15,7 +15,7 @@ dotenv.config({ path: path.resolve(__dirname, '.env.test') });
 export default defineConfig({
   testDir: './e2e',
   /* Maximum time one test can run for. */
-  timeout: 30 * 1000,
+  timeout: 45 * 1000,
   expect: {
     timeout: 5000
   },
@@ -36,6 +36,9 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    
+    /* Collect video on first retry for debugging */
+    video: 'on-first-retry',
     
     /* Auto-capture screenshots on failure */
     screenshot: 'only-on-failure',

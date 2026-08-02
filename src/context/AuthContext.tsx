@@ -10,6 +10,8 @@ import { auth, googleProvider } from '../firebase/firebaseConfig';
 import { trackAuth, setAnalyticsUserId, setGuestUserProperties } from '../services/analyticsService';
 import { loadGuestProfile } from '../services/guestProfileService';
 
+import { isE2EMode, getE2EMockUser } from '../services/e2eMockService';
+
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
@@ -25,6 +27,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (isE2EMode()) {
+      const mockUser = getE2EMockUser();
+      setUser(mockUser);
+      setLoading(false);
+      setAnalyticsUserId(mockUser ? mockUser.uid : null);
+      return () => {};
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);

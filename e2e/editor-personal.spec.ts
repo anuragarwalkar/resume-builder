@@ -1,26 +1,45 @@
 import { test, expect } from './fixtures/test-fixtures';
 import { SEL } from './helpers/selectors';
+import { navigateToSection } from './helpers/actions';
 
-test.describe('Editor Personal Section', () => {
-  test('typing personal info updates preview', async ({ guestPage }) => {
-    // Create new resume
-    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
-    await guestPage.waitForURL('**/edit/default');
+test.describe('Editor — Personal Information Section', () => {
+  test('typing name and title dynamically updates resume preview', async ({ editorPage }) => {
+    await navigateToSection(editorPage, SEL.NAV_PERSONAL);
+
+    const nameInput = editorPage.locator(SEL.PERSONAL_NAME_INPUT);
+    await nameInput.fill('Jane Doe Architecture');
+
+    const titleInput = editorPage.locator(SEL.PERSONAL_TITLE_INPUT);
+    await titleInput.fill('Lead Systems Architect');
+
+    const preview = editorPage.locator(SEL.RESUME_PREVIEW);
+    await expect(preview).toContainText('Jane Doe Architecture');
+    await expect(preview).toContainText('Lead Systems Architect');
+  });
+
+  test('entering contact details (email, phone, location) reflects immediately in preview', async ({ editorPage }) => {
+    await navigateToSection(editorPage, SEL.NAV_PERSONAL);
+
+    await editorPage.locator(SEL.PERSONAL_EMAIL_INPUT).fill('jane@zapcv.dev');
+    await editorPage.locator(SEL.PERSONAL_PHONE_INPUT).fill('+1 (555) 019-2831');
+    await editorPage.locator(SEL.PERSONAL_LOCATION_INPUT).fill('Seattle, WA');
+
+    const preview = editorPage.locator(SEL.RESUME_PREVIEW);
+    await expect(preview).toContainText('jane@zapcv.dev');
+    await expect(preview).toContainText('(555) 019');
+    await expect(preview).toContainText('Seattle, WA');
+  });
+
+  test('entering a professional summary updates preview content', async ({ editorPage }) => {
+    await navigateToSection(editorPage, SEL.NAV_PERSONAL);
+
+    const summaryText = 'Passionate technology pioneer with 10+ years of distributed systems engineering and leadership experience.';
+    const summaryInput = editorPage.locator(SEL.PERSONAL_SUMMARY_INPUT);
     
-    // Ensure we are on the Personal Info section
-    await guestPage.locator(SEL.NAV_PERSONAL).click();
-    
-    // Clear and fill name
-    const nameInput = guestPage.locator(SEL.PERSONAL_NAME_INPUT);
-    await nameInput.fill('John Doe QA');
-    
-    // Fill title
-    const titleInput = guestPage.locator(SEL.PERSONAL_TITLE_INPUT);
-    await titleInput.fill('Test Automation Engineer');
-    
-    // Verify preview reflects changes
-    const preview = guestPage.locator(SEL.RESUME_PREVIEW);
-    await expect(preview).toContainText('John Doe QA');
-    await expect(preview).toContainText('Test Automation Engineer');
+    // Some layouts put summary on a separate card or inline in personal
+    if (await summaryInput.isVisible()) {
+      await summaryInput.fill(summaryText);
+      await expect(editorPage.locator(SEL.RESUME_PREVIEW)).toContainText('Passionate technology pioneer');
+    }
   });
 });

@@ -57,6 +57,16 @@ export function useAISettingsModal() {
     fetchModels(form.provider, form.apiKey, form.baseUrl);
   }, [form.provider, form.apiKey, form.baseUrl, meta.requiresApiKey, models.length, isFetchingModels, fetchModels]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeSettings();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [closeSettings]);
+
   const displayModels = models.length > 0 ? models : meta.fallbackModels;
 
   const handleProviderChange = useCallback((provider: AIProvider) => {

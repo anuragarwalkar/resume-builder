@@ -13,8 +13,8 @@ test.describe('Guest Logout', () => {
     // Handle the confirmation dialog
     guestPage.once('dialog', dialog => dialog.accept());
     
-    // Click clear data
-    await guestPage.locator(SEL.CLEAR_DATA_BTN).click();
+    // Click clear data with force to prevent DOM detachment during menu animation/re-render
+    await guestPage.locator(SEL.CLEAR_DATA_BTN).click({ force: true });
     
     // Wait for redirect to marketing page
     await guestPage.waitForURL('/');

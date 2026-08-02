@@ -73,7 +73,7 @@ export function SettingsModal() {
       />
 
       {/* Modal */}
-      <div className="relative w-full h-full md:h-auto max-w-4xl md:max-h-[85vh] md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div role="dialog" aria-modal="true" aria-label="Settings" className="relative w-full h-full md:h-auto max-w-4xl md:max-h-[85vh] md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] shrink-0">
           <div className="flex items-center gap-3">

@@ -1,0 +1,26 @@
+import { test, expect } from './fixtures/test-fixtures';
+import { SEL } from './helpers/selectors';
+
+test.describe('Guided Welcome Tour', () => {
+  test('can restart and dismiss interactive guided tour from settings', async ({ authEditorPage }) => {
+    // Open settings modal
+    await authEditorPage.locator(SEL.SETTINGS_BTN).first().click();
+    
+    // Find and click Restart Guided Tour
+    const restartBtn = authEditorPage.locator('button:has-text("Restart Guided Tour")');
+    await expect(restartBtn).toBeVisible();
+    await restartBtn.click();
+
+    // Verify step counter is presented in tour overlay
+    const stepIndicator = authEditorPage.locator('text=/Step 1 of \\d+/').first();
+    await expect(stepIndicator).toBeVisible({ timeout: 5000 });
+
+    // Click Skip Tour button to dismiss
+    const skipBtn = authEditorPage.locator('button:has-text("Skip Tour"), button[title="Skip Tour"]').first();
+    await expect(skipBtn).toBeVisible();
+    await skipBtn.click();
+
+    // Verify tour dismissed and editor normal view active
+    await expect(stepIndicator).not.toBeVisible();
+  });
+});

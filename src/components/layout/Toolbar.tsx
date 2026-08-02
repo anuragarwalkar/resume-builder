@@ -106,7 +106,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       const result = await generatePublicLink({ uid: user.uid, resumeId: activeResumeId, customLinkId: customLink }).unwrap();
       dispatch(setPublicLink(result));
       const url = `${window.location.origin}/s/${result}`;
-      navigator.clipboard.writeText(url);
+      navigator.clipboard?.writeText(url).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       setIsShareModalOpen(false);
