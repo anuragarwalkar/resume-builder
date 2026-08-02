@@ -18,8 +18,8 @@ export function useCreateYourOwnBanner() {
     setIsDismissed(true);
   };
 
-  // 3. (Temporarily removed !user check for testing purposes so you can see it while logged in)
-  const isVisible = !loading && !isDismissed;
+  // Original logic: only show for guests
+  const isVisible = !user && !loading && !isDismissed;
 
   return {
     isVisible,

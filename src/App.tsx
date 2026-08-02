@@ -5,6 +5,7 @@ import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 import { UpdateToast } from './components/shared/UpdateToast';
 import { PWAPrompt } from './components/shared/PWAPrompt';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
+import { useWebMCP } from './hooks/useWebMCP';
 
 const BuilderRoute = lazy(() => 
   import('./components/layout/BuilderRoute').then(module => ({ 
@@ -54,6 +55,7 @@ function App() {
   const { needRefresh, updateApp, dismissUpdate } = useServiceWorkerUpdate();
   
   useAnalyticsPageView();
+  useWebMCP();
 
   return (
     <>
