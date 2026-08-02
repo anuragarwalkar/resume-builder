@@ -9,25 +9,10 @@ import {
   SkillsLayoutSelector
 } from '../shared/DesignSelectors';
 import { LayoutCustomizer } from '../shared/LayoutCustomizer';
+import { MenuWrapper } from '../shared/MenuWrapper';
 import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
 
 const ATSScorePanel = lazy(() => import('../editor/ATSScorePanel').then(m => ({ default: m.ATSScorePanel })));
-
-function MenuWrapper({ children, isOpen, onClose, mobileHeight = 'auto', desktopClassName = '' }: { children: React.ReactNode, isOpen: boolean, onClose: () => void, mobileHeight?: string, desktopClassName?: string }) {
-  if (!isOpen) return null;
-  return (
-    <>
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[90] md:hidden" onClick={onClose} />
-      <div className={`fixed inset-x-0 bottom-0 z-[100] bg-[var(--editor-bg)] rounded-t-3xl p-4 shadow-2xl border-t border-[var(--border-color)] bottom-sheet-up md:absolute md:inset-auto md:top-full md:mt-3 md:rounded-xl md:p-3 md:border md:animate-none flex flex-col ${desktopClassName}`} style={{ height: mobileHeight }}>
-        {/* Mobile drag indicator */}
-        <div className="w-12 h-1.5 bg-[var(--border-color)] rounded-full mx-auto mb-4 md:hidden" />
-        <div className="flex-1 overflow-y-auto hide-scrollbar">
-          {children}
-        </div>
-      </div>
-    </>
-  );
-}
 
 export function DesignToolbar() {
   const {
