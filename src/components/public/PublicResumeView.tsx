@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
-import { Download, FileText, Globe, AlertCircle, Sun, Moon, Monitor, Sparkles } from 'lucide-react';
+import { Download, FileText, Globe, AlertCircle, Sun, Moon, Monitor, Sparkles, LayoutDashboard } from 'lucide-react';
 import { trackPublicView } from '../../services/analyticsService';
 import { useGetPublicResumeQuery } from '../../store/resumeApi';
 import { ResumePreview } from '../preview/ResumePreview';
@@ -15,6 +15,8 @@ import { ZoomControls } from '../shared/ZoomControls';
 import { PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
 import { CreateYourOwnBanner } from './CreateYourOwnBanner';
 import { useCreateYourOwnBanner } from '../../hooks/useCreateYourOwnBanner';
+import { useAuth } from '../../context/AuthContext';
+import { LoginButton } from '../shared/LoginButton';
 
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
@@ -39,6 +41,7 @@ export function PublicResumeView() {
     skip: !linkId,
   });
 
+  const { user } = useAuth();
   const [showUpdateBanner, setShowUpdateBanner] = useState(false);
 
   useEffect(() => {
@@ -177,11 +180,13 @@ export function PublicResumeView() {
           <Link
             to="/"
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all shrink-0"
-            title="Create your own"
+            title={user ? "Go to Dashboard" : "Create your own"}
           >
-            <Sparkles size={13} className="text-indigo-400" />
-            <span className="hidden sm:inline">Create your own</span>
+            {user ? <LayoutDashboard size={13} className="text-indigo-400" /> : <Sparkles size={13} className="text-indigo-400" />}
+            <span className="hidden sm:inline">{user ? "Dashboard" : "Create your own"}</span>
           </Link>
+          
+          {user && <LoginButton />}
 
           {viewMode === 'resume' && (
             <button
