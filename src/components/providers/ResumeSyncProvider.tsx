@@ -81,12 +81,23 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
         setInitializedUid(uid);
       } else {
         setInitializedUid(uid);
+        if (routeResumeId && activeResumeId !== routeResumeId) {
+          dispatch({ type: 'resumeManager/setActiveResumeId', payload: routeResumeId });
+        }
         dispatch(setDataLoading(false));
       }
     };
 
     initializeData();
   }, [user, uid, authLoading, initializedUid, loadResumeList, dispatch, activeResumeId, switchResume, createResume, routeResumeId]);
+
+  // Handle route changes after initialization (e.g. from dropdown or back button)
+  useEffect(() => {
+    if (initializedUid !== uid) return;
+    if (routeResumeId && activeResumeId && routeResumeId !== activeResumeId) {
+      switchResume(routeResumeId);
+    }
+  }, [routeResumeId, activeResumeId, initializedUid, uid, switchResume]);
 
 
   // Auto-save Logic

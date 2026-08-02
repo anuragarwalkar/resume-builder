@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, collection, getDocsFromServer, deleteDoc, updateDoc, deleteField } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocsFromServer, deleteDoc, updateDoc, deleteField, query, where, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
@@ -37,7 +37,12 @@ export async function loadResumeById(uid: string, resumeId: string): Promise<Res
     try {
       const linkRef = doc(db, 'public_links', data.publicLink);
       const linkSnap = await getDoc(linkRef);
-      if (!linkSnap.exists() || linkSnap.data()?.resumeId !== resumeId) {
+      let isValidLink = false;
+      if (linkSnap.exists()) {
+        const linkData = linkSnap.data();
+        isValidLink = linkData.resumeId === resumeId || (!linkData.resumeId && linkData.uid === uid);
+      }
+      if (!isValidLink) {
         // Link doesn't exist or is owned by another resume. Clean it up.
         delete data.publicLink;
         // Asynchronously fix it in Firestore
@@ -110,10 +115,25 @@ export async function deleteResumeById(uid: string, resumeId: string): Promise<v
       // Check if the public link actually belongs to this resume before deleting
       const linkRef = doc(db, 'public_links', data.publicLink);
       const linkSnap = await getDoc(linkRef);
-      if (linkSnap.exists() && linkSnap.data().resumeId === resumeId) {
-        await deleteDoc(linkRef);
+      if (linkSnap.exists()) {
+        const linkData = linkSnap.data();
+        if (linkData.resumeId === resumeId || (!linkData.resumeId && linkData.uid === uid)) {
+          await deleteDoc(linkRef);
+        }
       }
     }
+  }
+
+  // Also query to catch any orphaned links that might have been disconnected
+  // due to the old loadResumeById bug
+  try {
+    const q = query(collection(db, 'public_links'), where('resumeId', '==', resumeId));
+    const querySnap = await getDocs(q);
+    querySnap.forEach((docSnap) => {
+      deleteDoc(docSnap.ref);
+    });
+  } catch (e) {
+    console.warn("Failed to cleanup orphaned public links by query", e);
   }
   
   await deleteDoc(ref);
@@ -166,8 +186,11 @@ export async function removePublicLink(uid: string, resumeId: string, currentLin
   const linkRef = doc(db, 'public_links', currentLinkId);
   const linkSnap = await getDoc(linkRef);
   
-  if (linkSnap.exists() && linkSnap.data().resumeId === resumeId) {
-    await deleteDoc(linkRef);
+  if (linkSnap.exists()) {
+    const linkData = linkSnap.data();
+    if (linkData.resumeId === resumeId || (!linkData.resumeId && linkData.uid === uid)) {
+      await deleteDoc(linkRef);
+    }
   }
 
   // 2. Update the user's resume to remove the linkId

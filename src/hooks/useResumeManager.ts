@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   useListResumesQuery,
@@ -26,6 +27,7 @@ import { defaultResume } from '../data/defaultResume';
 
 export function useResumeManager() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const uid = user?.uid;
 
@@ -171,11 +173,6 @@ export function useResumeManager() {
       return;
     }
     
-    if (resumes.length <= 1) {
-      alert("You cannot delete your only resume.");
-      return;
-    }
-    
     if (!window.confirm("Are you sure you want to delete this resume? The public link (if any) will also be deleted. This cannot be undone.")) {
         return;
     }
@@ -196,6 +193,11 @@ export function useResumeManager() {
                 dispatch(setActiveResumeId(nextId));
                 dispatch(setHasUnsyncedChanges(false));
             }
+        } else {
+            dispatch(loadResumeData(defaultResume));
+            dispatch(setActiveResumeId(null));
+            dispatch(setHasUnsyncedChanges(false));
+            navigate('/dashboard', { replace: true });
         }
       }
     } catch (e) {

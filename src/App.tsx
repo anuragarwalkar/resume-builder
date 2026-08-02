@@ -1,5 +1,5 @@
 import { useTheme } from './hooks/useTheme';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 import { UpdateToast } from './components/shared/UpdateToast';
@@ -63,7 +63,7 @@ function App() {
         <Routes>
           <Route path="/" element={<MarketingPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/edit" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
+          <Route path="/edit" element={<Navigate to="/dashboard" replace />} />
           <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
           <Route path="/s/:linkId" element={<PublicResumeView />} />
         </Routes>

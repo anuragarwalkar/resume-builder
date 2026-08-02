@@ -161,8 +161,7 @@ export function ResumeSwitcher() {
                                 setMenuOpenId(null);
                                 handleDelete(resume.id, e);
                               }}
-                              disabled={resumes.length <= 1}
-                              className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 flex items-center gap-2"
                             >
                               <Trash2 size={12} /> Delete
                             </button>

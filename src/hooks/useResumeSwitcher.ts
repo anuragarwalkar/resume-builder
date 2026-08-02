@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useResumeManager } from './useResumeManager';
 
 export function useResumeSwitcher() {
-  const { resumes, activeResumeId, switchResume, createResume, renameResume, deleteResume } = useResumeManager();
+  const { resumes, activeResumeId, createResume, renameResume, deleteResume } = useResumeManager();
   
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -26,9 +27,11 @@ export function useResumeSwitcher() {
 
   const toggleDropdown = () => setIsOpen(!isOpen);
   
+  const navigate = useNavigate();
+  
   const handleSwitch = (id: string) => {
     if (editingId) return; // Prevent switching while editing
-    switchResume(id);
+    navigate(`/edit/${id}`);
     setIsOpen(false);
   };
   
@@ -39,6 +42,7 @@ export function useResumeSwitcher() {
     }
     const newId = await createResume("Untitled Resume");
     if (newId) {
+      navigate(`/edit/${newId}`);
       setIsOpen(false);
     }
   };

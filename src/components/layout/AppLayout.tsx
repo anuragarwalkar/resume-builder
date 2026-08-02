@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useParams } from 'react-router-dom';
 import { Toolbar } from './Toolbar';
 import { EditorSidebar } from '../editor/EditorSidebar';
 import { ResumePreview } from '../preview/ResumePreview';
@@ -35,13 +35,17 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
 
   const resume = useSelector((state: RootState) => state.resume.data);
   const dataLoading = useSelector((state: RootState) => state.resume.dataLoading);
+  const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
   
   const { panelWidth, isResizing, startResizing } = usePanelResize();
   
   const { zoom, setZoom, autoScale, setAutoScale, containerRef: previewContainerRef } = useZoom();
 
   const { loading: authLoading } = useAuth();
-  const isLoading = dataLoading || authLoading;
+  const { id: routeResumeId } = useParams<{ id: string }>();
+  
+  const isSwitching = routeResumeId ? routeResumeId !== activeResumeId : false;
+  const isLoading = dataLoading || authLoading || isSwitching;
 
   const { isPreviewOpen, setIsPreviewOpen, isMobile } = useMobilePreview();
 
