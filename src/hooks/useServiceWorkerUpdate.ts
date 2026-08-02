@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
 // Check for updates every 60 minutes
 const UPDATE_INTERVAL = 60 * 60 * 1000;
