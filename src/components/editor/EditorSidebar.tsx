@@ -1,4 +1,4 @@
-import { useState, useRef, type TouchEvent } from 'react';
+import { useRef, type TouchEvent } from 'react';
 import {
   User,
   Briefcase,
@@ -25,6 +25,8 @@ import { CertificationsEditor } from './CertificationsEditor';
 import { CustomSectionsEditor } from './CustomSectionsEditor';
 import { DesignEditor } from './DesignEditor';
 import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
+import { useMobileEditorNav } from '../../hooks/useMobileEditorNav';
+import { MobileBottomNav } from './MobileBottomNav';
 
 // Update EditorSection type locally if needed or rely on string typing.
 // To avoid TS errors for sectionComponents, we use string keys.
@@ -90,10 +92,20 @@ const sectionComponents: Record<string, React.ReactNode> = {
 };
 
 export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
-  const [active, setActive] = useState<string>('personal');
   const resume = useSelector((state: RootState) => state.resume.data);
   const dispatch = useDispatch();
   const { sectionIssueMap } = useATSAnalyzer();
+
+  const navSections = sections.map((s) => ({
+    id: s.id,
+    label: s.label,
+    icon: s.icon,
+    count: s.count ? (s.count(resume) ?? 0) : undefined,
+    hasIssue: !!sectionIssueMap[s.id],
+  }));
+
+  const { active, setActive, currentIndex, prevSection, nextSection, isLast, goNext, goPrev, total } =
+    useMobileEditorNav(navSections);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(resume, null, 2)], { type: 'application/json' });
@@ -134,21 +146,11 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
 
   const handleTouchEnd = () => {
     if (touchStartX.current === null || touchEndX.current === null) return;
-    
-    const distance = touchStartX.current - touchEndX.current;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
 
-    if (isLeftSwipe || isRightSwipe) {
-      const currentIndex = sections.findIndex(s => s.id === active);
-      if (isLeftSwipe && currentIndex < sections.length - 1) {
-        setActive(sections[currentIndex + 1].id);
-      }
-      if (isRightSwipe && currentIndex > 0) {
-        setActive(sections[currentIndex - 1].id);
-      }
-    }
-    
+    const distance = touchStartX.current - touchEndX.current;
+    if (distance > 50) goNext();
+    else if (distance < -50) goPrev();
+
     touchStartX.current = null;
     touchEndX.current = null;
   };
@@ -212,9 +214,19 @@ export function EditorSidebar({ panelWidth }: { panelWidth: number }) {
           <ChevronRight size={12} className="text-[var(--text-muted)] ml-auto" />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-20 md:pb-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-4">
           {sectionComponents[active]}
         </div>
+
+        <MobileBottomNav
+          currentIndex={currentIndex}
+          total={total}
+          prevSection={prevSection}
+          nextSection={nextSection}
+          isLast={isLast}
+          onPrev={goPrev}
+          onNext={goNext}
+        />
       </div>
     </aside>
   );
