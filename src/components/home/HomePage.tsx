@@ -3,7 +3,8 @@ import { useDispatch } from 'react-redux';
 import { setGuestResumeCreated } from '../../store/resumeSlice';
 import { HomeNavbar } from './HomeNavbar';
 import { HomeFooter } from './HomeFooter';
-import { Sparkles, FileText, Globe, LayoutTemplate, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { Sparkles, FileText, Globe, LayoutTemplate, Plus, RefreshCw } from 'lucide-react';
+import { ResumeCardMenu } from './ResumeCardMenu';
 import { useAuth } from '../../context/AuthContext';
 import { useResumeManager } from '../../hooks/useResumeManager';
 import { useTypewriter } from '../../hooks/useTypewriter';
@@ -374,7 +375,7 @@ function AIProviderPill({ label }: { label: string }) {
 
 function ResumeDashboard() {
   const { user } = useAuth();
-  const { resumes, createResume, deleteResume, isListLoading, isListError, refetchResumes } = useResumeManager();
+  const { resumes, createResume, duplicateResume, deleteResume, isListLoading, isListError, refetchResumes } = useResumeManager();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -412,16 +413,12 @@ function ResumeDashboard() {
                   <div className="w-12 h-12 rounded-xl bg-[var(--app-bg)] border border-[var(--border-color)] flex items-center justify-center group-hover:bg-indigo-500/10 transition-colors">
                     <FileText size={24} className="text-[var(--text-primary)] group-hover:text-indigo-400 transition-colors" />
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      deleteResume(resume.id);
-                    }}
-                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
-                    title="Delete Resume"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  <ResumeCardMenu
+                    resumeId={resume.id}
+                    resumeTitle={resume.title || 'Untitled Resume'}
+                    onDuplicate={duplicateResume}
+                    onDelete={deleteResume}
+                  />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-[var(--text-primary)] truncate">{resume.title || 'Untitled Resume'}</h3>

@@ -8,6 +8,7 @@ import {
   checkLinkAvailability,
   listResumes,
   createNewResume,
+  duplicateResumeById,
   renameResume,
   deleteResumeById
 } from '../firebase/firestoreService';
@@ -101,6 +102,17 @@ export const resumeApi = createApi({
       },
       invalidatesTags: ['Resumes'],
     }),
+    duplicateResume: builder.mutation<string | null, { uid: string; sourceResumeId: string; newTitle: string }>({
+      queryFn: async ({ uid, sourceResumeId, newTitle }) => {
+        try {
+          const newResumeId = await duplicateResumeById(uid, sourceResumeId, newTitle);
+          return { data: newResumeId };
+        } catch (error: any) {
+          return { error: { message: error.message } };
+        }
+      },
+      invalidatesTags: ['Resumes'],
+    }),
     renameResume: builder.mutation<void, { uid: string, resumeId: string, title: string }>({
       queryFn: async ({ uid, resumeId, title }) => {
         try {
@@ -135,6 +147,7 @@ export const {
   useCheckLinkAvailabilityQuery,
   useListResumesQuery,
   useCreateResumeMutation,
+  useDuplicateResumeMutation,
   useRenameResumeMutation,
   useDeleteResumeMutation
 } = resumeApi;

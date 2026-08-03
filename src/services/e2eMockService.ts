@@ -85,6 +85,24 @@ export async function e2eCreateNewResume(_uid: string, title = 'Untitled Resume'
   return newId;
 }
 
+export async function e2eDuplicateResume(_uid: string, sourceResumeId: string, newTitle: string): Promise<string | null> {
+  const db = getMockDB();
+  const source = db.resumes[sourceResumeId];
+  if (!source) return null;
+
+  const newId = `e2e-res-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const now = Date.now();
+  const clonedData = JSON.parse(JSON.stringify(source.data)) as ResumeData;
+  delete clonedData.publicLink;
+
+  db.resumes[newId] = {
+    meta: { id: newId, title: newTitle, createdAt: now, updatedAt: now },
+    data: clonedData,
+  };
+  saveMockDB(db);
+  return newId;
+}
+
 export async function e2eRenameResume(_uid: string, resumeId: string, newTitle: string): Promise<void> {
   const db = getMockDB();
   if (!db.resumes[resumeId]) return;

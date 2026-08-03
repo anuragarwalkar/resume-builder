@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   useListResumesQuery,
   useCreateResumeMutation,
+  useDuplicateResumeMutation,
   useRenameResumeMutation,
   useDeleteResumeMutation,
   resumeApi,
@@ -58,6 +59,7 @@ export function useResumeManager() {
   }] : []);
 
   const [createResumeMutation] = useCreateResumeMutation();
+  const [duplicateResumeMutation] = useDuplicateResumeMutation();
   const [renameResumeMutation] = useRenameResumeMutation();
   const [deleteResumeMutation] = useDeleteResumeMutation();
   
@@ -149,6 +151,43 @@ export function useResumeManager() {
     }
   }, [uid, resumes.length, dispatch, user, createResumeMutation]);
 
+  const duplicateResume = useCallback(async (sourceResumeId: string, currentTitle: string) => {
+    if (!uid) {
+      alert("You need to log in to duplicate resumes.");
+      return null;
+    }
+
+    if (resumes.length >= 3) {
+      alert("Cannot duplicate: You have reached the maximum limit of 3 resumes.");
+      return null;
+    }
+
+    try {
+      dispatch(setDataLoading(true));
+      const newTitle = currentTitle ? `${currentTitle} (Copy)` : 'Untitled Resume (Copy)';
+      const newResumeId = await duplicateResumeMutation({ uid, sourceResumeId, newTitle }).unwrap();
+      if (!newResumeId) {
+        dispatch(setDataLoading(false));
+        return null;
+      }
+
+      const newMeta = {
+        id: newResumeId,
+        title: newTitle,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      dispatch(addResumeMeta(newMeta));
+      dispatch(setDataLoading(false));
+      return newResumeId;
+    } catch (e) {
+      console.error("Failed to duplicate resume", e);
+      dispatch(setDataLoading(false));
+      return null;
+    }
+  }, [uid, resumes.length, dispatch, duplicateResumeMutation]);
+
   const renameResume = useCallback(async (resumeId: string, newTitle: string) => {
     if (!uid) return;
     try {
@@ -205,7 +244,7 @@ export function useResumeManager() {
     } finally {
       dispatch(setDataLoading(false));
     }
-  }, [uid, resumes, activeResumeId, dispatch, deleteResumeMutation, getResumeById]);
+  }, [uid, resumes, activeResumeId, dispatch, navigate, deleteResumeMutation, getResumeById]);
 
   return {
     resumes: displayResumes,
@@ -213,6 +252,7 @@ export function useResumeManager() {
     loadResumeList,
     switchResume,
     createResume,
+    duplicateResume,
     renameResume,
     deleteResume,
     isListLoading,

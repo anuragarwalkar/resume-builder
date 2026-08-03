@@ -39,4 +39,26 @@ test.describe('Dashboard & Resume Management (Authenticated)', () => {
     // Check resume switcher dropdown exists in toolbar (indicates multiple resumes)
     await expect(authUserPage.locator('div[data-tour-step="resume-switcher"]').first()).toBeVisible();
   });
+
+  test('allows duplicating a resume via 3-dots menu on dashboard', async ({ authUserPage }) => {
+    // Create first resume
+    await createResumeFromDashboard(authUserPage);
+
+    // Return to dashboard
+    await authUserPage.goto('/dashboard');
+    await expect(authUserPage.locator(SEL.DASHBOARD_TITLE)).toBeVisible();
+
+    // Click on 3-dot menu button
+    const moreBtn = authUserPage.locator('button[title="More actions"]').first();
+    await expect(moreBtn).toBeAttached();
+    await moreBtn.click();
+
+    // Click Duplicate
+    const duplicateBtn = authUserPage.locator('button:has-text("Duplicate")').first();
+    await expect(duplicateBtn).toBeVisible();
+    await duplicateBtn.click();
+
+    // Ensure a resume copy appears in the list
+    await expect(authUserPage.locator('h3:has-text("(Copy)")').first()).toBeVisible();
+  });
 });

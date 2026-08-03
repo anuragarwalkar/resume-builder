@@ -100,6 +100,30 @@ export async function createNewResume(uid: string, title: string = 'Untitled Res
 }
 
 /**
+ * Duplicate an existing resume in Firestore.
+ */
+export async function duplicateResumeById(uid: string, sourceResumeId: string, newTitle: string): Promise<string | null> {
+  if (e2e.isE2EMode()) return e2e.e2eDuplicateResume(uid, sourceResumeId, newTitle);
+  const sourceData = await loadResumeById(uid, sourceResumeId);
+  if (!sourceData) return null;
+
+  const colRef = collection(db, COLLECTION, uid, RESUMES_COLLECTION);
+  const newDocRef = doc(colRef);
+  const now = Date.now();
+  const clonedData = JSON.parse(JSON.stringify(sourceData)) as ResumeData;
+  delete clonedData.publicLink;
+
+  const updateData: any = {
+    ...clonedData,
+    title: newTitle,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await setDoc(newDocRef, updateData);
+  return newDocRef.id;
+}
+
+/**
  * Rename a resume.
  */
 export async function renameResume(uid: string, resumeId: string, newTitle: string): Promise<void> {
