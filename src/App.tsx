@@ -1,9 +1,11 @@
 import { useTheme } from './hooks/useTheme';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useAnalyticsPageView } from './hooks/useAnalyticsPageView';
 import { UpdateToast } from './components/shared/UpdateToast';
 import { PWAPrompt } from './components/shared/PWAPrompt';
+import { PageTransition } from './components/shared/PageTransition';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 import { useWebMCP } from './hooks/useWebMCP';
 
@@ -53,20 +55,51 @@ function LoadingFallback() {
 function App() {
   const { mode: themeMode, cycleTheme } = useTheme();
   const { needRefresh, updateApp, dismissUpdate } = useServiceWorkerUpdate();
-  
+  const location = useLocation();
+
   useAnalyticsPageView();
   useWebMCP();
 
   return (
     <>
       <Suspense fallback={<LoadingFallback />}>
-        <Routes>
-          <Route path="/" element={<MarketingPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/edit" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/edit/:id" element={<BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />} />
-          <Route path="/s/:linkId" element={<PublicResumeView />} />
-        </Routes>
+        <AnimatePresence mode="wait" initial={false}>
+          <Routes location={location} key={location.pathname}>
+            <Route
+              path="/"
+              element={
+                <PageTransition>
+                  <MarketingPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <PageTransition>
+                  <DashboardPage />
+                </PageTransition>
+              }
+            />
+            <Route path="/edit" element={<Navigate to="/dashboard" replace />} />
+            <Route
+              path="/edit/:id"
+              element={
+                <PageTransition>
+                  <BuilderRoute themeMode={themeMode} cycleTheme={cycleTheme} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/s/:linkId"
+              element={
+                <PageTransition>
+                  <PublicResumeView />
+                </PageTransition>
+              }
+            />
+          </Routes>
+        </AnimatePresence>
       </Suspense>
       <UpdateToast show={needRefresh} onUpdate={updateApp} onDismiss={dismissUpdate} />
       <PWAPrompt />
