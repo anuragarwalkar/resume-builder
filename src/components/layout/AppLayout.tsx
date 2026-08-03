@@ -7,6 +7,7 @@ import { PortfolioView } from '../portfolio/PortfolioView';
 import { PreviewScaler } from '../preview/PreviewScaler';
 import { DesignToolbar } from '../preview/DesignToolbar';
 import { AppFooter } from './AppFooter';
+import { SaveErrorBanner } from './SaveErrorBanner';
 import { usePanelResize } from '../../hooks/usePanelResize';
 import { EditorSkeleton, PreviewModeSkeleton, PortfolioSkeleton } from '../shared/SkeletonLoader';
 import { useZoom } from '../../hooks/useZoom';
@@ -52,6 +53,7 @@ export function AppLayout({ themeMode, cycleTheme }: { themeMode: ThemeMode; cyc
   return (
     <div className="flex flex-col fixed inset-0 overflow-hidden bg-[var(--editor-bg)]">
       <Toolbar mode={mode} setMode={setMode} themeMode={themeMode} cycleTheme={cycleTheme} />
+      <SaveErrorBanner />
       <GuidedTour />
       <main className="flex-1 overflow-hidden relative">
         {mode === 'editor' && (

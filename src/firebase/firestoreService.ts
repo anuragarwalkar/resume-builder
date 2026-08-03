@@ -4,6 +4,7 @@ import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
 import { defaultResume } from '../data/defaultResume';
 import * as e2e from '../services/e2eMockService';
+import { validateResumeSize } from '../services/resumeValidator';
 
 const COLLECTION = 'users';
 const RESUMES_COLLECTION = 'resumes';
@@ -19,8 +20,9 @@ export async function saveResumeById(uid: string, resumeId: string, data: Resume
   const cleanData = JSON.parse(JSON.stringify(data));
   const updateData: any = { ...cleanData, updatedAt: Date.now() };
   if (title) {
-      updateData.title = title;
+    updateData.title = title;
   }
+  updateData.sizeBytes = validateResumeSize(updateData);
   await setDoc(ref, updateData, { merge: true });
 }
 
@@ -119,6 +121,7 @@ export async function duplicateResumeById(uid: string, sourceResumeId: string, n
     createdAt: now,
     updatedAt: now,
   };
+  updateData.sizeBytes = validateResumeSize(updateData);
   await setDoc(newDocRef, updateData);
   return newDocRef.id;
 }

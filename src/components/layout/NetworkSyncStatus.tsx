@@ -5,6 +5,7 @@ import type { RootState } from '../../store';
 
 export function NetworkSyncStatus() {
   const saveStatus = useSelector((state: RootState) => state.resume.saveStatus);
+  const saveError = useSelector((state: RootState) => state.resume.saveError);
   const isOffline = useSelector((state: RootState) => state.resume.isOffline);
   const hasUnsyncedChanges = useSelector((state: RootState) => state.resume.hasUnsyncedChanges);
   const [isOpen, setIsOpen] = useState(false);
@@ -80,7 +81,7 @@ export function NetworkSyncStatus() {
                   {isOffline && hasUnsyncedChanges 
                     ? 'Your latest changes are saved locally and will sync when you reconnect.' 
                     : saveStatus === 'error'
-                    ? 'Failed to save to cloud.'
+                    ? (saveError || 'Failed to save to cloud.')
                     : hasUnsyncedChanges 
                     ? 'Saving your latest changes to cloud.'
                     : 'Your resume is securely backed up.'}

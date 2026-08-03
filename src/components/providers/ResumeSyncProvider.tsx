@@ -1,10 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDispatch, useSelector } from 'react-redux';
-import { setIsOffline, setHasUnsyncedChanges, setSaveStatus, setDataLoading } from '../../store/resumeSlice';
+import { setIsOffline, setHasUnsyncedChanges, setSaveStatus, setSaveError, setDataLoading } from '../../store/resumeSlice';
 import type { RootState } from '../../store';
 import { useResumeManager } from '../../hooks/useResumeManager';
 import { resumeApi } from '../../store/resumeApi';
+
+function extractErrorMessage(e: unknown): string {
+  if (typeof e === 'object' && e !== null && 'message' in e && typeof (e as Record<string, unknown>).message === 'string') {
+    return (e as { message: string }).message;
+  }
+  if (typeof e === 'string') return e;
+  return 'Failed to save to cloud.';
+}
 
 export function ResumeSyncProvider({ children, routeResumeId }: { children: React.ReactNode, routeResumeId?: string }) {
   const { user, loading: authLoading } = useAuth();
@@ -36,6 +44,8 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
           setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
         } catch (e) {
           console.error('Failed to sync offline changes on reconnection', e);
+          const errMsg = extractErrorMessage(e);
+          dispatch(setSaveError(errMsg));
           dispatch(setSaveStatus('error'));
         }
       }
@@ -132,8 +142,12 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
             })
             .catch((e) => {
                 console.error("Auto-save failed", e);
+                const errMsg = extractErrorMessage(e);
+                dispatch(setSaveError(errMsg));
                 dispatch(setSaveStatus('error'));
-                setTimeout(() => dispatch(setSaveStatus('idle')), 3000);
+                if (!errMsg.toLowerCase().includes('300 kb') && !errMsg.toLowerCase().includes('exceeds')) {
+                  setTimeout(() => dispatch(setSaveStatus('idle')), 3000);
+                }
             });
         }
       }

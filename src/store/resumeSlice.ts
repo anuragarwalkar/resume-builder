@@ -23,6 +23,7 @@ interface ResumeState {
   data: ResumeData;
   dataLoading: boolean;
   saveStatus: SaveStatus;
+  saveError: string | null;
   isOffline: boolean;
   hasUnsyncedChanges: boolean;
   isGuestResumeCreated: boolean;
@@ -32,6 +33,7 @@ const initialState: ResumeState = {
   data: defaultResume,
   dataLoading: true,
   saveStatus: 'idle',
+  saveError: null,
   isOffline: !navigator.onLine,
   hasUnsyncedChanges: false,
   isGuestResumeCreated: false,
@@ -55,6 +57,12 @@ export const resumeSlice = createSlice({
     },
     setSaveStatus: (state, action: PayloadAction<SaveStatus>) => {
       state.saveStatus = action.payload;
+      if (action.payload !== 'error') {
+        state.saveError = null;
+      }
+    },
+    setSaveError: (state, action: PayloadAction<string | null>) => {
+      state.saveError = action.payload;
     },
     setPersonal: (state, action: PayloadAction<Partial<PersonalInfo>>) => {
       state.data.personal = { ...state.data.personal, ...action.payload };
@@ -285,6 +293,7 @@ export const {
   setHasUnsyncedChanges,
   setDataLoading,
   setSaveStatus,
+  setSaveError,
   setPersonal,
   addExperience,
   updateExperience,

@@ -2,6 +2,7 @@ import type { User } from 'firebase/auth';
 import type { ResumeData } from '../types/resume';
 import type { ResumeMeta } from '../types/resumeManager';
 import { defaultResume } from '../data/defaultResume';
+import { validateResumeSize } from './resumeValidator';
 
 const MOCK_DB_KEY = 'E2E_FIRESTORE_DB';
 
@@ -53,7 +54,8 @@ export async function e2eSaveResumeById(_uid: string, resumeId: string, data: Re
     updatedAt: Date.now(),
     ...(title ? { title } : {}),
   };
-  
+
+  validateResumeSize(data);
   db.resumes[resumeId] = {
     meta: updatedMeta,
     data: JSON.parse(JSON.stringify(data)),
@@ -94,6 +96,7 @@ export async function e2eDuplicateResume(_uid: string, sourceResumeId: string, n
   const now = Date.now();
   const clonedData = JSON.parse(JSON.stringify(source.data)) as ResumeData;
   delete clonedData.publicLink;
+  validateResumeSize(clonedData);
 
   db.resumes[newId] = {
     meta: { id: newId, title: newTitle, createdAt: now, updatedAt: now },
