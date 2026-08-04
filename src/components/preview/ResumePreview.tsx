@@ -2,6 +2,11 @@ import type { ResumeData } from '../../types/resume';
 import { ModernTemplate } from './templates/ModernTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
 import { MinimalTemplate } from './templates/MinimalTemplate';
+import { ExecutiveTemplate } from './templates/ExecutiveTemplate';
+import { CompactTemplate } from './templates/CompactTemplate';
+import { ProfessionalTemplate } from './templates/ProfessionalTemplate';
+import { CreativeTemplate } from './templates/CreativeTemplate';
+import { AtsPureTemplate } from './templates/AtsPureTemplate';
 import { useResumePreview } from '../../hooks/useResumePreview';
 
 interface Props {
@@ -36,6 +41,11 @@ export function ResumePreview({ resume, isEditable = false }: Props) {
       {resume.template === 'classic' && <ClassicTemplate resume={resume} isEditable={isEditable} />}
       {resume.template === 'minimal' && <MinimalTemplate resume={resume} isEditable={isEditable} />}
       {(resume.template === 'modern' || !resume.template) && <ModernTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'executive' && <ExecutiveTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'compact' && <CompactTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'professional' && <ProfessionalTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'creative' && <CreativeTemplate resume={resume} isEditable={isEditable} />}
+      {resume.template === 'ats-pure' && <AtsPureTemplate resume={resume} isEditable={isEditable} />}
       
       {qrCodeUrl && (
         <div className="absolute bottom-6 left-8 right-8 flex items-center justify-center gap-3 pt-4 border-t border-gray-200 bg-white">

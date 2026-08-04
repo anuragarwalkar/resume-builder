@@ -17,4 +17,9 @@ export const TEMPLATES: { id: ResumeTemplate; label: string; description: string
   { id: 'modern', label: 'Modern', description: 'Colored header + sidebar' },
   { id: 'classic', label: 'Classic', description: 'Traditional single column' },
   { id: 'minimal', label: 'Minimal', description: 'Clean & typographic' },
+  { id: 'executive', label: 'Executive', description: 'Boardroom-ready gravitas' },
+  { id: 'compact', label: 'Compact', description: 'Maximum info, 2-column layout' },
+  { id: 'professional', label: 'Professional', description: 'Versatile modern business style' },
+  { id: 'creative', label: 'Creative', description: 'Bold design for tech & creative' },
+  { id: 'ats-pure', label: 'ATS Pure', description: '100% machine-readable layout' },
 ];

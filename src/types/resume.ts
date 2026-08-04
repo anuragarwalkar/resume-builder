@@ -62,7 +62,7 @@ export interface Certification {
   expiryDate: string;
 }
 
-export type ResumeTemplate = 'modern' | 'classic' | 'minimal';
+export type ResumeTemplate = 'modern' | 'classic' | 'minimal' | 'executive' | 'compact' | 'professional' | 'creative' | 'ats-pure';
 export type FontSize = 'small' | 'medium' | 'large';
 export type SkillsDisplayStyle = 'dots' | 'comma' | 'pills';
 

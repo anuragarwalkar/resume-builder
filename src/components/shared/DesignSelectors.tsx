@@ -7,6 +7,11 @@ import { useTemplateSelector } from '../../hooks/useTemplateSelector';
 import { ModernTemplate } from '../preview/templates/ModernTemplate';
 import { ClassicTemplate } from '../preview/templates/ClassicTemplate';
 import { MinimalTemplate } from '../preview/templates/MinimalTemplate';
+import { ExecutiveTemplate } from '../preview/templates/ExecutiveTemplate';
+import { CompactTemplate } from '../preview/templates/CompactTemplate';
+import { ProfessionalTemplate } from '../preview/templates/ProfessionalTemplate';
+import { CreativeTemplate } from '../preview/templates/CreativeTemplate';
+import { AtsPureTemplate } from '../preview/templates/AtsPureTemplate';
 
 function TemplatePreviewRenderer({ template, data }: { template: string; data: any }) {
   switch (template) {
@@ -16,6 +21,16 @@ function TemplatePreviewRenderer({ template, data }: { template: string; data: a
       return <ClassicTemplate resume={data} isEditable={false} />;
     case 'minimal':
       return <MinimalTemplate resume={data} isEditable={false} />;
+    case 'executive':
+      return <ExecutiveTemplate resume={data} isEditable={false} />;
+    case 'compact':
+      return <CompactTemplate resume={data} isEditable={false} />;
+    case 'professional':
+      return <ProfessionalTemplate resume={data} isEditable={false} />;
+    case 'creative':
+      return <CreativeTemplate resume={data} isEditable={false} />;
+    case 'ats-pure':
+      return <AtsPureTemplate resume={data} isEditable={false} />;
     default:
       return null;
   }

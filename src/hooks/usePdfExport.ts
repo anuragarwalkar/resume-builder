@@ -17,12 +17,22 @@ export function usePdfExport() {
         { pdf, Font }, 
         { ClassicPdfTemplate }, 
         { ModernPdfTemplate }, 
-        { MinimalPdfTemplate }
+        { MinimalPdfTemplate },
+        { ExecutivePdfTemplate },
+        { CompactPdfTemplate },
+        { ProfessionalPdfTemplate },
+        { CreativePdfTemplate },
+        { AtsPurePdfTemplate }
       ] = await Promise.all([
         import('@react-pdf/renderer'),
         import('../components/preview/templates/ClassicPdfTemplate'),
         import('../components/preview/templates/ModernPdfTemplate'),
-        import('../components/preview/templates/MinimalPdfTemplate')
+        import('../components/preview/templates/MinimalPdfTemplate'),
+        import('../components/preview/templates/ExecutivePdfTemplate'),
+        import('../components/preview/templates/CompactPdfTemplate'),
+        import('../components/preview/templates/ProfessionalPdfTemplate'),
+        import('../components/preview/templates/CreativePdfTemplate'),
+        import('../components/preview/templates/AtsPurePdfTemplate')
       ]);
 
       // Register fonts
@@ -79,6 +89,21 @@ export function usePdfExport() {
           break;
         case 'minimal':
           TemplateComponent = MinimalPdfTemplate;
+          break;
+        case 'executive':
+          TemplateComponent = ExecutivePdfTemplate;
+          break;
+        case 'compact':
+          TemplateComponent = CompactPdfTemplate;
+          break;
+        case 'professional':
+          TemplateComponent = ProfessionalPdfTemplate;
+          break;
+        case 'creative':
+          TemplateComponent = CreativePdfTemplate;
+          break;
+        case 'ats-pure':
+          TemplateComponent = AtsPurePdfTemplate;
           break;
         case 'classic':
         default:
