@@ -36,9 +36,9 @@ export function DesignToolbar() {
             <LayoutTemplate size={16} />
             <span className="hidden sm:inline text-xs font-medium">Template</span>
           </button>
-          <MenuWrapper isOpen={activeMenu === 'templates'} onClose={() => toggleMenu(null)}>
-            <div className="w-full md:w-auto md:max-w-[720px]">
-              <TemplateSelector onSelect={() => toggleMenu(null)} />
+          <MenuWrapper isOpen={activeMenu === 'templates'} onClose={() => toggleMenu(null)} desktopClassName="md:w-[700px] md:max-h-[74vh]">
+            <div className="w-full md:w-auto">
+              <TemplateSelector onSelect={() => toggleMenu(null)} layout="grid" />
             </div>
           </MenuWrapper>
         </div>

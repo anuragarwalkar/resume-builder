@@ -35,12 +35,20 @@ function TemplatePreviewRenderer({ template, data }: { template: string; data: a
       return null;
   }
 }
+interface TemplateSelectorProps {
+  onSelect?: () => void;
+  layout?: 'horizontal' | 'grid';
+}
 
-export function TemplateSelector({ onSelect }: { onSelect?: () => void }) {
+export function TemplateSelector({ onSelect, layout = 'horizontal' }: TemplateSelectorProps) {
   const { resume, templates, selectTemplate, getPreviewData } = useTemplateSelector();
 
+  const containerClass = layout === 'grid'
+    ? 'flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar md:grid md:grid-cols-[repeat(3,200px)] md:gap-6 md:p-2 md:overflow-visible md:w-auto md:justify-center'
+    : 'flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar';
+
   return (
-    <div className="flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar">
+    <div className={containerClass}>
       {templates.map((t) => {
         const previewData = getPreviewData(t.id);
         const isActive = resume.template === t.id;
@@ -101,7 +109,7 @@ export function TemplateSelector({ onSelect }: { onSelect?: () => void }) {
                   {t.label}
                 </div>
                 {t.description && (
-                  <div className="text-[11px] text-slate-500 line-clamp-1">{t.description}</div>
+                  <div className={`text-[11px] text-slate-500 ${layout === 'grid' ? 'line-clamp-2' : 'line-clamp-1'}`}>{t.description}</div>
                 )}
               </div>
             </div>
