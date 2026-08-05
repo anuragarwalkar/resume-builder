@@ -19,7 +19,11 @@ describe('resumeUtils', () => {
         certifications: [],
         customSections: [],
         themeColor: '#000',
-        fontFamily: 'Arial'
+        fontFamily: 'Arial',
+        fontSize: 'medium',
+        skillsDisplayStyle: 'dots',
+        template: 'modern',
+        sectionOrder: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications']
       };
       expect(isResumeEmpty(emptyResume)).toBe(true);
     });

@@ -8,7 +8,7 @@ import atsReducer, {
   toggleAIReview,
   setATSViewMode,
 } from '../atsSlice';
-import type { ATSResult } from '../types/ats';
+import type { ATSResult } from '../../types/ats';
 
 describe('atsSlice', () => {
   const initialState = {
@@ -26,10 +26,11 @@ describe('atsSlice', () => {
 
   it('should handle setResult', () => {
     const mockResult: ATSResult = {
-      score: 85,
-      summary: 'Good resume',
+      overallScore: 85,
+      grade: 'B',
       sections: [],
-      missingKeywords: [],
+      timestamp: 123456789,
+      isAIEnhanced: false,
     };
     const actual = atsReducer(initialState, setResult(mockResult));
     expect(actual.result).toEqual(mockResult);

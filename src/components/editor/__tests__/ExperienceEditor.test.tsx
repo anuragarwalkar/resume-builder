@@ -1,6 +1,5 @@
-import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { screen, fireEvent, act } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { ExperienceEditor } from '../ExperienceEditor';
 

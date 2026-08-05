@@ -14,7 +14,7 @@ describe('guestProfileService', () => {
 
   it('saves guest profile and dispatches event', async () => {
     const dispatchEventSpy = vi.spyOn(window, 'dispatchEvent');
-    const profile = { targetRole: 'Engineer', experienceLevel: 'Mid' as any };
+    const profile = { name: 'Test User', age: '25-34', profession: 'Engineer' };
 
     await saveGuestProfile(profile);
 
@@ -26,7 +26,7 @@ describe('guestProfileService', () => {
   });
 
   it('loads guest profile', async () => {
-    const profile = { targetRole: 'Engineer', experienceLevel: 'Mid' as any };
+    const profile = { name: 'Test User', age: '25-34', profession: 'Engineer' };
     (idbKeyval.get as any).mockResolvedValue(profile);
 
     const result = await loadGuestProfile();

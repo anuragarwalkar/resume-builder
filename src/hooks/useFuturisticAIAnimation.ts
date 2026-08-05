@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Transition } from 'framer-motion';
+import type { Transition, TargetAndTransition } from 'framer-motion';
 
 export interface ParticleNode {
   id: number;
@@ -29,22 +29,22 @@ export function useFuturisticAIAnimation() {
     ease: "linear"
   }), []);
 
-  const corePulse = useMemo(() => ({
+  const corePulse: TargetAndTransition = useMemo(() => ({
     scale: [1, 1.15, 1],
     opacity: [0.8, 1, 0.8],
     transition: {
       repeat: Infinity,
       duration: 2.5,
-      ease: "easeInOut"
+      ease: "easeInOut" as const
     }
   }), []);
 
-  const radarSweep = useMemo(() => ({
+  const radarSweep: TargetAndTransition = useMemo(() => ({
     rotate: [0, 360],
     transition: {
       repeat: Infinity,
       duration: 4,
-      ease: "linear"
+      ease: "linear" as const
     }
   }), []);
 

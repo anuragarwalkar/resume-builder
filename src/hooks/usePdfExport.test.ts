@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { usePdfExport } from './usePdfExport';
-import { defaultResume } from '../data/defaultResume';
 
 // Mock the external analytics
 vi.mock('../services/analyticsService', () => ({

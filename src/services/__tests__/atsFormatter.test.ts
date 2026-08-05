@@ -24,7 +24,7 @@ describe('atsFormatter', () => {
       customSections: [{
         id: 'cust1',
         name: 'Awards',
-        items: [{ id: 'item1', title: 'Best Dev', description: '<p>Won it</p>' }]
+        items: [{ id: 'item1', title: 'Best Dev', subtitle: '', startDate: '', endDate: '', description: '<p>Won it</p>' }]
       }]
     };
     const formatted = formatResumeForATS(resume);

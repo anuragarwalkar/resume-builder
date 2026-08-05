@@ -1,12 +1,11 @@
-import React, { type PropsWithChildren } from 'react';
+import { type PropsWithChildren } from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { useResumeManager } from './useResumeManager';
 import { Provider } from 'react-redux';
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import resumeManagerReducer from '../store/resumeManagerSlice';
 import resumeReducer from '../store/resumeSlice';
-import { resumeApi } from '../store/resumeApi';
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: vi.fn().mockReturnValue({ user: { uid: 'user123' } }),

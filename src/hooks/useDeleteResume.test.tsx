@@ -1,4 +1,4 @@
-import React, { type PropsWithChildren } from 'react';
+import { type PropsWithChildren } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useDeleteResume } from './useDeleteResume';
@@ -6,7 +6,6 @@ import { Provider } from 'react-redux';
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import resumeManagerReducer from '../store/resumeManagerSlice';
 import resumeReducer from '../store/resumeSlice';
-import { useNavigate } from 'react-router-dom';
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: vi.fn().mockReturnValue({ user: { uid: 'user123' } }),
@@ -43,9 +42,7 @@ function setupStore() {
   });
 }
 
-function Wrapper({ children }: PropsWithChildren<{}>) {
-  return <Provider store={setupStore()}>{children}</Provider>;
-}
+
 
 describe('useDeleteResume', () => {
   it('returns expected API and opens modal on requestDeleteResume', async () => {
