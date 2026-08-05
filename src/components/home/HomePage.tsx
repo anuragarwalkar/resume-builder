@@ -371,10 +371,11 @@ function AIProviderPill({ label }: { label: string }) {
   );
 }
 
-function ResumeDashboard() {
+export function ResumeDashboard() {
   const {
     resumes,
     isListLoading,
+    isListFetching,
     isListError,
     refetchResumes,
     duplicateResume,
@@ -445,7 +446,16 @@ function ResumeDashboard() {
               );
             })}
 
-            {isListError ? (
+            {isListFetching ? (
+              <div className="flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-indigo-500/40 bg-indigo-500/5 transition-all h-full min-h-[160px] cursor-wait">
+                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center scale-110">
+                  <Loader2 size={24} className="text-indigo-400 animate-spin" />
+                </div>
+                <div className="text-center">
+                  <span className="font-semibold text-indigo-400 block">Reloading...</span>
+                </div>
+              </div>
+            ) : isListError ? (
               <button
                 onClick={() => refetchResumes()}
                 className="flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-red-500/30 hover:border-red-500/50 hover:bg-red-500/5 transition-all group cursor-pointer h-full min-h-[160px]"

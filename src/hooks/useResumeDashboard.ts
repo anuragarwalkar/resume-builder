@@ -16,6 +16,7 @@ export function useResumeDashboard() {
     duplicateResume,
     deleteResume,
     isListLoading,
+    isListFetching,
     isListError,
     refetchResumes,
     isCreating,
@@ -40,6 +41,7 @@ export function useResumeDashboard() {
   return {
     resumes,
     isListLoading,
+    isListFetching,
     isListError,
     refetchResumes,
     duplicateResume,
