@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +23,21 @@ export function useResumeDashboard() {
     isDuplicating,
   } = useResumeManager();
 
+  const [isRetrying, setIsRetrying] = useState(false);
+
+  const handleReload = useCallback(async () => {
+    if (isRetrying || isListFetching) return;
+    setIsRetrying(true);
+    const minWait = new Promise((resolve) => setTimeout(resolve, 800));
+    try {
+      await Promise.all([refetchResumes(), minWait]);
+    } catch (e) {
+      console.error("Reload failed", e);
+    } finally {
+      setIsRetrying(false);
+    }
+  }, [isRetrying, isListFetching, refetchResumes]);
+
   const handleCreate = useCallback(async () => {
     if (isCreating || Boolean(isDuplicating)) return;
     if (!user) {
@@ -37,13 +52,16 @@ export function useResumeDashboard() {
 
   const canCreate = Boolean(user ? resumes.length < 3 : resumes.length === 0);
   const isAnyActionInProgress = Boolean(isCreating || isDuplicating);
+  const isReloading = Boolean(isListFetching || isRetrying);
 
   return {
     resumes,
     isListLoading,
     isListFetching,
     isListError,
+    isReloading,
     refetchResumes,
+    handleReload,
     duplicateResume,
     deleteResume,
     isCreating,

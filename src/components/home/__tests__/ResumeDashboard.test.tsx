@@ -18,15 +18,17 @@ describe('ResumeDashboard Component', () => {
       resumes: [],
       isListLoading: true,
       isListFetching: false,
+      isReloading: false,
       isListError: false,
-      refetchResumes: vi.fn(),
-      duplicateResume: vi.fn(),
-      deleteResume: vi.fn(),
+      handleReload: vi.fn(),
+      refetchResumes: vi.fn() as any,
+      duplicateResume: vi.fn() as any,
+      deleteResume: vi.fn() as any,
       isCreating: false,
       isDuplicating: null,
       isAnyActionInProgress: false,
       canCreate: false,
-      handleCreate: vi.fn(),
+      handleCreate: vi.fn() as any,
     });
 
     renderWithProviders(<ResumeDashboard />);
@@ -36,21 +38,23 @@ describe('ResumeDashboard Component', () => {
     expect(screen.queryByText(/Failed to load/i)).not.toBeInTheDocument();
   });
 
-  it('displays "Failed to load. Click to reload" when isListError is true and calls refetch on click', () => {
-    const mockRefetch = vi.fn();
+  it('displays "Failed to load. Click to reload" when isListError is true and calls handleReload on click', () => {
+    const mockReload = vi.fn();
     vi.mocked(useResumeDashboard).mockReturnValue({
       resumes: [],
       isListLoading: false,
       isListFetching: false,
+      isReloading: false,
       isListError: true,
-      refetchResumes: mockRefetch,
-      duplicateResume: vi.fn(),
-      deleteResume: vi.fn(),
+      handleReload: mockReload,
+      refetchResumes: vi.fn() as any,
+      duplicateResume: vi.fn() as any,
+      deleteResume: vi.fn() as any,
       isCreating: false,
       isDuplicating: null,
       isAnyActionInProgress: false,
       canCreate: true,
-      handleCreate: vi.fn(),
+      handleCreate: vi.fn() as any,
     });
 
     renderWithProviders(<ResumeDashboard />);
@@ -60,23 +64,25 @@ describe('ResumeDashboard Component', () => {
     expect(screen.getByText(/Click to reload/i)).toBeInTheDocument();
 
     fireEvent.click(retryButton!);
-    expect(mockRefetch).toHaveBeenCalledTimes(1);
+    expect(mockReload).toHaveBeenCalledTimes(1);
   });
 
-  it('displays "Reloading..." spinner card when isListFetching is true during retry', () => {
+  it('displays "Reloading..." spinner card when isReloading is true during retry', () => {
     vi.mocked(useResumeDashboard).mockReturnValue({
       resumes: [],
       isListLoading: false,
       isListFetching: true,
+      isReloading: true,
       isListError: true,
-      refetchResumes: vi.fn(),
-      duplicateResume: vi.fn(),
-      deleteResume: vi.fn(),
+      handleReload: vi.fn(),
+      refetchResumes: vi.fn() as any,
+      duplicateResume: vi.fn() as any,
+      deleteResume: vi.fn() as any,
       isCreating: false,
       isDuplicating: null,
       isAnyActionInProgress: false,
       canCreate: true,
-      handleCreate: vi.fn(),
+      handleCreate: vi.fn() as any,
     });
 
     renderWithProviders(<ResumeDashboard />);
@@ -94,10 +100,12 @@ describe('ResumeDashboard Component', () => {
       ],
       isListLoading: false,
       isListFetching: false,
+      isReloading: false,
       isListError: false,
-      refetchResumes: vi.fn(),
-      duplicateResume: vi.fn(),
-      deleteResume: vi.fn(),
+      handleReload: vi.fn(),
+      refetchResumes: vi.fn() as any,
+      duplicateResume: vi.fn() as any,
+      deleteResume: vi.fn() as any,
       isCreating: false,
       isDuplicating: null,
       isAnyActionInProgress: false,
