@@ -13,6 +13,9 @@ export interface AIProviderConfig {
   isConnected: boolean;
 }
 
+/** Supported AI modal operating modes */
+export type AIGenerateMode = 'generate' | 'refine';
+
 /** Redux state shape for AI settings */
 export interface AISettingsState {
   providers: AIProviderConfig[];
@@ -22,6 +25,7 @@ export interface AISettingsState {
   availableModels: Record<string, string[]>;
   modelsFetching: Record<string, boolean>;
   generateModalOpen: boolean;
+  generateMode: AIGenerateMode;
   generateStatus: 'idle' | 'generating' | 'success' | 'error';
   generateError: string | null;
 }

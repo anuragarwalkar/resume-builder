@@ -1,6 +1,7 @@
 import type { AIProvider, AIProviderConfig } from '../types/ai';
 import type { ResumeData } from '../types/resume';
-import { resumeSchema, buildGenerateResumePrompt } from './promptBuilder';
+import { resumeSchema, buildGenerateResumePrompt, buildRefineResumePrompt } from './promptBuilder';
+
 
 /**
  * Creates a LangChain BaseChatModel instance for the given provider config.
@@ -198,13 +199,96 @@ export async function generateResume(
   const response = await model.invoke(fallbackPrompt);
   const content = typeof response.content === 'string' ? response.content : JSON.stringify(response.content);
   
+  return parseAIResumeResponse(content);
+}
+
+export function parseAIResumeResponse(rawContent: string): Partial<ResumeData> {
+  let cleaned = rawContent.trim();
+  const jsonMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (jsonMatch && jsonMatch[1]) {
+    cleaned = jsonMatch[1].trim();
+  } else {
+    cleaned = cleaned.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+  }
+  
+  const firstBraced = cleaned.indexOf('{');
+  const lastBraced = cleaned.lastIndexOf('}');
+  if (firstBraced !== -1 && lastBraced !== -1 && lastBraced > firstBraced) {
+    cleaned = cleaned.substring(firstBraced, lastBraced + 1);
+  }
+  
   try {
-    const cleaned = content.replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();
     return JSON.parse(cleaned) as Partial<ResumeData>;
-  } catch (_err) {
+  } catch {
     throw new Error("Failed to parse AI response as valid JSON.");
   }
 }
+
+export async function* streamGenerateResume(
+  config: AIProviderConfig,
+  promptText: string
+): AsyncGenerator<string> {
+  const model = await createChatModel(config);
+  const prompt = buildGenerateResumePrompt(promptText);
+  // @ts-ignore - LangChain BaseChatModel supports stream() in newer versions
+  const stream = await model.stream(prompt);
+  for await (const chunk of stream) {
+    if (typeof chunk.content === 'string') {
+      yield chunk.content;
+    } else if (chunk.content) {
+      yield JSON.stringify(chunk.content);
+    }
+  }
+}
+
+export async function refineResume(
+  config: AIProviderConfig,
+  existingResume: ResumeData,
+  instruction: string,
+  jobDescription?: string,
+  targetSections?: string[]
+): Promise<Partial<ResumeData>> {
+  const model = await createChatModel(config);
+  const promptText = buildRefineResumePrompt(existingResume, instruction, jobDescription, targetSections);
+  
+  try {
+    if (typeof model.withStructuredOutput === 'function') {
+      const structuredLlm = model.withStructuredOutput(resumeSchema);
+      const result = await structuredLlm.invoke([
+        { role: 'system', content: 'You are an expert resume consultant. Refine the resume as requested.' },
+        { role: 'user', content: promptText }
+      ]);
+      return result as Partial<ResumeData>;
+    }
+  } catch (err) {
+    console.warn("Structured output failed or not supported by provider, falling back to JSON parsing", err);
+  }
+
+  const response = await model.invoke(promptText);
+  const content = typeof response.content === 'string' ? response.content : JSON.stringify(response.content);
+  return parseAIResumeResponse(content);
+}
+
+export async function* streamRefineResume(
+  config: AIProviderConfig,
+  existingResume: ResumeData,
+  instruction: string,
+  jobDescription?: string,
+  targetSections?: string[]
+): AsyncGenerator<string> {
+  const model = await createChatModel(config);
+  const prompt = buildRefineResumePrompt(existingResume, instruction, jobDescription, targetSections);
+  // @ts-ignore - LangChain BaseChatModel supports stream() in newer versions
+  const stream = await model.stream(prompt);
+  for await (const chunk of stream) {
+    if (typeof chunk.content === 'string') {
+      yield chunk.content;
+    } else if (chunk.content) {
+      yield JSON.stringify(chunk.content);
+    }
+  }
+}
+
 
 import type { ATSResult } from '../types/ats';
 import { cleanResumeData } from './atsFormatter';

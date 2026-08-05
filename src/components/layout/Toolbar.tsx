@@ -30,6 +30,7 @@ import { ResumeSwitcher } from '../shared/ResumeSwitcher';
 import { useGeneratePublicLinkMutation, useRemovePublicLinkMutation } from '../../store/resumeApi';
 import { setPublicLink } from '../../store/resumeSlice';
 import { toggleGenerateModal } from '../../store/aiSlice';
+import { isResumeEmpty } from '../../utils/resumeUtils';
 import type { RootState } from '../../store';
 import type { AppMode } from '../../types/resume';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -202,16 +203,25 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
           {/* Network & Cloud sync status — always rendered to prevent layout shift */}
           <NetworkSyncStatus />
 
-          {/* AI Generate */}
+          {/* AI Generate / Refine */}
           <button
             data-tour-step="ai-generate"
-            onClick={() => dispatch(toggleGenerateModal(true))}
+            onClick={() => {
+              const targetMode = isResumeEmpty(resume) ? 'generate' : 'refine';
+              dispatch(toggleGenerateModal({ open: true, mode: targetMode }));
+            }}
             disabled={isLoading}
-            title="Generate Resume with AI"
-            className={`flex items-center justify-center gap-1.5 w-10 h-10 md:w-8 md:h-8 xl:w-auto xl:h-auto xl:px-3 xl:py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30 transition-all shadow-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            title={isResumeEmpty(resume) ? "Generate Resume with AI" : "Refine Resume with AI"}
+            className={`flex items-center justify-center gap-1.5 w-10 h-10 md:w-8 md:h-8 xl:w-auto xl:h-auto xl:px-3 xl:py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm ${
+              isResumeEmpty(resume)
+                ? 'text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-indigo-500/30'
+                : 'text-teal-400 hover:text-teal-300 hover:bg-teal-500/10 border border-teal-500/30'
+            } ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
-            <Sparkles size={14} />
-            <span className="hidden xl:inline whitespace-nowrap">AI Generate</span>
+            {isResumeEmpty(resume) ? <Sparkles size={14} /> : <Zap size={14} />}
+            <span className="hidden xl:inline whitespace-nowrap">
+              {isResumeEmpty(resume) ? 'AI Generate' : 'AI Refine'}
+            </span>
           </button>
 
 

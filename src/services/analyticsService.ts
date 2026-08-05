@@ -62,7 +62,7 @@ export const trackThemeModeChange = (mode: string) => {
   trackEvent('theme_mode_change', { mode });
 };
 
-export const trackAIAction = (action: 'generate' | 'settings_open' | 'provider_add', provider?: AIProvider | string) => {
+export const trackAIAction = (action: 'generate' | 'refine' | 'settings_open' | 'provider_add', provider?: AIProvider | string) => {
   trackEvent(`ai_${action}`, { provider });
 };
 
