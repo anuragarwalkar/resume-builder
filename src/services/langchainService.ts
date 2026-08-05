@@ -1,18 +1,26 @@
 import type { AIProvider, AIProviderConfig } from '../types/ai';
 import type { ResumeData } from '../types/resume';
 import { resumeSchema, buildGenerateResumePrompt, buildRefineResumePrompt } from './promptBuilder';
+import { resolveBuiltInApiKey } from '../data/aiProviders';
 
+const resolveProviderApiKey = (config: AIProviderConfig): string => {
+  if (config.isBuiltIn) {
+    return resolveBuiltInApiKey() || config.apiKey || '';
+  }
+  return config.apiKey || '';
+};
 
 /**
  * Creates a LangChain BaseChatModel instance for the given provider config.
  * Each provider is dynamically imported to enable lazy-loading of the AI bundle.
  */
 export async function createChatModel(config: AIProviderConfig) {
+  const apiKey = resolveProviderApiKey(config);
   switch (config.provider) {
     case 'openai': {
       const { ChatOpenAI } = await import('@langchain/openai');
       return new ChatOpenAI({
-        openAIApiKey: config.apiKey,
+        openAIApiKey: apiKey,
         modelName: config.model,
         configuration: { baseURL: config.baseUrl || undefined },
       });
@@ -20,7 +28,7 @@ export async function createChatModel(config: AIProviderConfig) {
     case 'anthropic': {
       const { ChatAnthropic } = await import('@langchain/anthropic');
       return new ChatAnthropic({
-        anthropicApiKey: config.apiKey,
+        anthropicApiKey: apiKey,
         modelName: config.model,
         anthropicApiUrl: config.baseUrl || undefined,
       });
@@ -28,7 +36,7 @@ export async function createChatModel(config: AIProviderConfig) {
     case 'google': {
       const { ChatGoogleGenerativeAI } = await import('@langchain/google-genai');
       return new ChatGoogleGenerativeAI({
-        apiKey: config.apiKey,
+        apiKey,
         model: config.model,
       });
     }

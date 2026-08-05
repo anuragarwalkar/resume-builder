@@ -47,6 +47,8 @@ export function SettingsModal() {
     displayModels,
     isFetchingModels,
     canSave,
+    canTestConnection,
+    isBuiltIn,
     providers,
     handleProviderChange,
     handleFieldChange,
@@ -264,12 +266,13 @@ export function SettingsModal() {
                   return (
                     <button
                       key={pid}
+                      disabled={isBuiltIn}
                       onClick={() => handleProviderChange(pid)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border transition-all text-left ${
                         isSelected
                           ? 'border-indigo-500/50 bg-indigo-600/10 text-indigo-400'
                           : 'border-[var(--border-color)] bg-[var(--editor-bg)] text-[var(--text-secondary)] hover:border-[var(--border-color-hover)] hover:text-[var(--text-primary)]'
-                      }`}
+                      } ${isBuiltIn && !isSelected ? 'opacity-40 cursor-not-allowed' : ''}`}
                     >
                       <span className={isSelected ? 'text-indigo-400' : 'text-[var(--text-muted)]'}>
                         {PROVIDER_ICONS_SM[pmeta.iconName]}
@@ -303,28 +306,47 @@ export function SettingsModal() {
                 <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide block mb-1.5">
                   API Key
                 </label>
-                <div className="relative">
-                  <input
-                    type={showApiKey ? 'text' : 'password'}
-                    value={form.apiKey}
-                    onChange={(e) => handleFieldChange('apiKey', e.target.value)}
-                    placeholder={meta.placeholder}
-                    className="w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 pr-10 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowApiKey(!showApiKey)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-                  >
-                    {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
-                  </button>
-                </div>
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  <Info size={11} className="text-[var(--text-muted)] shrink-0" />
-                  <span className="text-[10px] text-[var(--text-muted)]">
-                    {meta.helpText} — Keys are stored locally and never sent to our servers.
-                  </span>
-                </div>
+                {isBuiltIn ? (
+                  <>
+                    <input
+                      type="text"
+                      disabled
+                      value="•••••••••••••••••••••••••••••••• (Built-in Free Key)"
+                      className="w-full bg-[var(--input-bg)] opacity-70 border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-muted)] focus:outline-none font-mono cursor-not-allowed"
+                    />
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <Info size={11} className="text-[var(--text-muted)] shrink-0" />
+                      <span className="text-[10px] text-[var(--text-muted)]">
+                        This free provider uses a built-in API key configured at build time. The key is securely hidden.
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="relative">
+                      <input
+                        type={showApiKey ? 'text' : 'password'}
+                        value={form.apiKey}
+                        onChange={(e) => handleFieldChange('apiKey', e.target.value)}
+                        placeholder={meta.placeholder}
+                        className="w-full bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-2 pr-10 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowApiKey(!showApiKey)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                      >
+                        {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <Info size={11} className="text-[var(--text-muted)] shrink-0" />
+                      <span className="text-[10px] text-[var(--text-muted)]">
+                        {meta.helpText} — Keys are stored locally and never sent to our servers.
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -427,7 +449,7 @@ export function SettingsModal() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleTestConnection}
-                disabled={testing || (!form.apiKey && meta.requiresApiKey)}
+                disabled={!canTestConnection}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] disabled:opacity-50 transition-all"
               >
                 {testing ? (

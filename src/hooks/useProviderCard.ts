@@ -18,6 +18,7 @@ export function useProviderCard(
   return {
     meta,
     isActive,
+    canDelete: !config.isBuiltIn,
     handleEdit,
     handleDelete,
     handleSetActive,

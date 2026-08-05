@@ -1,9 +1,13 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { AIProviderConfig, AISettingsState, AIGenerateMode } from '../types/ai';
+import { createBuiltInProvider, BUILTIN_PROVIDER_ID } from '../data/aiProviders';
+
+const initialBuiltIn = createBuiltInProvider();
+const initialProviders: AIProviderConfig[] = initialBuiltIn ? [{ ...initialBuiltIn, isDefault: true }] : [];
 
 const initialState: AISettingsState = {
-  providers: [],
-  activeProviderId: null,
+  providers: initialProviders,
+  activeProviderId: initialBuiltIn ? initialBuiltIn.id : null,
   settingsModalOpen: false,
   availableModels: {},
   modelsFetching: {},
@@ -39,10 +43,12 @@ export const aiSlice = createSlice({
     },
 
     removeProvider: (state, action: PayloadAction<string>) => {
+      const target = state.providers.find((p) => p.id === action.payload);
+      if (!target || target.isBuiltIn) return;
+
       state.providers = state.providers.filter((p) => p.id !== action.payload);
-      if (state.activeProviderId === action.payload) {
-        state.activeProviderId = state.providers[0]?.id ?? null;
-      }
+      const wasActive = state.activeProviderId === action.payload;
+      state.activeProviderId = wasActive ? (state.providers[0]?.id ?? null) : state.activeProviderId;
     },
 
     setActiveProvider: (state, action: PayloadAction<string | null>) => {
@@ -110,6 +116,40 @@ export const aiSlice = createSlice({
     setGenerateError: (state, action: PayloadAction<string | null>) => {
       state.generateError = action.payload;
     },
+
+    syncBuiltInProviders: (state) => {
+      const builtin = createBuiltInProvider();
+      const existingIndex = state.providers.findIndex((p) => p.id === BUILTIN_PROVIDER_ID || p.isBuiltIn);
+
+      if (!builtin && existingIndex === -1) return;
+      if (!builtin) {
+        const wasActive = state.activeProviderId === state.providers[existingIndex]?.id;
+        state.providers = state.providers.filter((p) => !p.isBuiltIn && p.id !== BUILTIN_PROVIDER_ID);
+        state.activeProviderId = wasActive ? (state.providers[0]?.id ?? null) : state.activeProviderId;
+        return;
+      }
+
+      if (existingIndex !== -1) {
+        const existing = state.providers[existingIndex];
+        state.providers[existingIndex] = {
+          ...existing,
+          provider: builtin.provider,
+          label: builtin.label,
+          baseUrl: builtin.baseUrl,
+          model: builtin.model,
+          apiKey: '',
+          isBuiltIn: true,
+        };
+        return;
+      }
+
+      const shouldBeDefault = state.providers.length === 0 || !state.activeProviderId;
+      const providerToAdd = { ...builtin, isDefault: shouldBeDefault };
+
+      state.providers = state.providers.map((p) => ({ ...p, isDefault: shouldBeDefault ? false : p.isDefault }));
+      state.activeProviderId = shouldBeDefault ? providerToAdd.id : state.activeProviderId;
+      state.providers.unshift(providerToAdd);
+    },
   },
 });
 
@@ -126,6 +166,7 @@ export const {
   setGenerateMode,
   setGenerateStatus,
   setGenerateError,
+  syncBuiltInProviders,
 } = aiSlice.actions;
 
 export default aiSlice.reducer;

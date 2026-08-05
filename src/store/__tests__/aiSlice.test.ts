@@ -12,8 +12,10 @@ import aiReducer, {
   setGenerateMode,
   setGenerateStatus,
   setGenerateError,
+  syncBuiltInProviders,
 } from '../aiSlice';
-import type { AIProviderConfig } from '../types/ai';
+import type { AIProviderConfig } from '../../types/ai';
+import { createBuiltInProvider } from '../../data/aiProviders';
 
 describe('aiSlice', () => {
   const initialState = {
@@ -41,7 +43,15 @@ describe('aiSlice', () => {
   };
 
   it('should handle initial state', () => {
-    expect(aiReducer(undefined, { type: 'unknown' })).toEqual(initialState);
+    const initialBuiltIn = createBuiltInProvider();
+    const expectedProviders = initialBuiltIn ? [{ ...initialBuiltIn, isDefault: true }] : [];
+    const expectedActiveId = initialBuiltIn ? initialBuiltIn.id : null;
+
+    expect(aiReducer(undefined, { type: 'unknown' })).toEqual({
+      ...initialState,
+      providers: expectedProviders,
+      activeProviderId: expectedActiveId,
+    });
   });
 
   it('should handle addProvider', () => {
@@ -121,5 +131,17 @@ describe('aiSlice', () => {
   it('should handle setGenerateError', () => {
     const state = aiReducer(initialState, setGenerateError('API error'));
     expect(state.generateError).toBe('API error');
+  });
+
+  it('should handle setGenerateMode', () => {
+    const state = aiReducer(initialState, setGenerateMode('refine'));
+    expect(state.generateMode).toBe('refine');
+  });
+
+  it('should handle syncBuiltInProviders', () => {
+    const state = aiReducer(initialState, syncBuiltInProviders());
+    const initialBuiltIn = createBuiltInProvider();
+    const expectedCount = initialBuiltIn ? 1 : 0;
+    expect(state.providers.length).toBe(expectedCount);
   });
 });

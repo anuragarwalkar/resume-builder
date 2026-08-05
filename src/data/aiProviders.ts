@@ -1,4 +1,4 @@
-import type { AIProvider, ProviderMeta } from '../types/ai';
+import type { AIProvider, AIProviderConfig, ProviderMeta } from '../types/ai';
 
 export const PROVIDER_META: Record<AIProvider, ProviderMeta> = {
   openai: {
@@ -48,3 +48,50 @@ export const PROVIDER_META: Record<AIProvider, ProviderMeta> = {
 };
 
 export const PROVIDER_LIST: AIProvider[] = ['openai', 'anthropic', 'google', 'ollama'];
+
+export const BUILTIN_PROVIDER_ID = 'builtin-ai-provider';
+
+/**
+ * Returns the built-in AI API key configured via environment variables at build time.
+ * Falls back to VITE_GOOGLE_GEMINI_API_KEY for backwards compatibility.
+ */
+export const resolveBuiltInApiKey = (): string => {
+  const primaryKey = import.meta.env.VITE_BUILTIN_AI_KEY;
+  if (primaryKey && typeof primaryKey === 'string') return primaryKey.trim();
+
+  const fallbackGeminiKey = import.meta.env.VITE_GOOGLE_GEMINI_API_KEY;
+  if (fallbackGeminiKey && typeof fallbackGeminiKey === 'string') return fallbackGeminiKey.trim();
+
+  return '';
+};
+
+/**
+ * Creates a built-in AIProviderConfig from environment variables configured at build time.
+ * The actual API key is omitted from the state object (`apiKey: ''`) so it is never exposed in Redux or IndexedDB storage.
+ */
+export const createBuiltInProvider = (): AIProviderConfig | null => {
+  const envProviderRaw = (import.meta.env.VITE_BUILTIN_AI_PROVIDER as string | undefined)?.toLowerCase();
+  const isValidProvider = envProviderRaw && Object.prototype.hasOwnProperty.call(PROVIDER_META, envProviderRaw);
+  const providerType: AIProvider = isValidProvider ? (envProviderRaw as AIProvider) : 'google';
+  const meta = PROVIDER_META[providerType];
+  const apiKey = resolveBuiltInApiKey();
+
+  if (meta.requiresApiKey && !apiKey) return null;
+
+  const customLabel = (import.meta.env.VITE_BUILTIN_AI_LABEL as string | undefined)?.trim();
+  const customModel = (import.meta.env.VITE_BUILTIN_AI_MODEL as string | undefined)?.trim();
+  const customBaseUrl = (import.meta.env.VITE_BUILTIN_AI_BASE_URL as string | undefined)?.trim();
+  const defaultFallbackModel = providerType === 'google' ? 'gemini-2.0-flash' : (meta.fallbackModels[0] ?? '');
+
+  return {
+    id: BUILTIN_PROVIDER_ID,
+    provider: providerType,
+    label: customLabel || `${meta.name} (Free)`,
+    apiKey: '', // Keep empty in state and storage for security
+    baseUrl: customBaseUrl || meta.defaultBaseUrl,
+    model: customModel || defaultFallbackModel,
+    isDefault: false,
+    isConnected: true,
+    isBuiltIn: true,
+  };
+};

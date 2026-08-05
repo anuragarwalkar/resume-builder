@@ -11,6 +11,7 @@ export interface AIProviderConfig {
   model: string;
   isDefault: boolean;
   isConnected: boolean;
+  isBuiltIn?: boolean;
 }
 
 /** Supported AI modal operating modes */

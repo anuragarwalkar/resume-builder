@@ -28,7 +28,7 @@ interface ProviderCardProps {
 }
 
 export function ProviderCard({ config, isActive, onEdit, onDelete, onSetActive }: ProviderCardProps) {
-  const { meta, handleEdit, handleDelete, handleSetActive } = useProviderCard(
+  const { meta, canDelete, handleEdit, handleDelete, handleSetActive } = useProviderCard(
     config,
     isActive,
     onEdit,
@@ -90,16 +90,18 @@ export function ProviderCard({ config, isActive, onEdit, onDelete, onSetActive }
         >
           <Pencil size={12} />
         </button>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDelete();
-          }}
-          className="p-1 rounded text-[var(--text-muted)] hover:text-red-400 transition-colors"
-          title="Delete"
-        >
-          <Trash2 size={12} />
-        </button>
+        {canDelete && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete();
+            }}
+            className="p-1 rounded text-[var(--text-muted)] hover:text-red-400 transition-colors"
+            title="Delete"
+          >
+            <Trash2 size={12} />
+          </button>
+        )}
       </div>
     </div>
   );

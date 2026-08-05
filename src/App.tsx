@@ -8,6 +8,7 @@ import { PWAPrompt } from './components/shared/PWAPrompt';
 import { PageTransition } from './components/shared/PageTransition';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 import { useWebMCP } from './hooks/useWebMCP';
+import { useAIInitializer } from './hooks/useAIInitializer';
 import { DeleteResumeModal } from './components/shared/DeleteResumeModal';
 
 const BuilderRoute = lazy(() => 
@@ -60,6 +61,7 @@ function App() {
 
   useAnalyticsPageView();
   useWebMCP();
+  useAIInitializer();
 
   return (
     <>
