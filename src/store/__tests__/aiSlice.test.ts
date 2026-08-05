@@ -9,6 +9,7 @@ import aiReducer, {
   setAvailableModels,
   setModelsFetching,
   toggleGenerateModal,
+  toggleNewResumeModal,
   setGenerateStatus,
   setGenerateError,
   syncBuiltInProviders,
@@ -24,6 +25,7 @@ describe('aiSlice', () => {
     availableModels: {},
     modelsFetching: {},
     generateModalOpen: false,
+    newResumeModalOpen: false,
     generateStatus: 'idle' as const,
     generateError: null,
     settingsModalTab: 'general' as const,
@@ -97,6 +99,11 @@ describe('aiSlice', () => {
   it('should handle toggleSettingsModal (boolean)', () => {
     const state = aiReducer(initialState, toggleSettingsModal(true));
     expect(state.settingsModalOpen).toBe(true);
+  });
+
+  it('should handle toggleNewResumeModal', () => {
+    const state = aiReducer(initialState, toggleNewResumeModal(true));
+    expect(state.newResumeModalOpen).toBe(true);
   });
 
   it('should handle toggleSettingsModal (object)', () => {

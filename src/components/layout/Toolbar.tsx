@@ -42,6 +42,10 @@ const AIResumeModal = lazy(() =>
   import('../shared/AIResumeModal').then((m) => ({ default: m.AIResumeModal }))
 );
 
+const NewResumeAIModal = lazy(() =>
+  import('../shared/NewResumeAIModal').then((m) => ({ default: m.NewResumeAIModal }))
+);
+
 const THEME_ICONS: Record<ThemeMode, React.ReactNode> = {
   system: <Monitor size={14} />,
   dark: <Moon size={14} />,
@@ -67,6 +71,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
   const isLoading = dataLoading || authLoading || (!!user && !activeResumeId);
   const { isModalOpen, openSettings } = useAISettings();
   const generateModalOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
+  const newResumeModalOpen = useSelector((state: RootState) => state.ai.newResumeModalOpen);
   const [downloading, setDownloading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
@@ -360,6 +365,12 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       {generateModalOpen && createPortal(
         <Suspense fallback={null}>
           <AIResumeModal />
+        </Suspense>,
+        document.body
+      )}
+      {newResumeModalOpen && createPortal(
+        <Suspense fallback={null}>
+          <NewResumeAIModal />
         </Suspense>,
         document.body
       )}

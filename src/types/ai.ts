@@ -24,6 +24,7 @@ export interface AISettingsState {
   availableModels: Record<string, string[]>;
   modelsFetching: Record<string, boolean>;
   generateModalOpen: boolean;
+  newResumeModalOpen: boolean;
 
   generateStatus: 'idle' | 'generating' | 'success' | 'error';
   generateError: string | null;

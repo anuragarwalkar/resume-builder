@@ -12,6 +12,7 @@ const initialState: AISettingsState = {
   availableModels: {},
   modelsFetching: {},
   generateModalOpen: false,
+  newResumeModalOpen: false,
 
   generateStatus: 'idle',
   generateError: null,
@@ -102,6 +103,10 @@ export const aiSlice = createSlice({
       }
     },
 
+    toggleNewResumeModal: (state, action: PayloadAction<boolean>) => {
+      state.newResumeModalOpen = action.payload;
+    },
+
 
     setGenerateStatus: (state, action: PayloadAction<'idle' | 'generating' | 'success' | 'error'>) => {
       state.generateStatus = action.payload;
@@ -157,6 +162,7 @@ export const {
   setAvailableModels,
   setModelsFetching,
   toggleGenerateModal,
+  toggleNewResumeModal,
   setGenerateStatus,
   setGenerateError,
   syncBuiltInProviders,
