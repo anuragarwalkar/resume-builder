@@ -61,4 +61,67 @@ test.describe('Dashboard & Resume Management (Authenticated)', () => {
     // Ensure a resume copy appears in the list
     await expect(authUserPage.locator('h3:has-text("(Copy)")').first()).toBeVisible();
   });
+
+  test('opens custom delete confirmation modal and allows canceling deletion', async ({ authUserPage }) => {
+    // Create first resume
+    await createResumeFromDashboard(authUserPage);
+
+    // Return to dashboard
+    await authUserPage.goto('/dashboard');
+    await expect(authUserPage.locator(SEL.DASHBOARD_TITLE)).toBeVisible();
+
+    // Click on 3-dot menu button
+    const moreBtn = authUserPage.locator('button[title="More actions"]').first();
+    await expect(moreBtn).toBeAttached();
+    await moreBtn.click();
+
+    // Click Delete to trigger custom modal
+    const deleteBtn = authUserPage.locator('button:has-text("Delete")').first();
+    await expect(deleteBtn).toBeVisible();
+    await deleteBtn.click();
+
+    // Verify custom modal opens
+    const modalTitle = authUserPage.locator('h3:has-text("Delete Resume?")');
+    await expect(modalTitle).toBeVisible();
+
+    // Click Cancel button in modal
+    const cancelBtn = authUserPage.locator('button:has-text("Cancel")').first();
+    await expect(cancelBtn).toBeVisible();
+    await cancelBtn.click();
+
+    // Verify modal closes and resume still remains on dashboard
+    await expect(modalTitle).not.toBeVisible();
+    await expect(authUserPage.locator('a[href^="/edit/"]').first()).toBeVisible();
+  });
+
+  test('allows deleting a resume via custom delete confirmation modal', async ({ authUserPage }) => {
+    // Create first resume
+    await createResumeFromDashboard(authUserPage);
+
+    // Return to dashboard
+    await authUserPage.goto('/dashboard');
+    await expect(authUserPage.locator(SEL.DASHBOARD_TITLE)).toBeVisible();
+
+    // Click on 3-dot menu button
+    const moreBtn = authUserPage.locator('button[title="More actions"]').first();
+    await expect(moreBtn).toBeAttached();
+    await moreBtn.click();
+
+    // Click Delete to trigger custom modal
+    const deleteBtn = authUserPage.locator('button:has-text("Delete")').first();
+    await expect(deleteBtn).toBeVisible();
+    await deleteBtn.click();
+
+    // Verify custom modal opens and click Delete Resume
+    const modalTitle = authUserPage.locator('h3:has-text("Delete Resume?")');
+    await expect(modalTitle).toBeVisible();
+
+    const confirmBtn = authUserPage.locator('button:has-text("Delete Resume")').first();
+    await expect(confirmBtn).toBeVisible();
+    await confirmBtn.click();
+
+    // Verify modal closes after successful deletion
+    await expect(modalTitle).not.toBeVisible();
+  });
 });
+

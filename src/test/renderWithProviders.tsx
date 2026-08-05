@@ -1,8 +1,7 @@
 import React, { type PropsWithChildren } from 'react';
 import { render } from '@testing-library/react';
 import type { RenderOptions } from '@testing-library/react';
-import { configureStore } from '@reduxjs/toolkit';
-import type { PreloadedStateShapeFromReducersMapObject } from '@reduxjs/toolkit';
+import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -13,7 +12,15 @@ import aiReducer from '../store/aiSlice';
 import atsReducer from '../store/atsSlice';
 import onboardingReducer from '../store/onboardingSlice';
 import { resumeApi } from '../store/resumeApi';
-import type { RootState } from '../store';
+
+const testRootReducer = combineReducers({
+  resume: resumeReducer,
+  resumeManager: resumeManagerReducer,
+  ai: aiReducer,
+  ats: atsReducer,
+  onboarding: onboardingReducer,
+  [resumeApi.reducerPath]: resumeApi.reducer,
+});
 
 // We mock AuthContext since we don't want to use real Firebase in tests
 // For simplicity in testing, we can define a mock AuthContext if we need it in components
@@ -23,26 +30,19 @@ import type { RootState } from '../store';
 // This type interface extends the default options for render from RTL, as well
 // as allows the user to specify other things such as initialState, store.
 interface ExtendedRenderOptions extends Omit<RenderOptions, 'queries'> {
-  preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>;
+  preloadedState?: Record<string, any>;
   store?: ReturnType<typeof setupStore>;
   route?: string;
 }
 
-function setupStore(preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>) {
+function setupStore(preloadedState?: Record<string, any>) {
   return configureStore({
-    reducer: {
-      resume: resumeReducer,
-      resumeManager: resumeManagerReducer,
-      ai: aiReducer,
-      ats: atsReducer,
-      onboarding: onboardingReducer,
-      [resumeApi.reducerPath]: resumeApi.reducer,
-    },
+    reducer: testRootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         serializableCheck: false,
-      }).concat(resumeApi.middleware),
-    preloadedState,
+      }).concat(resumeApi.middleware as any) as any,
+    preloadedState: preloadedState as any,
   });
 }
 
