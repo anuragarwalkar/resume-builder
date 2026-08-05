@@ -6,7 +6,8 @@ import {
   Trash2, 
   Edit2, 
   Globe, 
-  Check 
+  Check,
+  Loader2,
 } from 'lucide-react';
 import { useResumeSwitcher } from '../../hooks/useResumeSwitcher';
 import { useState } from 'react';
@@ -27,7 +28,9 @@ export function ResumeSwitcher() {
     startRename,
     submitRename,
     handleRenameKeyDown,
-    handleDelete
+    handleDelete,
+    isCreating,
+    isAnyActionInProgress,
   } = useResumeSwitcher();
 
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
@@ -177,12 +180,22 @@ export function ResumeSwitcher() {
 
           <div className="p-2 border-t border-[var(--border-color)] bg-[var(--sidebar-bg)]">
             <button
+              type="button"
               onClick={handleCreate}
-              disabled={resumes.length >= 3}
+              disabled={resumes.length >= 3 || isAnyActionInProgress}
               className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-indigo-500/20"
             >
-              <Plus size={16} />
-              {resumes.length >= 3 ? 'Limit Reached (3/3)' : 'Create New Resume'}
+              {isCreating ? (
+                <>
+                  <Loader2 size={16} className="animate-spin shrink-0" />
+                  <span>Creating resume...</span>
+                </>
+              ) : (
+                <>
+                  <Plus size={16} className="shrink-0" />
+                  <span>{resumes.length >= 3 ? 'Limit Reached (3/3)' : 'Create New Resume'}</span>
+                </>
+              )}
             </button>
           </div>
         </div>

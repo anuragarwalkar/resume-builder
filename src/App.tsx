@@ -8,6 +8,7 @@ import { PWAPrompt } from './components/shared/PWAPrompt';
 import { PageTransition } from './components/shared/PageTransition';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 import { useWebMCP } from './hooks/useWebMCP';
+import { DeleteResumeModal } from './components/shared/DeleteResumeModal';
 
 const BuilderRoute = lazy(() => 
   import('./components/layout/BuilderRoute').then(module => ({ 
@@ -103,6 +104,7 @@ function App() {
       </Suspense>
       <UpdateToast show={needRefresh} onUpdate={updateApp} onDismiss={dismissUpdate} />
       <PWAPrompt />
+      <DeleteResumeModal />
     </>
   );
 }

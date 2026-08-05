@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 interface ResumeCardMenuProps {
   resumeId: string;
   resumeTitle: string;
+  disabled?: boolean;
   onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 }
@@ -16,7 +17,8 @@ export function ResumeCardMenu(props: ResumeCardMenuProps) {
     <div ref={menuRef} className="relative z-20">
       <button
         onClick={toggleMenu}
-        className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-color)] transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
+        disabled={props.disabled}
+        className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-color)] transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 disabled:opacity-40 disabled:cursor-not-allowed"
         title="More actions"
         aria-label="More actions"
       >

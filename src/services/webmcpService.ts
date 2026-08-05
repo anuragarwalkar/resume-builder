@@ -20,7 +20,7 @@ export const createWebMCPTools = (
   navigate: NavigateFunction,
   uid?: string | null,
   createResumeAction?: (title?: string) => Promise<string | null>,
-  deleteResumeAction?: (resumeId: string) => Promise<void>,
+  deleteResumeAction?: (resumeId: string, skipConfirm?: boolean) => Promise<void>,
   activeResumeId?: string | null
 ): WebMCPToolDefinition[] => {
   return [
@@ -279,7 +279,7 @@ export const createWebMCPTools = (
         }
         try {
           if (uid && deleteResumeAction && activeResumeId) {
-             await deleteResumeAction(activeResumeId);
+             await deleteResumeAction(activeResumeId, true);
              return 'Deleted active authenticated resume.';
           } else {
              store.dispatch(resetResume());

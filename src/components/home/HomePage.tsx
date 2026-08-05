@@ -1,12 +1,10 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { setGuestResumeCreated } from '../../store/resumeSlice';
 import { HomeNavbar } from './HomeNavbar';
 import { HomeFooter } from './HomeFooter';
-import { Sparkles, FileText, Globe, LayoutTemplate, Plus, RefreshCw } from 'lucide-react';
+import { Sparkles, FileText, Globe, LayoutTemplate, Plus, RefreshCw, Loader2 } from 'lucide-react';
 import { ResumeCardMenu } from './ResumeCardMenu';
 import { useAuth } from '../../context/AuthContext';
-import { useResumeManager } from '../../hooks/useResumeManager';
+import { useResumeDashboard } from '../../hooks/useResumeDashboard';
 import { useTypewriter } from '../../hooks/useTypewriter';
 import { useCursorGlow } from '../../hooks/useCursorGlow';
 import { useEffect, useState } from 'react';
@@ -374,26 +372,21 @@ function AIProviderPill({ label }: { label: string }) {
 }
 
 function ResumeDashboard() {
-  const { user } = useAuth();
-  const { resumes, createResume, duplicateResume, deleteResume, isListLoading, isListError, refetchResumes } = useResumeManager();
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-
-  const handleCreate = async () => {
-    if (!user) {
-      dispatch(setGuestResumeCreated(true));
-      navigate('/edit/default');
-      return;
-    }
-    const newId = await createResume('New Resume');
-    if (newId) {
-      navigate(`/edit/${newId}`);
-    }
-  };
+  const {
+    resumes,
+    isListLoading,
+    isListError,
+    refetchResumes,
+    duplicateResume,
+    deleteResume,
+    isCreating,
+    isDuplicating,
+    isAnyActionInProgress,
+    canCreate,
+    handleCreate,
+  } = useResumeDashboard();
 
   if (isListLoading) return <DashboardSkeleton />;
-
-
 
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-16 flex-1 w-full max-w-7xl mx-auto">
@@ -403,31 +396,54 @@ function ResumeDashboard() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {resumes.map((resume) => (
-              <Link 
-                key={resume.id} 
-                to={`/edit/${resume.id}`}
-                className="flex flex-col gap-4 p-6 rounded-2xl bg-[var(--panel-bg)] border border-[var(--border-color)] hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/10 transition-all group h-[160px] relative"
-              >
-                <div className="flex justify-between items-start">
-                  <div className="w-12 h-12 rounded-xl bg-[var(--app-bg)] border border-[var(--border-color)] flex items-center justify-center group-hover:bg-indigo-500/10 transition-colors">
-                    <FileText size={24} className="text-[var(--text-primary)] group-hover:text-indigo-400 transition-colors" />
+            {resumes.map((resume) => {
+              const isThisDuplicating = isDuplicating === resume.id;
+              return (
+                <Link 
+                  key={resume.id} 
+                  to={isAnyActionInProgress ? '#' : `/edit/${resume.id}`}
+                  onClick={(e) => {
+                    if (isAnyActionInProgress) e.preventDefault();
+                  }}
+                  className={`flex flex-col gap-4 p-6 rounded-2xl bg-[var(--panel-bg)] border transition-all group h-[160px] relative ${
+                    isThisDuplicating
+                      ? 'border-indigo-500/60 shadow-lg shadow-indigo-500/10 opacity-80 pointer-events-none'
+                      : isAnyActionInProgress
+                      ? 'border-[var(--border-color)] opacity-60 pointer-events-none'
+                      : 'border-[var(--border-color)] hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/10'
+                  }`}
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--app-bg)] border border-[var(--border-color)] flex items-center justify-center group-hover:bg-indigo-500/10 transition-colors">
+                      {isThisDuplicating ? (
+                        <Loader2 size={24} className="text-indigo-400 animate-spin" />
+                      ) : (
+                        <FileText size={24} className="text-[var(--text-primary)] group-hover:text-indigo-400 transition-colors" />
+                      )}
+                    </div>
+                    <ResumeCardMenu
+                      resumeId={resume.id}
+                      resumeTitle={resume.title || 'Untitled Resume'}
+                      onDuplicate={duplicateResume}
+                      onDelete={deleteResume}
+                      disabled={isAnyActionInProgress}
+                    />
                   </div>
-                  <ResumeCardMenu
-                    resumeId={resume.id}
-                    resumeTitle={resume.title || 'Untitled Resume'}
-                    onDuplicate={duplicateResume}
-                    onDelete={deleteResume}
-                  />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)] truncate">{resume.title || 'Untitled Resume'}</h3>
-                  <p className="text-sm text-[var(--text-secondary)] mt-1">
-                    Last updated: {new Date(resume.updatedAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            ))}
+                  <div>
+                    <h3 className="text-lg font-bold text-[var(--text-primary)] truncate">{resume.title || 'Untitled Resume'}</h3>
+                    {isThisDuplicating ? (
+                      <p className="text-sm font-medium text-indigo-400 mt-1 flex items-center gap-2 animate-pulse">
+                        <span>Duplicating resume...</span>
+                      </p>
+                    ) : (
+                      <p className="text-sm text-[var(--text-secondary)] mt-1">
+                        Last updated: {new Date(resume.updatedAt).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
 
             {isListError ? (
               <button
@@ -439,15 +455,40 @@ function ResumeDashboard() {
                 </div>
                 <span className="font-semibold text-red-500 group-hover:text-red-400 text-center">Failed to load.<br/>Click to reload</span>
               </button>
-            ) : (user ? resumes.length < 3 : resumes.length === 0) && (
+            ) : canCreate && (
               <button
+                type="button"
                 onClick={handleCreate}
-                className="flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-indigo-500/50 hover:bg-[var(--panel-bg)] transition-all group cursor-pointer h-full min-h-[160px]"
+                disabled={isAnyActionInProgress}
+                className={`flex flex-col items-center justify-center gap-4 p-6 rounded-2xl border-2 border-dashed border-[var(--border-color)] transition-all group h-full min-h-[160px] ${
+                  isCreating
+                    ? 'bg-indigo-500/5 border-indigo-500/40 cursor-wait'
+                    : isAnyActionInProgress
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'hover:border-indigo-500/50 hover:bg-[var(--panel-bg)] cursor-pointer'
+                }`}
               >
-                <div className="w-12 h-12 rounded-xl bg-[var(--panel-bg)] border border-[var(--border-color)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Plus size={24} className="text-[var(--text-secondary)] group-hover:text-indigo-400 transition-colors" />
+                <div className={`w-12 h-12 rounded-xl bg-[var(--panel-bg)] border border-[var(--border-color)] flex items-center justify-center transition-transform ${
+                  isCreating ? 'scale-110 bg-indigo-500/10 border-indigo-500/30' : 'group-hover:scale-110'
+                }`}>
+                  {isCreating ? (
+                    <Loader2 size={24} className="text-indigo-400 animate-spin" />
+                  ) : (
+                    <Plus size={24} className="text-[var(--text-secondary)] group-hover:text-indigo-400 transition-colors" />
+                  )}
                 </div>
-                <span className="font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Create New Resume</span>
+                <div className="text-center">
+                  <span className={`font-semibold transition-colors block ${
+                    isCreating ? 'text-indigo-400' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
+                  }`}>
+                    {isCreating ? 'Creating resume...' : 'Create New Resume'}
+                  </span>
+                  {isCreating && (
+                    <span className="text-xs text-[var(--text-muted)] mt-1 block animate-pulse">
+                      Setting up your resume document...
+                    </span>
+                  )}
+                </div>
               </button>
             )}
       </div>

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useResumeManager } from './useResumeManager';
 
 export function useResumeSwitcher() {
-  const { resumes, activeResumeId, createResume, renameResume, deleteResume } = useResumeManager();
+  const { resumes, activeResumeId, createResume, renameResume, deleteResume, isCreating, isDuplicating } = useResumeManager();
+  const isAnyActionInProgress = Boolean(isCreating || isDuplicating);
   
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -36,15 +37,15 @@ export function useResumeSwitcher() {
   };
   
   const handleCreate = async () => {
+    if (isAnyActionInProgress) return;
     if (resumes.length >= 3) {
       alert("You can only have up to 3 resumes.");
       return;
     }
     const newId = await createResume("Untitled Resume");
-    if (newId) {
-      navigate(`/edit/${newId}`);
-      setIsOpen(false);
-    }
+    if (!newId) return;
+    navigate(`/edit/${newId}`);
+    setIsOpen(false);
   };
   
   const startRename = (id: string, currentTitle: string, e: React.MouseEvent) => {
@@ -93,6 +94,9 @@ export function useResumeSwitcher() {
     submitRename,
     cancelRename,
     handleRenameKeyDown,
-    handleDelete
+    handleDelete,
+    isCreating,
+    isDuplicating,
+    isAnyActionInProgress,
   };
 }

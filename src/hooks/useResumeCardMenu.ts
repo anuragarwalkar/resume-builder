@@ -4,6 +4,7 @@ import type React from 'react';
 interface UseResumeCardMenuProps {
   resumeId: string;
   resumeTitle: string;
+  disabled?: boolean;
   onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 }
@@ -11,6 +12,7 @@ interface UseResumeCardMenuProps {
 export function useResumeCardMenu({
   resumeId,
   resumeTitle,
+  disabled,
   onDuplicate,
   onDelete,
 }: UseResumeCardMenuProps) {
@@ -33,27 +35,30 @@ export function useResumeCardMenu({
   const toggleMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (disabled) return;
     setIsOpen((prev) => !prev);
-  }, []);
+  }, [disabled]);
 
   const handleDuplicate = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      if (disabled) return;
       setIsOpen(false);
       onDuplicate(resumeId, resumeTitle);
     },
-    [resumeId, resumeTitle, onDuplicate]
+    [disabled, resumeId, resumeTitle, onDuplicate]
   );
 
   const handleDelete = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      if (disabled) return;
       setIsOpen(false);
       onDelete(resumeId);
     },
-    [resumeId, onDelete]
+    [disabled, resumeId, onDelete]
   );
 
   return {

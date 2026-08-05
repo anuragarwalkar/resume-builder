@@ -1,21 +1,20 @@
 import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   useListResumesQuery,
   useCreateResumeMutation,
   useDuplicateResumeMutation,
   useRenameResumeMutation,
-  useDeleteResumeMutation,
   resumeApi,
 } from '../store/resumeApi';
 import {
   setResumes,
   setActiveResumeId,
+  setCreatingResume,
+  setDuplicatingResumeId,
   addResumeMeta,
   updateResumeMeta,
-  removeResumeMeta,
 } from '../store/resumeManagerSlice';
 import {
   loadResumeData,
@@ -25,15 +24,17 @@ import {
 } from '../store/resumeSlice';
 import type { RootState } from '../store';
 import { defaultResume } from '../data/defaultResume';
+import { useDeleteResume } from './useDeleteResume';
 
 export function useResumeManager() {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const uid = user?.uid;
 
   const resumes = useSelector((state: RootState) => state.resumeManager.resumes);
   const activeResumeId = useSelector((state: RootState) => state.resumeManager.activeResumeId);
+  const isCreating = useSelector((state: RootState) => state.resumeManager.isCreating);
+  const isDuplicating = useSelector((state: RootState) => state.resumeManager.isDuplicating);
   const currentResumeData = useSelector((state: RootState) => state.resume.data);
 
   const { data: fetchedResumes, refetch: refetchResumes, isLoading: isListLoading, isFetching: isListFetching, isError: isListError } = useListResumesQuery(uid as string, {
@@ -61,7 +62,7 @@ export function useResumeManager() {
   const [createResumeMutation] = useCreateResumeMutation();
   const [duplicateResumeMutation] = useDuplicateResumeMutation();
   const [renameResumeMutation] = useRenameResumeMutation();
-  const [deleteResumeMutation] = useDeleteResumeMutation();
+  const { requestDeleteResume: deleteResume, executeDeleteResume } = useDeleteResume();
   
   // Directly access save from API to avoid circular hooks
   const [saveResumeMutation] = resumeApi.endpoints.saveResumeData.useMutation();
@@ -108,15 +109,15 @@ export function useResumeManager() {
   }, [uid, activeResumeId, currentResumeData, dispatch, saveResumeMutation, getResumeById]);
 
   const createResume = useCallback(async (title: string = 'Untitled Resume') => {
-    if (!uid) return null;
+    if (!uid || isCreating || Boolean(isDuplicating)) return null;
     
-    // Check limit
     if (resumes.length >= 3) {
       alert("You can only have up to 3 resumes.");
       return null;
     }
 
     try {
+      dispatch(setCreatingResume(true));
       dispatch(setDataLoading(true));
       const newResumeId = await createResumeMutation({ uid, title }).unwrap();
       const newMeta = {
@@ -128,8 +129,6 @@ export function useResumeManager() {
       
       dispatch(addResumeMeta(newMeta));
       
-      // Auto-switch to the new resume
-      // Clear data to defaults, but keep personal info if possible
       const newResumeData = {
           ...defaultResume,
           personal: {
@@ -141,21 +140,22 @@ export function useResumeManager() {
       };
       dispatch(loadResumeData(newResumeData));
       dispatch(setActiveResumeId(newResumeId));
-      dispatch(setDataLoading(false));
-      
       return newResumeId;
     } catch (e) {
       console.error("Failed to create resume", e);
-      dispatch(setDataLoading(false));
       return null;
+    } finally {
+      dispatch(setCreatingResume(false));
+      dispatch(setDataLoading(false));
     }
-  }, [uid, resumes.length, dispatch, user, createResumeMutation]);
+  }, [uid, isCreating, isDuplicating, resumes.length, dispatch, user, createResumeMutation]);
 
   const duplicateResume = useCallback(async (sourceResumeId: string, currentTitle: string) => {
     if (!uid) {
       alert("You need to log in to duplicate resumes.");
       return null;
     }
+    if (isCreating || Boolean(isDuplicating)) return null;
 
     if (resumes.length >= 3) {
       alert("Cannot duplicate: You have reached the maximum limit of 3 resumes.");
@@ -163,13 +163,11 @@ export function useResumeManager() {
     }
 
     try {
+      dispatch(setDuplicatingResumeId(sourceResumeId));
       dispatch(setDataLoading(true));
       const newTitle = currentTitle ? `${currentTitle} (Copy)` : 'Untitled Resume (Copy)';
       const newResumeId = await duplicateResumeMutation({ uid, sourceResumeId, newTitle }).unwrap();
-      if (!newResumeId) {
-        dispatch(setDataLoading(false));
-        return null;
-      }
+      if (!newResumeId) return null;
 
       const newMeta = {
         id: newResumeId,
@@ -179,14 +177,15 @@ export function useResumeManager() {
       };
 
       dispatch(addResumeMeta(newMeta));
-      dispatch(setDataLoading(false));
       return newResumeId;
     } catch (e) {
       console.error("Failed to duplicate resume", e);
-      dispatch(setDataLoading(false));
       return null;
+    } finally {
+      dispatch(setDuplicatingResumeId(null));
+      dispatch(setDataLoading(false));
     }
-  }, [uid, resumes.length, dispatch, duplicateResumeMutation]);
+  }, [uid, isCreating, isDuplicating, resumes.length, dispatch, duplicateResumeMutation]);
 
   const renameResume = useCallback(async (resumeId: string, newTitle: string) => {
     if (!uid) return;
@@ -201,51 +200,6 @@ export function useResumeManager() {
     }
   }, [uid, resumes, dispatch, renameResumeMutation]);
 
-  const deleteResume = useCallback(async (resumeId: string) => {
-    if (!uid) {
-      if (!window.confirm("Are you sure you want to delete this resume? All your local data will be lost. This cannot be undone.")) {
-        return;
-      }
-      dispatch(loadResumeData(defaultResume));
-      dispatch(setHasUnsyncedChanges(false));
-      dispatch({ type: 'resume/setGuestResumeCreated', payload: false });
-      return;
-    }
-    
-    if (!window.confirm("Are you sure you want to delete this resume? The public link (if any) will also be deleted. This cannot be undone.")) {
-        return;
-    }
-
-    dispatch(setDataLoading(true));
-    try {
-      await deleteResumeMutation({ uid, resumeId }).unwrap();
-      dispatch(removeResumeMeta(resumeId));
-      
-      // If we deleted the active resume, switch to the first available one
-      if (activeResumeId === resumeId) {
-        const remaining = resumes.filter(r => r.id !== resumeId);
-        if (remaining.length > 0) {
-            const nextId = remaining[0].id;
-            const result = await getResumeById({ uid, resumeId: nextId }).unwrap();
-            if (result) {
-                dispatch(loadResumeData(result));
-                dispatch(setActiveResumeId(nextId));
-                dispatch(setHasUnsyncedChanges(false));
-            }
-        } else {
-            dispatch(loadResumeData(defaultResume));
-            dispatch(setActiveResumeId(null));
-            dispatch(setHasUnsyncedChanges(false));
-            navigate('/dashboard', { replace: true });
-        }
-      }
-    } catch (e) {
-      console.error("Failed to delete resume", e);
-    } finally {
-      dispatch(setDataLoading(false));
-    }
-  }, [uid, resumes, activeResumeId, dispatch, navigate, deleteResumeMutation, getResumeById]);
-
   return {
     resumes: displayResumes,
     activeResumeId,
@@ -255,6 +209,9 @@ export function useResumeManager() {
     duplicateResume,
     renameResume,
     deleteResume,
+    executeDeleteResume,
+    isCreating,
+    isDuplicating,
     isListLoading,
     isListFetching,
     isListError,
