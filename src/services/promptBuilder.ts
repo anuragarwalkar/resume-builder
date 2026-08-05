@@ -60,48 +60,31 @@ export const resumeSchema = z.object({
   })),
 }).describe("A complete professional resume structure");
 
-export function buildGenerateResumePrompt(userText: string): string {
-  return `
-You are an expert resume writer. Generate a highly professional resume based on the following text.
-You MUST output valid JSON matching the following schema. Return ONLY the JSON, without markdown formatting or code blocks.
-
-Schema:
-${JSON.stringify(resumeSchema.shape, null, 2)}
-
-User text:
-${userText}
-  `.trim();
-}
-
-export function buildRefineResumePrompt(
-  existingResume: ResumeData,
+export function buildGenerateResumePrompt(
   userInstruction: string,
-  jobDescription?: string,
+  existingResume: ResumeData,
   targetSections?: string[]
 ): string {
   const focusAdvice = targetSections && targetSections.length > 0
     ? `Focus your modifications strictly on these sections: ${targetSections.join(', ')}. Preserve all other sections exactly as they appear.`
     : 'Apply relevant enhancements across any applicable section while preserving accurate factual history.';
 
-  const jdAdvice = jobDescription && jobDescription.trim() !== ''
-    ? `\nTarget Job Description to align keywords, tone, and achievements against:\n${jobDescription.trim()}\n`
-    : '';
-
   return `
-You are an expert resume consultant and executive AI recruiter. The user wants to refine their existing resume based on specific instructions.
+You are an expert resume consultant and executive AI recruiter. The user wants to generate or refine their existing resume based on specific instructions.
 
 CRITICAL INSTRUCTIONS:
 1. Return the COMPLETE, valid JSON resume matching the schema below. Return ONLY the JSON, without markdown formatting or code blocks.
 2. PRESERVE ALL DATA in sections not requested to change (personal contact info, email, phone, links, IDs, dates, and institutions). Do NOT delete or clear existing fields unless instructed.
 3. ${focusAdvice}
-4. Optimize bullet points with strong action verbs, quantifiable metrics where logical, and ATS-friendly terminology.${jdAdvice}
+4. Optimize bullet points with strong action verbs, quantifiable metrics where logical, and ATS-friendly terminology.
+
 Schema:
 ${JSON.stringify(resumeSchema.shape, null, 2)}
 
 Existing Resume Data:
 ${JSON.stringify(existingResume, null, 2)}
 
-User Refinement Instruction:
+User Instruction:
 ${userInstruction}
   `.trim();
 }

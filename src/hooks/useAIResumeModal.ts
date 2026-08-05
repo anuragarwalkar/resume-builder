@@ -1,24 +1,21 @@
 import { useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../store';
-import type { AIGenerateMode } from '../types/ai';
 import {
   toggleGenerateModal,
   setGenerateStatus,
   setGenerateError,
-  setGenerateMode,
   toggleSettingsModal,
 } from '../store/aiSlice';
 import { loadResumeData } from '../store/resumeSlice';
 import {
   streamGenerateResume,
-  streamRefineResume,
   parseAIResumeResponse,
 } from '../services/langchainService';
 import { trackAIAction } from '../services/analyticsService';
-import { buildGenerateResumePrompt, buildRefineResumePrompt } from '../services/promptBuilder';
+import { buildGenerateResumePrompt } from '../services/promptBuilder';
 
-export const REFINE_SECTIONS = [
+export const GENERATE_SECTIONS = [
   { id: 'summary', label: 'Summary' },
   { id: 'experience', label: 'Experience' },
   { id: 'education', label: 'Education' },
@@ -30,7 +27,6 @@ export const REFINE_SECTIONS = [
 export function useAIResumeModal() {
   const dispatch = useDispatch();
   const [prompt, setPrompt] = useState('');
-  const [jobDescription, setJobDescription] = useState('');
   const [selectedSections, setSelectedSections] = useState<string[]>([
     'summary', 'experience', 'education', 'skills', 'projects', 'certifications'
   ]);
@@ -44,7 +40,6 @@ export function useAIResumeModal() {
   const isOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const status = useSelector((state: RootState) => state.ai.generateStatus);
   const error = useSelector((state: RootState) => state.ai.generateError);
-  const mode = useSelector((state: RootState) => state.ai.generateMode);
   
   const providers = useSelector((state: RootState) => state.ai.providers);
   const activeProviderId = useSelector((state: RootState) => state.ai.activeProviderId);
@@ -60,9 +55,7 @@ export function useAIResumeModal() {
     setFallbackMode('options');
   }, [dispatch]);
 
-  const handleSwitchMode = useCallback((newMode: AIGenerateMode) => {
-    dispatch(setGenerateMode(newMode));
-  }, [dispatch]);
+
 
   const toggleSection = useCallback((sectionId: string) => {
     setSelectedSections((prev) =>
@@ -80,12 +73,10 @@ export function useAIResumeModal() {
     setStreamingText('');
 
     try {
-      trackAIAction(mode, activeProvider.provider);
+      trackAIAction('generate', activeProvider.provider);
       let accumulatedText = '';
       
-      const stream = mode === 'generate'
-        ? streamGenerateResume(activeProvider, prompt)
-        : streamRefineResume(activeProvider, currentResume, prompt, jobDescription, selectedSections);
+      const stream = streamGenerateResume(activeProvider, prompt, currentResume, selectedSections);
 
       for await (const chunk of stream) {
         accumulatedText += chunk;
@@ -98,24 +89,17 @@ export function useAIResumeModal() {
       const currentPersonal = currentResume.personal || {} as any;
       const genPersonal = mergedData.personal || {} as any;
       
-      if (mode === 'refine') {
-        // In refine mode, preserve contact details unless AI returned updated values
-        mergedData.personal = {
-          ...currentPersonal,
-          ...genPersonal,
-          name: genPersonal.name || currentPersonal.name || '',
-          email: genPersonal.email || currentPersonal.email || '',
-          phone: genPersonal.phone || currentPersonal.phone || '',
-          avatar: currentPersonal.avatar || genPersonal.avatar,
-        };
-      } else {
-        mergedData.personal = {
-          ...currentPersonal,
-          ...genPersonal,
-          summary: genPersonal.summary || currentPersonal.summary || '',
-          title: genPersonal.title || currentPersonal.title || '',
-        };
-      }
+      // Preserve contact details unless AI returned updated values
+      mergedData.personal = {
+        ...currentPersonal,
+        ...genPersonal,
+        name: genPersonal.name || currentPersonal.name || '',
+        email: genPersonal.email || currentPersonal.email || '',
+        phone: genPersonal.phone || currentPersonal.phone || '',
+        avatar: currentPersonal.avatar || genPersonal.avatar,
+        summary: genPersonal.summary || currentPersonal.summary || '',
+        title: genPersonal.title || currentPersonal.title || '',
+      };
 
       dispatch(loadResumeData(mergedData));
       dispatch(setGenerateStatus('success'));
@@ -123,14 +107,13 @@ export function useAIResumeModal() {
       setTimeout(() => {
         handleClose();
         setPrompt('');
-        setJobDescription('');
       }, 1800);
       
     } catch (err: any) {
-      dispatch(setGenerateError(err?.message || `Failed to ${mode} resume`));
+      dispatch(setGenerateError(err?.message || `Failed to generate resume`));
       dispatch(setGenerateStatus('error'));
     }
-  }, [prompt, jobDescription, selectedSections, activeProvider, mode, currentResume, dispatch, handleClose]);
+  }, [prompt, selectedSections, activeProvider, currentResume, dispatch, handleClose]);
 
   const handleOpenSettings = useCallback(() => {
     dispatch(toggleGenerateModal(false));
@@ -138,14 +121,12 @@ export function useAIResumeModal() {
   }, [dispatch]);
 
   const handleCopyPrompt = useCallback(() => {
-    const fullPrompt = mode === 'generate'
-      ? buildGenerateResumePrompt(prompt)
-      : buildRefineResumePrompt(currentResume, prompt, jobDescription, selectedSections);
+    const fullPrompt = buildGenerateResumePrompt(prompt, currentResume, selectedSections);
 
     navigator.clipboard.writeText(fullPrompt);
     setPromptCopied(true);
     setTimeout(() => setPromptCopied(false), 2000);
-  }, [mode, prompt, jobDescription, selectedSections, currentResume]);
+  }, [prompt, selectedSections, currentResume]);
 
   const handleImportJson = useCallback(() => {
     setImportError(null);
@@ -165,7 +146,6 @@ export function useAIResumeModal() {
       dispatch(loadResumeData(mergedData));
       handleClose();
       setPrompt('');
-      setJobDescription('');
       setJsonPasteText('');
     } catch {
       setImportError('Invalid JSON format. Please ensure you copied the exact JSON response from the AI.');
@@ -176,11 +156,8 @@ export function useAIResumeModal() {
     isOpen,
     status,
     error,
-    mode,
     prompt,
     setPrompt,
-    jobDescription,
-    setJobDescription,
     selectedSections,
     toggleSection,
     streamingText,
@@ -191,7 +168,6 @@ export function useAIResumeModal() {
     activeProvider,
     fallbackMode,
     setFallbackMode,
-    handleSwitchMode,
     handleClose,
     handleGenerate,
     handleOpenSettings,

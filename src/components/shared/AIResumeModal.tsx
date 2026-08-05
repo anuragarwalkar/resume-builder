@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
   Sparkles,
-  Zap,
   X,
   Loader2,
   CheckCircle2,
@@ -11,66 +10,32 @@ import {
   Check,
   Download,
   ChevronLeft,
-  ExternalLink,
   Terminal,
+  ExternalLink,
 } from 'lucide-react';
-import { useAIResumeModal, REFINE_SECTIONS } from '../../hooks/useAIResumeModal';
-import type { AIGenerateMode } from '../../types/ai';
-
+import { useAIResumeModal, GENERATE_SECTIONS } from '../../hooks/useAIResumeModal';
 interface AIModalHeaderProps {
-  mode: AIGenerateMode;
-  onSwitchMode: (mode: AIGenerateMode) => void;
   onClose: () => void;
 }
 
-function AIModalHeader({ mode, onSwitchMode, onClose }: AIModalHeaderProps) {
+function AIModalHeader({ onClose }: AIModalHeaderProps) {
   return (
     <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] shrink-0 gap-4">
       <div className="flex items-center gap-3 min-w-0">
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-          mode === 'refine' ? 'bg-teal-500/20 text-teal-400' : 'bg-indigo-600/20 text-indigo-400'
-        }`}>
-          {mode === 'refine' ? <Zap size={18} /> : <Sparkles size={18} />}
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-indigo-600/20 text-indigo-400">
+          <Sparkles size={18} />
         </div>
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-[var(--text-primary)] truncate">
-            {mode === 'refine' ? 'Refine Resume with AI' : 'Generate Resume with AI'}
+            Generate Resume with AI
           </h2>
           <p className="text-xs text-[var(--text-muted)] truncate">
-            {mode === 'refine'
-              ? 'Tailor your existing resume for a job description or custom requirement'
-              : 'Describe your experience from scratch and let AI build your resume'}
+            Describe your experience or refinement instructions and let AI build your resume
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        {/* Mode switcher tabs */}
-        <div className="flex bg-[var(--input-bg)] p-1 rounded-lg border border-[var(--border-color)] text-xs font-semibold">
-          <button
-            onClick={() => onSwitchMode('generate')}
-            className={`flex items-center gap-1 px-3 py-1 rounded-md transition-all ${
-              mode === 'generate'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Sparkles size={12} />
-            <span>Generate</span>
-          </button>
-          <button
-            onClick={() => onSwitchMode('refine')}
-            className={`flex items-center gap-1 px-3 py-1 rounded-md transition-all ${
-              mode === 'refine'
-                ? 'bg-teal-600 text-white shadow'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Zap size={12} />
-            <span>Refine</span>
-          </button>
-        </div>
-
         <button
           onClick={onClose}
           className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all"
@@ -85,11 +50,10 @@ function AIModalHeader({ mode, onSwitchMode, onClose }: AIModalHeaderProps) {
 interface AIStreamingViewProps {
   status: 'idle' | 'generating' | 'success' | 'error';
   streamingText: string;
-  mode: AIGenerateMode;
   label: string;
 }
 
-function AIStreamingView({ status, streamingText, mode, label }: AIStreamingViewProps) {
+function AIStreamingView({ status, streamingText, label }: AIStreamingViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -99,7 +63,7 @@ function AIStreamingView({ status, streamingText, mode, label }: AIStreamingView
   }, [streamingText]);
 
   const isSuccess = status === 'success';
-  const accentColor = mode === 'refine' ? 'teal' : 'indigo';
+  const accentColor = 'indigo';
 
   return (
     <div className="flex flex-col h-full space-y-4 animate-in fade-in duration-200">
@@ -145,41 +109,37 @@ function AIStreamingView({ status, streamingText, mode, label }: AIStreamingView
   );
 }
 
-interface AIRefineInputsProps {
+interface AIGenerateInputsProps {
   prompt: string;
   setPrompt: (v: string) => void;
-  jobDescription: string;
-  setJobDescription: (v: string) => void;
   selectedSections: string[];
   onToggleSection: (id: string) => void;
   disabled: boolean;
   providerLabel: string;
 }
 
-function AIRefineInputs({
+function AIGenerateInputs({
   prompt,
   setPrompt,
-  jobDescription,
-  setJobDescription,
   selectedSections,
   onToggleSection,
   disabled,
   providerLabel,
-}: AIRefineInputsProps) {
+}: AIGenerateInputsProps) {
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       <div className="flex items-center justify-between">
         <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
-          1. Select Sections to Enhance
+          1. Select Sections to Apply
         </label>
         <div className="text-[10px] bg-[var(--hover-overlay)] px-2 py-0.5 rounded text-[var(--text-secondary)]">
-          Model: <span className="font-semibold text-teal-400">{providerLabel}</span>
+          Model: <span className="font-semibold text-indigo-400">{providerLabel}</span>
         </div>
       </div>
 
       {/* Section Filter Chips */}
       <div className="flex flex-wrap gap-2">
-        {REFINE_SECTIONS.map((section) => {
+        {GENERATE_SECTIONS.map((section) => {
           const isSelected = selectedSections.includes(section.id);
           return (
             <button
@@ -189,8 +149,8 @@ function AIRefineInputs({
               disabled={disabled}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-teal-500/20 text-teal-300 border-teal-500/40 shadow-sm'
-                  : 'bg-[var(--input-bg)] text-[var(--text-muted)] border-[var(--border-color)] hover:border-teal-500/30 hover:text-[var(--text-secondary)]'
+                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 shadow-sm'
+                  : 'bg-[var(--input-bg)] text-[var(--text-muted)] border-[var(--border-color)] hover:border-indigo-500/30 hover:text-[var(--text-secondary)]'
               } disabled:opacity-50`}
             >
               {isSelected ? `✓ ${section.label}` : `+ ${section.label}`}
@@ -201,58 +161,16 @@ function AIRefineInputs({
 
       <div>
         <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5">
-          2. Refinement Instructions & Goals
+          2. Describe Background & Goals
         </label>
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="e.g. Tailor my work experience and skills for a Senior Full-Stack role at Google. Quantify bullet points with strong action verbs and emphasize React, TypeScript, and performance scalability..."
-          className="w-full h-28 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/40 transition-all resize-none"
+          placeholder="e.g. I am a software engineer with 5 years of experience... Tailor my resume for a Senior React position..."
+          className="w-full h-40 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed"
           disabled={disabled}
         />
       </div>
-
-      <div>
-        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5">
-          3. Target Job Description (Optional)
-        </label>
-        <textarea
-          value={jobDescription}
-          onChange={(e) => setJobDescription(e.target.value)}
-          placeholder="Paste the target Job Description (JD) here so AI can intelligently align keywords, technical terminology, and relevant past achievements..."
-          className="w-full h-24 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/40 transition-all resize-none"
-          disabled={disabled}
-        />
-      </div>
-    </div>
-  );
-}
-
-interface AIGenerateInputsProps {
-  prompt: string;
-  setPrompt: (v: string) => void;
-  disabled: boolean;
-  providerLabel: string;
-}
-
-function AIGenerateInputs({ prompt, setPrompt, disabled, providerLabel }: AIGenerateInputsProps) {
-  return (
-    <div className="space-y-3 animate-in fade-in duration-150">
-      <div className="flex justify-between items-end">
-        <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
-          Your Background & Profile Details
-        </label>
-        <div className="text-[10px] bg-[var(--hover-overlay)] px-2 py-0.5 rounded text-[var(--text-secondary)]">
-          Model: <span className="font-semibold text-indigo-400">{providerLabel}</span>
-        </div>
-      </div>
-      <textarea
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="e.g. I am a software engineer with 5 years of experience at Google and Microsoft. I specialize in React, TypeScript, and Node.js. I led the development of a real-time analytics dashboard that scaled to 1M users. I have a BS in Computer Science from MIT..."
-        className="w-full h-64 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-4 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed"
-        disabled={disabled}
-      />
     </div>
   );
 }
@@ -269,7 +187,6 @@ interface AIFallbackViewProps {
   onOpenSettings: () => void;
   onCopyPrompt: () => void;
   onImportJson: () => void;
-  mode: AIGenerateMode;
 }
 
 function AIFallbackView({
@@ -284,7 +201,6 @@ function AIFallbackView({
   onOpenSettings,
   onCopyPrompt,
   onImportJson,
-  mode,
 }: AIFallbackViewProps) {
   if (fallbackMode === 'options') {
     return (
@@ -352,12 +268,12 @@ function AIFallbackView({
       <div className="border border-[var(--border-color)] rounded-xl p-5">
         <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
           <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs">1</span>
-          {mode === 'refine' ? 'Enter refinement instructions' : 'Describe your experience'}
+          Enter instructions for generating your resume
         </h4>
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder={mode === 'refine' ? "e.g. Tailor my work experience to this React position..." : "e.g. I am a software engineer with 5 years of experience..."}
+          placeholder={"e.g. I am a software engineer with 5 years of experience... Tailor my resume..."}
           className="w-full h-24 mb-3 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none"
         />
         <button
@@ -424,11 +340,8 @@ export function AIResumeModal() {
     isOpen,
     status,
     error,
-    mode,
     prompt,
     setPrompt,
-    jobDescription,
-    setJobDescription,
     selectedSections,
     toggleSection,
     streamingText,
@@ -439,7 +352,6 @@ export function AIResumeModal() {
     activeProvider,
     fallbackMode,
     setFallbackMode,
-    handleSwitchMode,
     handleClose,
     handleGenerate,
     handleOpenSettings,
@@ -456,7 +368,7 @@ export function AIResumeModal() {
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onClick={handleClose} />
 
       <div className="relative w-full h-full md:h-auto md:max-w-3xl md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-none md:max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
-        <AIModalHeader mode={mode} onSwitchMode={handleSwitchMode} onClose={handleClose} />
+        <AIModalHeader onClose={handleClose} />
 
         <div className="flex-1 p-6 flex flex-col overflow-y-auto">
           {!activeProvider ? (
@@ -472,36 +384,23 @@ export function AIResumeModal() {
               onOpenSettings={handleOpenSettings}
               onCopyPrompt={handleCopyPrompt}
               onImportJson={handleImportJson}
-              mode={mode}
             />
           ) : isExecuting ? (
             <AIStreamingView
               status={status}
               streamingText={streamingText}
-              mode={mode}
               label={activeProvider.label}
             />
           ) : (
             <>
-              {mode === 'refine' ? (
-                <AIRefineInputs
-                  prompt={prompt}
-                  setPrompt={setPrompt}
-                  jobDescription={jobDescription}
-                  setJobDescription={setJobDescription}
-                  selectedSections={selectedSections}
-                  onToggleSection={toggleSection}
-                  disabled={false}
-                  providerLabel={activeProvider.label}
-                />
-              ) : (
-                <AIGenerateInputs
-                  prompt={prompt}
-                  setPrompt={setPrompt}
-                  disabled={false}
-                  providerLabel={activeProvider.label}
-                />
-              )}
+              <AIGenerateInputs
+                prompt={prompt}
+                setPrompt={setPrompt}
+                selectedSections={selectedSections}
+                onToggleSection={toggleSection}
+                disabled={false}
+                providerLabel={activeProvider.label}
+              />
 
               {error && (
                 <div className="mt-4 px-4 py-3 rounded-lg text-xs flex items-start gap-2 bg-red-500/10 border border-red-500/20 text-red-300">
@@ -521,23 +420,10 @@ export function AIResumeModal() {
                 <button
                   onClick={handleGenerate}
                   disabled={!prompt.trim()}
-                  className={`flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-all shadow-lg justify-center w-40 ${
-                    mode === 'refine'
-                      ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 shadow-teal-500/20 border border-teal-400/30'
-                      : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/20 border border-indigo-500/30'
-                  }`}
+                  className={`flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-all shadow-lg justify-center w-40 bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/20 border border-indigo-500/30`}
                 >
-                  {mode === 'refine' ? (
-                    <>
-                      <Zap size={16} className="text-amber-300" />
-                      <span>Refine Resume</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={16} />
-                      <span>Generate</span>
-                    </>
-                  )}
+                  <Sparkles size={16} />
+                  <span>Generate</span>
                 </button>
               </div>
             </>

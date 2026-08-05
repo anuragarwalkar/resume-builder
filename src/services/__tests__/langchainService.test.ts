@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { parseAIResumeResponse, testConnection, invokeModel } from '../langchainService';
+import { describe, it, expect } from 'vitest';
+import { parseAIResumeResponse } from '../langchainService';
 
 describe('langchainService', () => {
   describe('parseAIResumeResponse', () => {

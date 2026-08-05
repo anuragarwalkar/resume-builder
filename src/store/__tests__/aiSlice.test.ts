@@ -9,7 +9,6 @@ import aiReducer, {
   setAvailableModels,
   setModelsFetching,
   toggleGenerateModal,
-  setGenerateMode,
   setGenerateStatus,
   setGenerateError,
   syncBuiltInProviders,
@@ -25,7 +24,6 @@ describe('aiSlice', () => {
     availableModels: {},
     modelsFetching: {},
     generateModalOpen: false,
-    generateMode: 'generate' as const,
     generateStatus: 'idle' as const,
     generateError: null,
     settingsModalTab: 'general' as const,
@@ -118,9 +116,8 @@ describe('aiSlice', () => {
   });
 
   it('should handle toggleGenerateModal', () => {
-    const state = aiReducer(initialState, toggleGenerateModal({ open: true, mode: 'refine' }));
+    const state = aiReducer(initialState, toggleGenerateModal({ open: true }));
     expect(state.generateModalOpen).toBe(true);
-    expect(state.generateMode).toBe('refine');
   });
 
   it('should handle setGenerateStatus', () => {
@@ -133,10 +130,6 @@ describe('aiSlice', () => {
     expect(state.generateError).toBe('API error');
   });
 
-  it('should handle setGenerateMode', () => {
-    const state = aiReducer(initialState, setGenerateMode('refine'));
-    expect(state.generateMode).toBe('refine');
-  });
 
   it('should handle syncBuiltInProviders', () => {
     const state = aiReducer(initialState, syncBuiltInProviders());

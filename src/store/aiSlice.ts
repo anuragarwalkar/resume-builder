@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { AIProviderConfig, AISettingsState, AIGenerateMode } from '../types/ai';
+import type { AIProviderConfig, AISettingsState } from '../types/ai';
 import { createBuiltInProvider, BUILTIN_PROVIDER_ID } from '../data/aiProviders';
 
 const initialBuiltIn = createBuiltInProvider();
@@ -12,7 +12,7 @@ const initialState: AISettingsState = {
   availableModels: {},
   modelsFetching: {},
   generateModalOpen: false,
-  generateMode: 'generate',
+
   generateStatus: 'idle',
   generateError: null,
   settingsModalTab: 'general',
@@ -90,14 +90,11 @@ export const aiSlice = createSlice({
       state.modelsFetching[action.payload.key] = action.payload.fetching;
     },
 
-    toggleGenerateModal: (state, action: PayloadAction<boolean | { open: boolean; mode?: AIGenerateMode }>) => {
+    toggleGenerateModal: (state, action: PayloadAction<boolean | { open: boolean }>) => {
       if (typeof action.payload === 'boolean') {
         state.generateModalOpen = action.payload;
       } else {
         state.generateModalOpen = action.payload.open;
-        if (action.payload.mode) {
-          state.generateMode = action.payload.mode;
-        }
       }
       if (!state.generateModalOpen) {
         state.generateStatus = 'idle';
@@ -105,10 +102,7 @@ export const aiSlice = createSlice({
       }
     },
 
-    setGenerateMode: (state, action: PayloadAction<AIGenerateMode>) => {
-      state.generateMode = action.payload;
-    },
-    
+
     setGenerateStatus: (state, action: PayloadAction<'idle' | 'generating' | 'success' | 'error'>) => {
       state.generateStatus = action.payload;
     },
@@ -163,7 +157,6 @@ export const {
   setAvailableModels,
   setModelsFetching,
   toggleGenerateModal,
-  setGenerateMode,
   setGenerateStatus,
   setGenerateError,
   syncBuiltInProviders,

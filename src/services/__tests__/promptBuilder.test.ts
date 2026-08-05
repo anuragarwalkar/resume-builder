@@ -1,34 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { buildGenerateResumePrompt, buildRefineResumePrompt } from '../promptBuilder';
+import { buildGenerateResumePrompt } from '../promptBuilder';
 import { defaultResume } from '../../data/defaultResume';
 
 describe('promptBuilder', () => {
-  it('builds generate prompt', () => {
+  it('builds generate prompt with empty resume', () => {
     const userText = 'I am a software engineer';
-    const prompt = buildGenerateResumePrompt(userText);
+    const prompt = buildGenerateResumePrompt(userText, defaultResume);
     expect(prompt).toContain(userText);
     expect(prompt).toContain('JSON');
     expect(prompt).toContain('personal');
     expect(prompt).toContain('experience');
   });
 
-  it('builds refine prompt', () => {
+  it('builds generate prompt with existing resume and specific sections', () => {
     const instruction = 'Make it more professional';
-    const prompt = buildRefineResumePrompt(defaultResume, instruction);
+    const sections = ['experience', 'skills'];
+    const prompt = buildGenerateResumePrompt(instruction, defaultResume, sections);
     
     expect(prompt).toContain(instruction);
     expect(prompt).toContain(JSON.stringify(defaultResume, null, 2));
-    expect(prompt).toContain('Apply relevant enhancements across any applicable section');
-  });
-
-  it('builds refine prompt with specific sections and job description', () => {
-    const instruction = 'Make it more professional';
-    const jd = 'Looking for a React developer';
-    const sections = ['experience', 'skills'];
-    const prompt = buildRefineResumePrompt(defaultResume, instruction, jd, sections);
-    
-    expect(prompt).toContain(instruction);
-    expect(prompt).toContain(jd);
     expect(prompt).toContain('Focus your modifications strictly on these sections: experience, skills');
   });
 });

@@ -1,6 +1,8 @@
 import type { AIProvider, AIProviderConfig } from '../types/ai';
 import type { ResumeData } from '../types/resume';
-import { resumeSchema, buildGenerateResumePrompt, buildRefineResumePrompt } from './promptBuilder';
+import {
+  buildGenerateResumePrompt,
+} from './promptBuilder';
 import { resolveBuiltInApiKey } from '../data/aiProviders';
 
 const resolveProviderApiKey = (config: AIProviderConfig): string => {
@@ -180,36 +182,6 @@ async function fetchOllamaModels(baseUrl: string): Promise<string[]> {
 }
 
 
-
-export async function generateResume(
-  config: AIProviderConfig,
-  promptText: string
-): Promise<Partial<ResumeData>> {
-  const model = await createChatModel(config);
-  
-  try {
-    // Attempt to use structured output (works well with modern OpenAI, Anthropic, Gemini models)
-    if (typeof model.withStructuredOutput === 'function') {
-      const structuredLlm = model.withStructuredOutput(resumeSchema);
-      const result = await structuredLlm.invoke([
-        { role: 'system', content: 'You are an expert resume writer. Generate a highly professional resume based on the following text.' },
-        { role: 'user', content: promptText }
-      ]);
-      return result as Partial<ResumeData>;
-    }
-  } catch (err) {
-    console.warn("Structured output failed or not supported by provider, falling back to JSON parsing", err);
-  }
-
-  // Fallback for providers that don't support .withStructuredOutput() natively
-  const fallbackPrompt = buildGenerateResumePrompt(promptText);
-
-  const response = await model.invoke(fallbackPrompt);
-  const content = typeof response.content === 'string' ? response.content : JSON.stringify(response.content);
-  
-  return parseAIResumeResponse(content);
-}
-
 export function parseAIResumeResponse(rawContent: string): Partial<ResumeData> {
   let cleaned = rawContent.trim();
   const jsonMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
@@ -234,58 +206,12 @@ export function parseAIResumeResponse(rawContent: string): Partial<ResumeData> {
 
 export async function* streamGenerateResume(
   config: AIProviderConfig,
-  promptText: string
-): AsyncGenerator<string> {
-  const model = await createChatModel(config);
-  const prompt = buildGenerateResumePrompt(promptText);
-  // @ts-ignore - LangChain BaseChatModel supports stream() in newer versions
-  const stream = await model.stream(prompt);
-  for await (const chunk of stream) {
-    if (typeof chunk.content === 'string') {
-      yield chunk.content;
-    } else if (chunk.content) {
-      yield JSON.stringify(chunk.content);
-    }
-  }
-}
-
-export async function refineResume(
-  config: AIProviderConfig,
+  promptText: string,
   existingResume: ResumeData,
-  instruction: string,
-  jobDescription?: string,
-  targetSections?: string[]
-): Promise<Partial<ResumeData>> {
-  const model = await createChatModel(config);
-  const promptText = buildRefineResumePrompt(existingResume, instruction, jobDescription, targetSections);
-  
-  try {
-    if (typeof model.withStructuredOutput === 'function') {
-      const structuredLlm = model.withStructuredOutput(resumeSchema);
-      const result = await structuredLlm.invoke([
-        { role: 'system', content: 'You are an expert resume consultant. Refine the resume as requested.' },
-        { role: 'user', content: promptText }
-      ]);
-      return result as Partial<ResumeData>;
-    }
-  } catch (err) {
-    console.warn("Structured output failed or not supported by provider, falling back to JSON parsing", err);
-  }
-
-  const response = await model.invoke(promptText);
-  const content = typeof response.content === 'string' ? response.content : JSON.stringify(response.content);
-  return parseAIResumeResponse(content);
-}
-
-export async function* streamRefineResume(
-  config: AIProviderConfig,
-  existingResume: ResumeData,
-  instruction: string,
-  jobDescription?: string,
   targetSections?: string[]
 ): AsyncGenerator<string> {
   const model = await createChatModel(config);
-  const prompt = buildRefineResumePrompt(existingResume, instruction, jobDescription, targetSections);
+  const prompt = buildGenerateResumePrompt(promptText, existingResume, targetSections);
   // @ts-ignore - LangChain BaseChatModel supports stream() in newer versions
   const stream = await model.stream(prompt);
   for await (const chunk of stream) {
