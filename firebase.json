@@ -5,6 +5,8 @@
   "hosting": {
     "site": "zapcv",
     "predeploy": [
+      "npm run test",
+      "npm run test:e2e:headed",
       "npm run build"
     ],
     "public": "dist",
