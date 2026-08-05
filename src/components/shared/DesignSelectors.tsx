@@ -44,7 +44,7 @@ export function TemplateSelector({ onSelect, layout = 'horizontal' }: TemplateSe
   const { resume, templates, selectTemplate, getPreviewData } = useTemplateSelector();
 
   const containerClass = layout === 'grid'
-    ? 'flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar md:grid md:grid-cols-[repeat(3,200px)] md:gap-6 md:p-2 md:overflow-visible md:w-auto md:justify-center'
+    ? 'flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar md:grid md:grid-cols-[repeat(2,200px)] lg:grid-cols-[repeat(3,200px)] md:gap-x-4 md:gap-y-6 md:p-0 md:overflow-visible md:w-auto md:justify-center'
     : 'flex gap-4 p-2 overflow-x-auto w-full hide-scrollbar';
 
   return (
