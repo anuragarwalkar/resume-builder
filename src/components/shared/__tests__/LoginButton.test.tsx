@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { LoginButton } from '../LoginButton';
 import { useAuth } from '../../../context/AuthContext';
@@ -25,7 +25,7 @@ describe('LoginButton', () => {
     expect(screen.getByText('Sign in')).toBeDefined();
   });
 
-  it('calls signInWithGoogle on click', () => {
+  it('calls signInWithGoogle on click', async () => {
     const signInWithGoogle = vi.fn();
     (useAuth as any).mockReturnValue({
       user: null,
@@ -35,11 +35,14 @@ describe('LoginButton', () => {
     });
 
     renderWithProviders(<LoginButton />);
-    fireEvent.click(screen.getByText('Sign in'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Sign in'));
+    });
     expect(signInWithGoogle).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText('Signing in…')).toBeNull());
   });
 
-  it('renders dropdown and sign out for authenticated users', () => {
+  it('renders dropdown and sign out for authenticated users', async () => {
     (useAuth as any).mockReturnValue({
       user: {
         uid: '123',
@@ -58,7 +61,9 @@ describe('LoginButton', () => {
     expect(screen.getByText('TU')).toBeDefined();
 
     // Click avatar to open dropdown
-    fireEvent.click(screen.getByText('TU'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('TU'));
+    });
     
     expect(screen.getByText('Test User')).toBeDefined();
     expect(screen.getByText('Sign out')).toBeDefined();

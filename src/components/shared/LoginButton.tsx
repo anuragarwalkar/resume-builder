@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import { useState, useRef, useEffect } from 'react';
 import { LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +40,7 @@ export function LoginButton() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      console.error('Sign-in failed:', err);
+      logger.error('Sign-in failed:', err);
     } finally {
       setSigningIn(false);
     }

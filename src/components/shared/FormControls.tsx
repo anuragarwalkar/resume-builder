@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import React, { useState, Suspense, lazy } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -58,7 +59,7 @@ export function RichTextEditor({ label, value, onChange, placeholder, className 
         onChange(finalEnhanced);
       }
     } catch (err) {
-      console.error("AI enhancement failed:", err);
+      logger.error("AI enhancement failed:", err);
     } finally {
       setIsEnhancing(false);
     }

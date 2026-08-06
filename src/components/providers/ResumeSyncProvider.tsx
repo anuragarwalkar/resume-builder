@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDispatch, useSelector } from 'react-redux';
@@ -43,7 +44,7 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
           dispatch(setSaveStatus('saved'));
           setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
         } catch (e) {
-          console.error('Failed to sync offline changes on reconnection', e);
+          logger.error('Failed to sync offline changes on reconnection', e);
           const errMsg = extractErrorMessage(e);
           dispatch(setSaveError(errMsg));
           dispatch(setSaveStatus('error'));
@@ -76,7 +77,7 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
         try {
           loadedResumes = await loadResumeList();
         } catch (e) {
-          console.error("Failed to load resume list during initialization", e);
+          logger.error("Failed to load resume list during initialization", e);
         }
         
         // Handle setting active resume after list loads safely
@@ -141,7 +142,7 @@ export function ResumeSyncProvider({ children, routeResumeId }: { children: Reac
                 setTimeout(() => dispatch(setSaveStatus('idle')), 2000);
             })
             .catch((e) => {
-                console.error("Auto-save failed", e);
+                logger.error("Auto-save failed", e);
                 const errMsg = extractErrorMessage(e);
                 dispatch(setSaveError(errMsg));
                 dispatch(setSaveStatus('error'));

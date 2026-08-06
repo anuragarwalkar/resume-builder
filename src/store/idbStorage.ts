@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { get, set, del } from 'idb-keyval';
 import type { Storage } from 'redux-persist';
 
@@ -8,7 +9,7 @@ export const idbStorage: Storage = {
       if (value === undefined) return null;
       return value;
     } catch (err) {
-      console.error('Failed to get from idbStorage', err);
+      logger.error('Failed to get from idbStorage', err);
       return null;
     }
   },
@@ -16,14 +17,14 @@ export const idbStorage: Storage = {
     try {
       await set(key, value);
     } catch (err) {
-      console.error('Failed to set in idbStorage', err);
+      logger.error('Failed to set in idbStorage', err);
     }
   },
   removeItem: async (key: string): Promise<void> => {
     try {
       await del(key);
     } catch (err) {
-      console.error('Failed to remove from idbStorage', err);
+      logger.error('Failed to remove from idbStorage', err);
     }
   },
 };

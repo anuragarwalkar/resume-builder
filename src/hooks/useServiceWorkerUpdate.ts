@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useCallback } from 'react';
 
@@ -18,13 +19,13 @@ export function useServiceWorkerUpdate() {
           if ('connection' in navigator && !navigator.onLine) return;
 
           r.update().catch((err) => {
-            console.error('Failed to check for SW update:', err);
+            logger.error('Failed to check for SW update:', err);
           });
         }, UPDATE_INTERVAL);
       }
     },
     onRegisterError(error) {
-      console.error('SW registration error', error);
+      logger.error('SW registration error', error);
     },
   });
 

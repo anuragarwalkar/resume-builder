@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useState } from 'react';
 import type { GuestProfile } from '../types/guest';
 import { saveGuestProfile } from '../services/guestProfileService';
@@ -35,7 +36,7 @@ export function useGuestProfileForm(onComplete: () => void) {
       dispatch(setPersonal({ name: profile.name }));
       onComplete();
     } catch (err) {
-      console.error('Failed to save guest profile', err);
+      logger.error('Failed to save guest profile', err);
       setError('Failed to save profile. Please try again.');
       setSaving(false);
     }

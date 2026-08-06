@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useCallback, useMemo, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -87,7 +88,7 @@ export function useATSAnalyzer() {
       
       dispatch(setStatus('done'));
     } catch (err: any) {
-      console.error('ATS Analysis Error:', err);
+      logger.error('ATS Analysis Error:', err);
       dispatch(setError(err.message || 'Failed to complete ATS analysis'));
       dispatch(setStatus('error'));
     }

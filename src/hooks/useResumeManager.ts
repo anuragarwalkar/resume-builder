@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
@@ -88,7 +89,7 @@ export function useResumeManager() {
         await saveResumeMutation({ uid, resumeId: activeResumeId, data: currentResumeData }).unwrap();
         dispatch(setSaveStatus('saved'));
       } catch (e) {
-        console.error("Failed to save active resume before switching", e);
+        logger.error("Failed to save active resume before switching", e);
       }
     }
 
@@ -99,10 +100,10 @@ export function useResumeManager() {
         dispatch(setActiveResumeId(resumeId));
         dispatch(setHasUnsyncedChanges(false));
       } else {
-         console.error("Resume not found");
+         logger.error("Resume not found");
       }
     } catch (e) {
-      console.error("Failed to load resume", e);
+      logger.error("Failed to load resume", e);
     } finally {
       dispatch(setDataLoading(false));
     }
@@ -142,7 +143,7 @@ export function useResumeManager() {
       dispatch(setActiveResumeId(newResumeId));
       return newResumeId;
     } catch (e) {
-      console.error("Failed to create resume", e);
+      logger.error("Failed to create resume", e);
       return null;
     } finally {
       dispatch(setCreatingResume(false));
@@ -179,7 +180,7 @@ export function useResumeManager() {
       dispatch(addResumeMeta(newMeta));
       return newResumeId;
     } catch (e) {
-      console.error("Failed to duplicate resume", e);
+      logger.error("Failed to duplicate resume", e);
       return null;
     } finally {
       dispatch(setDuplicatingResumeId(null));
@@ -196,7 +197,7 @@ export function useResumeManager() {
         dispatch(updateResumeMeta({ ...meta, title: newTitle, updatedAt: Date.now() }));
       }
     } catch (e) {
-      console.error("Failed to rename resume", e);
+      logger.error("Failed to rename resume", e);
     }
   }, [uid, resumes, dispatch, renameResumeMutation]);
 

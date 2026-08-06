@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import React, { useCallback } from 'react';
 import type { ResumeData } from '../types/resume';
 import { resolveLayout } from './useResolvedLayout';
@@ -126,7 +127,7 @@ export function usePdfExport() {
             }
           });
         } catch (e) {
-          console.error('Failed to generate QR Code', e);
+          logger.error('Failed to generate QR Code', e);
         }
       }
 
@@ -139,7 +140,7 @@ export function usePdfExport() {
       
       return URL.createObjectURL(blob);
     } catch (err) {
-      console.error('PDF export failed:', err);
+      logger.error('PDF export failed:', err);
       return null;
     }
   }, []);

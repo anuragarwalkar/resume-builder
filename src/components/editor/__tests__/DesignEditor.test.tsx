@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, act } from '@testing-library/react';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { DesignEditor } from '../DesignEditor';
 
@@ -16,14 +16,17 @@ describe('DesignEditor', () => {
     expect(screen.getByText('Features')).toBeDefined();
   });
 
-  it('dispatches resetResume on button click', () => {
+  it('dispatches resetResume on button click', async () => {
     const { store } = renderWithProviders(<DesignEditor />);
     const resetButton = screen.getByText('Reset to Default');
     
-    // modify store first to ensure reset changes it back
-    store.dispatch({ type: 'resume/setThemeColor', payload: '#ffffff' });
+    act(() => {
+      store.dispatch({ type: 'resume/setThemeColor', payload: '#ffffff' });
+    });
     
-    fireEvent.click(resetButton);
+    await act(async () => {
+      fireEvent.click(resetButton);
+    });
     const state = store.getState();
     // Default color is usually #6366f1 or similar, but definitely not #ffffff
     expect(state.resume.data.themeColor).not.toBe('#ffffff');

@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useDispatch, useSelector } from 'react-redux';
 import { loadResumeData } from '../store/resumeSlice';
 import type { RootState } from '../store';
@@ -50,7 +51,7 @@ export function useJsonExportImport() {
             reject(new Error('Invalid JSON format'));
           }
         } catch (err) {
-          console.error('Failed to parse JSON', err);
+          logger.error('Failed to parse JSON', err);
           reject(err);
         }
       };

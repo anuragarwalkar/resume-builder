@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import { useState } from 'react';
 import { Layers, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -32,7 +33,7 @@ export function LoginModal({ onClose }: LoginModalProps) {
       await signInWithGoogle();
       onClose();
     } catch (err) {
-      console.error('Sign-in failed:', err);
+      logger.error('Sign-in failed:', err);
       setError('Sign-in failed. Please try again.');
       setSigningIn(false);
     }

@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
@@ -58,7 +59,7 @@ export function useGuidedTour() {
           }
         }
       } catch (err) {
-        console.error('Failed to load user preferences:', err);
+        logger.error('Failed to load user preferences:', err);
         if (isMounted) {
           dispatch(setPreferencesLoaded(true));
         }
@@ -79,7 +80,7 @@ export function useGuidedTour() {
       try {
         await saveUserPreferences(user.uid, { tourCompleted: true });
       } catch (err) {
-        console.error('Failed to save user preferences:', err);
+        logger.error('Failed to save user preferences:', err);
       }
     }
   };

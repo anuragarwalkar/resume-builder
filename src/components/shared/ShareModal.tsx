@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import { useState, useEffect } from 'react';
 import { X, Check, Globe, Loader2, AlertCircle } from 'lucide-react';
 import { useCheckLinkAvailabilityQuery } from '../../store/resumeApi';
@@ -69,7 +70,7 @@ export function ShareModal({ isOpen, onClose, onSubmit, isSubmitting, currentLin
               try {
                 await signInWithGoogle();
               } catch (e) {
-                console.error('Sign-in failed:', e);
+                logger.error('Sign-in failed:', e);
               } finally {
                 setSigningIn(false);
               }

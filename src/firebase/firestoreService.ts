@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { doc, setDoc, getDoc, collection, getDocsFromServer, deleteDoc, updateDoc, deleteField, query, where, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import type { ResumeData } from '../types/resume';
@@ -51,10 +52,10 @@ export async function loadResumeById(uid: string, resumeId: string): Promise<Res
         // Link doesn't exist or is owned by another resume. Clean it up.
         delete data.publicLink;
         // Asynchronously fix it in Firestore
-        updateDoc(ref, { publicLink: deleteField() }).catch((e) => console.warn('Failed to auto-cleanup link', e));
+        updateDoc(ref, { publicLink: deleteField() }).catch((e) => logger.warn('Failed to auto-cleanup link', e));
       }
     } catch (e) {
-      console.error('Error verifying link ownership:', e);
+      logger.error('Error verifying link ownership:', e);
     }
   }
 
@@ -167,7 +168,7 @@ export async function deleteResumeById(uid: string, resumeId: string): Promise<v
       deleteDoc(docSnap.ref);
     });
   } catch (e) {
-    console.warn("Failed to cleanup orphaned public links by query", e);
+    logger.warn("Failed to cleanup orphaned public links by query", e);
   }
   
   await deleteDoc(ref);

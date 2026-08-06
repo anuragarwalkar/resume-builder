@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import type { AIProvider, AIProviderConfig, ProviderMeta } from '../types/ai';
 
 export const PROVIDER_META: Record<AIProvider, ProviderMeta> = {
@@ -91,13 +92,13 @@ export const initializeRemoteConfigProvider = async (): Promise<void> => {
           label: parsed.ai_label,
           baseUrl: parsed.ai_base_url,
         };
-        console.log('Remote config for AI provider loaded.');
+        logger.info('Remote config for AI provider loaded.');
       } catch (e) {
-        console.error('Failed to parse FREE_DEFAULT_AI_PROVIDER remote config', e);
+        logger.error('Failed to parse FREE_DEFAULT_AI_PROVIDER remote config', e);
       }
     }
   } catch (e) {
-    console.error('Failed to fetch remote config', e);
+    logger.error('Failed to fetch remote config', e);
   }
 };
 

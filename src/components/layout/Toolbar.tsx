@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -116,7 +117,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       setTimeout(() => setCopied(false), 2000);
       setIsShareModalOpen(false);
     } catch (err: any) {
-      console.error("Failed to generate link", err);
+      logger.error("Failed to generate link", err);
       alert(err.message || "Failed to generate public link.");
     }
   };
@@ -128,7 +129,7 @@ export function Toolbar({ mode, setMode, themeMode, cycleTheme }: { mode: AppMod
       dispatch(setPublicLink('')); // Clear from Redux state
       setIsShareModalOpen(false);
     } catch (err: any) {
-      console.error("Failed to remove link", err);
+      logger.error("Failed to remove link", err);
       alert("Failed to remove public link.");
     }
   };

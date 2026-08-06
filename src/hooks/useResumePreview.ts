@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useEffect, useState } from 'react';
 import type { ResumeData } from '../types/resume';
 
@@ -20,7 +21,7 @@ export function useResumePreview(resume: ResumeData) {
         })
       )
       .then(setQrCodeUrl)
-      .catch(console.error);
+      .catch(logger.error);
   }, [resume.showQrCode, resume.publicLink]);
 
   return {

@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useCallback, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +36,7 @@ export function useResumeDashboard() {
     try {
       await Promise.all([refetchResumes(), minWait]);
     } catch (e) {
-      console.error("Reload failed", e);
+      logger.error("Reload failed", e);
     } finally {
       setIsRetrying(false);
     }

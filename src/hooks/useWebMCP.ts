@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useEffect } from 'react';
 import { useStore } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -31,13 +32,13 @@ export function useWebMCP(): void {
       // Register all tools with the browser
       tools.forEach((tool) => {
         document.modelContext?.registerTool(tool).catch(e => {
-            console.error(`WebMCP: Failed to register tool ${tool.name}`, e);
+            logger.error(`WebMCP: Failed to register tool ${tool.name}`, e);
         });
       });
       
-      console.log(`WebMCP: Registered ${tools.length} tools for AI agent discovery.`);
+      logger.info(`WebMCP: Registered ${tools.length} tools for AI agent discovery.`);
     } catch (error) {
-       console.error('WebMCP: Failed to initialize tools.', error);
+       logger.error('WebMCP: Failed to initialize tools.', error);
     }
 
   }, [store, navigate, user, createResume, deleteResume, activeResumeId]);

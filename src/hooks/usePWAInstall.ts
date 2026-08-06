@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useState, useEffect } from 'react';
 
 // Extend the Window interface for the BeforeInstallPromptEvent
@@ -34,7 +35,7 @@ export function usePWAInstall() {
       setDeferredPrompt(null);
       setIsInstallable(false);
       setIsInstalled(true);
-      console.log('PWA was installed');
+      logger.info('PWA was installed');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -55,7 +56,7 @@ export function usePWAInstall() {
     // Wait for the user to respond to the prompt
     const { outcome } = await deferredPrompt.userChoice;
     
-    console.log(`User response to the install prompt: ${outcome}`);
+    logger.info(`User response to the install prompt: ${outcome}`);
     
     // We've used the prompt, and can't use it again, throw it away
     setDeferredPrompt(null);

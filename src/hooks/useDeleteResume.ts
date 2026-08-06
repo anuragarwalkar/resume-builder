@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -71,7 +72,7 @@ export function useDeleteResume() {
       await handleActiveResumeDeletion(resumeId);
       dispatch(closeDeleteModal());
     } catch (e: unknown) {
-      console.error("Failed to delete resume", e);
+      logger.error("Failed to delete resume", e);
       const errorMessage = e instanceof Error ? e.message : "Failed to delete resume from server. Please try again.";
       dispatch(setDeleteResumeError(errorMessage));
     } finally {
