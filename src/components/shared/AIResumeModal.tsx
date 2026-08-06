@@ -40,7 +40,7 @@ function AIModalHeader({ onClose }: AIModalHeaderProps) {
       <div className="flex items-center gap-3 shrink-0">
         <button
           onClick={onClose}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all cursor-pointer"
         >
           <X size={16} />
         </button>
@@ -159,18 +159,18 @@ function AIGenerateInputs({
   providerLabel,
 }: AIGenerateInputsProps) {
   return (
-    <div className="space-y-4 animate-in fade-in duration-150">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col flex-1 min-h-0 space-y-4 animate-in fade-in duration-150">
+      <div className="flex items-center justify-between shrink-0">
         <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
           1. Select Sections to Apply
         </label>
         <div className="text-[10px] bg-[var(--hover-overlay)] px-2 py-0.5 rounded text-[var(--text-secondary)]">
-          Model: <span className="font-semibold text-indigo-400">{providerLabel}</span>
+          Model: <span className="font-semibold text-indigo-600 dark:text-indigo-400">{providerLabel}</span>
         </div>
       </div>
 
       {/* Section Filter Chips */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 shrink-0">
         {GENERATE_SECTIONS.map((section) => {
           const isSelected = selectedSections.includes(section.id);
           return (
@@ -181,7 +181,7 @@ function AIGenerateInputs({
               disabled={disabled}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 shadow-sm'
+                  ? 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border-indigo-500/30 dark:border-indigo-500/40 shadow-sm'
                   : 'bg-[var(--input-bg)] text-[var(--text-muted)] border-[var(--border-color)] hover:border-indigo-500/30 hover:text-[var(--text-secondary)]'
               } disabled:opacity-50`}
             >
@@ -191,15 +191,15 @@ function AIGenerateInputs({
         })}
       </div>
 
-      <div>
-        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5">
+      <div className="flex flex-col flex-1 min-h-0">
+        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5 shrink-0">
           2. Describe Background & Goals
         </label>
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. I am a software engineer with 5 years of experience... Tailor my resume for a Senior React position..."
-          className="w-full h-40 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed"
+          className="w-full flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed min-h-[10rem]"
           disabled={disabled}
         />
       </div>
