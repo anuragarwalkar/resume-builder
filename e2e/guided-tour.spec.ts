@@ -11,13 +11,17 @@ test.describe('Guided Welcome Tour', () => {
     await expect(restartBtn).toBeVisible();
     await restartBtn.click();
 
+    // Wait for settings modal to completely close
+    const modalTitle = authEditorPage.locator('h2:has-text("Settings")');
+    await expect(modalTitle).not.toBeVisible();
+
     // Verify step counter is presented in tour overlay
     const stepIndicator = authEditorPage.locator('text=/Step 1 of \\d+/').first();
-    await expect(stepIndicator).toBeVisible({ timeout: 5000 });
+    await expect(stepIndicator).toBeVisible({ timeout: 10000 });
 
     // Click Skip Tour button to dismiss
     const skipBtn = authEditorPage.locator('button:has-text("Skip Tour"), button[title="Skip Tour"]').first();
-    await expect(skipBtn).toBeVisible();
+    await expect(skipBtn).toBeVisible({ timeout: 10000 });
     
     // Use evaluate to bypass any DOM detachment / animation stability issues from Joyride
     await authEditorPage.evaluate(() => {

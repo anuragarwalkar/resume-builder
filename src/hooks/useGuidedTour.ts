@@ -32,6 +32,8 @@ export function useGuidedTour() {
       return;
     }
 
+    if (preferencesLoaded) return;
+
     let isMounted = true;
     const fetchPrefs = async () => {
       try {
@@ -68,7 +70,7 @@ export function useGuidedTour() {
     return () => {
       isMounted = false;
     };
-  }, [user, authLoading, dispatch, setSearchParams]);
+  }, [user, authLoading, dispatch, setSearchParams, preferencesLoaded]);
 
   const markTourCompleted = async () => {
     dispatch(setTourCompleted(true));

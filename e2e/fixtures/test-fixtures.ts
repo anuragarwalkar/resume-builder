@@ -12,6 +12,10 @@ type AppFixtures = {
 export const test = base.extend<AppFixtures>({
   // Guest onboarding flow landing on Dashboard
   guestPage: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      (window as any).__E2E_MODE__ = true;
+    });
+    
     await page.goto('/');
     await page.locator(SEL.GET_STARTED_BTN).click();
     await page.locator(SEL.SKIP_LOGIN_BTN).click();
@@ -40,6 +44,7 @@ export const test = base.extend<AppFixtures>({
   // Simulated Google Authenticated User landing on Dashboard
   authUserPage: async ({ page }, use) => {
     await page.addInitScript(() => {
+      (window as any).__E2E_MODE__ = true;
       localStorage.setItem('E2E_MOCK_USER', JSON.stringify({
         uid: 'e2e-auth-uid-100',
         displayName: 'E2E Authenticated Pro',

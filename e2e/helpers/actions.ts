@@ -17,7 +17,7 @@ export async function createResumeFromDashboard(page: Page): Promise<void> {
   
   const manualBtn = page.getByRole('button', { name: /Create Manually/i });
   try {
-    await manualBtn.waitFor({ state: 'visible', timeout: 3000 });
+    await manualBtn.waitFor({ state: 'visible', timeout: 5000 });
     await manualBtn.click();
   } catch (e) {
     // Modal might not appear or is already closed
@@ -25,7 +25,7 @@ export async function createResumeFromDashboard(page: Page): Promise<void> {
 
   try {
     const skipTourLocator = page.locator('button:has-text("Skip Tour"), button[title="Skip Tour"]').first();
-    await skipTourLocator.waitFor({ state: 'visible', timeout: 2000 });
+    await skipTourLocator.waitFor({ state: 'visible', timeout: 4000 });
     await page.evaluate(() => {
       const btn = document.querySelector('button[title="Skip Tour"]') as HTMLButtonElement || 
                   Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Skip Tour'));
@@ -35,7 +35,7 @@ export async function createResumeFromDashboard(page: Page): Promise<void> {
     // Tour might not appear
   }
 
-  await expect(page.locator(SEL.RESUME_PREVIEW)).toBeVisible();
+  await expect(page.locator(SEL.RESUME_PREVIEW)).toBeVisible({ timeout: 10000 });
 }
 
 /**

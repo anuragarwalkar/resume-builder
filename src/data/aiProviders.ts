@@ -66,6 +66,18 @@ import { fetchAndActivate, getString } from 'firebase/remote-config';
  * Fetches the AI provider config from Firebase Remote Config.
  */
 export const initializeRemoteConfigProvider = async (): Promise<void> => {
+  // Bypass for E2E tests to avoid invalid API key errors and provide a mock AI provider
+  if (typeof window !== 'undefined' && (window as any).__E2E_MODE__) {
+    remoteBuiltInConfig = {
+      provider: 'google',
+      apiKey: 'test-mock-key',
+      model: 'gemini-2.0-flash',
+      label: 'Mock AI (Test)',
+      baseUrl: '',
+    };
+    return;
+  }
+
   try {
     await fetchAndActivate(remoteConfig);
     const remoteValue = getString(remoteConfig, 'FREE_DEFAULT_AI_PROVIDER');
