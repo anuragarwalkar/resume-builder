@@ -20,7 +20,7 @@ export function ResumePreview({ resume, isEditable = false }: Props) {
   return (
     <div
       id="resume-preview"
-      className={`w-full bg-white text-gray-800 shadow-2xl overflow-hidden relative ${qrCodeUrl ? 'pb-24' : ''}`}
+      className={`w-full bg-white text-gray-800 shadow-2xl overflow-hidden relative ${qrCodeUrl && resume.template !== 'compact' ? 'pb-24' : ''}`}
     >
       {scale !== 1 && (
         <style>{`
@@ -48,7 +48,7 @@ export function ResumePreview({ resume, isEditable = false }: Props) {
       {resume.template === 'ats-pure' && <AtsPureTemplate resume={resume} isEditable={isEditable} />}
       
       {qrCodeUrl && (
-        <div className="absolute bottom-6 left-8 right-8 flex items-center justify-center gap-3 pt-4 border-t border-gray-200 bg-white">
+        <div className={`absolute bottom-6 right-8 flex items-center justify-center gap-3 pt-4 border-t border-gray-200 bg-white ${resume.template === 'compact' ? 'left-[calc(35%+2rem)]' : 'left-8'}`}>
           <img src={qrCodeUrl} alt="QR Code" className="w-10 h-10" />
           <span className="text-[10px] text-gray-500 max-w-[200px]">
             Scan this QR code or open{' '}

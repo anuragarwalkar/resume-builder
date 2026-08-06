@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DndContext,
   closestCenter,
@@ -242,11 +243,14 @@ export function LayoutCustomizer() {
           ))}
         </div>
 
-        <DragOverlay>
-          {activeMeta && (
-            <DragOverlayCard label={activeMeta.label} icon={activeMeta.icon} />
-          )}
-        </DragOverlay>
+        {typeof document !== 'undefined' && createPortal(
+          <DragOverlay>
+            {activeMeta && (
+              <DragOverlayCard label={activeMeta.label} icon={activeMeta.icon} />
+            )}
+          </DragOverlay>,
+          document.body
+        )}
       </DndContext>
 
       {/* Hidden sections pool */}
