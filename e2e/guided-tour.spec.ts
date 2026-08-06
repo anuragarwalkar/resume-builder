@@ -18,7 +18,13 @@ test.describe('Guided Welcome Tour', () => {
     // Click Skip Tour button to dismiss
     const skipBtn = authEditorPage.locator('button:has-text("Skip Tour"), button[title="Skip Tour"]').first();
     await expect(skipBtn).toBeVisible();
-    await skipBtn.click();
+    
+    // Use evaluate to bypass any DOM detachment / animation stability issues from Joyride
+    await authEditorPage.evaluate(() => {
+      const btn = document.querySelector('button[title="Skip Tour"]') as HTMLButtonElement || 
+                  Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Skip Tour'));
+      if (btn) btn.click();
+    });
 
     // Verify tour dismissed and editor normal view active
     await expect(stepIndicator).not.toBeVisible();

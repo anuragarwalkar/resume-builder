@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures/test-fixtures';
 import { SEL } from './helpers/selectors';
+import { createResumeFromDashboard } from './helpers/actions';
 
 test.describe('Guest Onboarding', () => {
   test('complete guest flow and create new resume', async ({ guestPage }) => {
@@ -8,10 +9,7 @@ test.describe('Guest Onboarding', () => {
     await expect(guestPage.locator(SEL.DASHBOARD_TITLE)).toBeVisible();
     
     // Create new resume
-    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
-    
-    // Wait for the editor to load (URL should be /edit/default for guest)
-    await guestPage.waitForURL('**/edit/default');
+    await createResumeFromDashboard(guestPage);
     
     // Verify Editor mode is active
     await expect(guestPage.locator(SEL.MODE_EDITOR)).toBeVisible();

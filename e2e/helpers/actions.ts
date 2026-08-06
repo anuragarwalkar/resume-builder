@@ -14,6 +14,27 @@ export async function navigateToSection(page: Page, sectionSelector: string): Pr
 export async function createResumeFromDashboard(page: Page): Promise<void> {
   await page.locator(SEL.CREATE_RESUME_BTN).first().click();
   await page.waitForURL('**/edit/*');
+  
+  const manualBtn = page.getByRole('button', { name: /Create Manually/i });
+  try {
+    await manualBtn.waitFor({ state: 'visible', timeout: 3000 });
+    await manualBtn.click();
+  } catch (e) {
+    // Modal might not appear or is already closed
+  }
+
+  try {
+    const skipTourLocator = page.locator('button:has-text("Skip Tour"), button[title="Skip Tour"]').first();
+    await skipTourLocator.waitFor({ state: 'visible', timeout: 2000 });
+    await page.evaluate(() => {
+      const btn = document.querySelector('button[title="Skip Tour"]') as HTMLButtonElement || 
+                  Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Skip Tour'));
+      if (btn) btn.click();
+    });
+  } catch (e) {
+    // Tour might not appear
+  }
+
   await expect(page.locator(SEL.RESUME_PREVIEW)).toBeVisible();
 }
 
@@ -51,22 +72,38 @@ export async function fillPersonalInfo(
 export async function mockAIEndpoint(page: Page, responseBody = { content: 'Mock AI review analysis content.' }): Promise<void> {
   // Intercept Ollama and OpenAI API patterns
   await page.route('**/api/chat', async (route) => {
+    // Ollama stream format
+    const chunk = JSON.stringify({ message: { content: responseBody.content }, done: true });
     await route.fulfill({
       status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ message: { content: responseBody.content }, done: true })
+      contentType: 'application/x-ndjson',
+      body: chunk + '\n'
     });
   });
 
   await page.route('https://api.openai.com/v1/chat/completions', async (route) => {
+    // OpenAI SSE format
+    const chunk = JSON.stringify({
+      id: 'mock-chat-id',
+      object: 'chat.completion.chunk',
+      choices: [{ delta: { content: responseBody.content } }]
+    });
     await route.fulfill({
       status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        id: 'mock-chat-id',
-        object: 'chat.completion',
-        choices: [{ message: { role: 'assistant', content: responseBody.content } }]
-      })
+      contentType: 'text/event-stream',
+      body: `data: ${chunk}\n\ndata: [DONE]\n\n`
+    });
+  });
+
+  await page.route('**/models/*:streamGenerateContent*', async (route) => {
+    // Gemini SSE format
+    const chunk = JSON.stringify({
+      candidates: [{ content: { parts: [{ text: responseBody.content }] } }]
+    });
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      body: `data: ${chunk}\n\n`
     });
   });
 }

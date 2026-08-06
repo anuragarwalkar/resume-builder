@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures/test-fixtures';
 import { SEL } from './helpers/selectors';
+import { createResumeFromDashboard } from './helpers/actions';
 
 test.describe('Mode Switching', () => {
   test('switch between editor, preview, and portfolio modes', async ({ guestPage }) => {
     // Create new resume
-    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
-    await guestPage.waitForURL('**/edit/default');
+    await createResumeFromDashboard(guestPage);
     
     // Type something in editor
     await guestPage.locator(SEL.PERSONAL_NAME_INPUT).fill('Mode Switcher');

@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures/test-fixtures';
 import { SEL } from './helpers/selectors';
+import { createResumeFromDashboard } from './helpers/actions';
 
 test.describe('Guest Logout', () => {
   test('clearing data and exiting', async ({ guestPage }) => {
     // Create new resume
-    await guestPage.locator(SEL.CREATE_RESUME_BTN).click();
-    await guestPage.waitForURL('**/edit/default');
+    await createResumeFromDashboard(guestPage);
     
     // Open user menu
     await guestPage.locator(SEL.USER_MENU_BTN).click();

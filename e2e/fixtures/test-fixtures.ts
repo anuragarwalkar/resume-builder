@@ -46,6 +46,13 @@ export const test = base.extend<AppFixtures>({
         email: 'pro.tester@zapcv.dev',
         photoURL: 'https://example.com/avatar.png'
       }));
+      if (!localStorage.getItem('E2E_FIRESTORE_DB')) {
+        localStorage.setItem('E2E_FIRESTORE_DB', JSON.stringify({
+          resumes: {},
+          publicLinks: {},
+          preferences: { tourCompleted: true, updatedAt: Date.now() }
+        }));
+      }
     });
 
     await page.goto('/dashboard');
