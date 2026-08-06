@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { FuturisticAIAnimation } from './FuturisticAIAnimation';
 import {
   Sparkles,
   X,
@@ -66,17 +68,17 @@ function AIStreamingView({ status, streamingText, label }: AIStreamingViewProps)
   const accentColor = 'indigo';
 
   return (
-    <div className="flex flex-col h-full space-y-4 animate-in fade-in duration-200">
-      <div className="flex items-center justify-between px-1">
+    <div className="flex flex-col flex-1 min-h-0 h-full w-full space-y-4 animate-in fade-in duration-200">
+      <div className="flex items-center justify-between px-1 shrink-0">
         <div className="flex items-center gap-2">
-          <Terminal size={14} className={`text-${accentColor}-400`} />
-          <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+          <Terminal size={14} className={`text-${accentColor}-500 dark:text-${accentColor}-400`} />
+          <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
             Live AI Generation Feed
           </span>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#1a1a24] border border-[var(--border-color)]">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 border border-slate-700 shadow-sm">
           <span className={`w-2 h-2 rounded-full ${isSuccess ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
-          <span className="text-[var(--text-primary)]">
+          <span className="text-slate-200">
             {isSuccess ? 'Resume Successfully Updated!' : `AI Drafting with ${label}...`}
           </span>
         </div>
@@ -84,15 +86,15 @@ function AIStreamingView({ status, streamingText, label }: AIStreamingViewProps)
 
       <div
         ref={containerRef}
-        className="relative flex-1 bg-[#09090e] border border-[var(--border-color)] rounded-xl p-4 font-mono text-xs text-emerald-400/90 shadow-2xl overflow-y-auto max-h-[340px] leading-relaxed selection:bg-emerald-500/20"
+        className="relative flex-1 min-h-0 w-full bg-[#0a0a0f] border border-[var(--border-color)] rounded-xl p-5 font-mono text-xs text-emerald-400/90 shadow-inner overflow-y-auto leading-relaxed selection:bg-emerald-500/20"
       >
         {!streamingText ? (
-          <div className="flex items-center justify-center h-full text-[var(--text-muted)] gap-2 italic">
-            <Loader2 size={16} className="animate-spin text-[var(--text-secondary)]" />
-            <span>Establishing secure connection to AI model and analyzing schema...</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0a0a0f]">
+            <Loader2 size={24} className="animate-spin text-emerald-500/70" />
+            <span className="text-emerald-500/60 font-semibold tracking-wide italic">Establishing secure connection to AI model...</span>
           </div>
         ) : (
-          <pre className="whitespace-pre-wrap word-break tracking-wide font-mono text-[11px] lg:text-xs">
+          <pre className="whitespace-pre-wrap break-words tracking-wide font-mono text-[11px] lg:text-xs">
             {streamingText}
             {!isSuccess && <span className="inline-block w-2 h-3 ml-0.5 bg-emerald-400 animate-pulse" />}
           </pre>
@@ -105,6 +107,36 @@ function AIStreamingView({ status, streamingText, label }: AIStreamingViewProps)
           <span>Resume structure parsed & applied! Returning to editor...</span>
         </div>
       )}
+    </div>
+  );
+}
+
+function AITransitionView() {
+  return (
+    <div className="flex flex-col items-center justify-center h-full animate-in fade-in zoom-in-95 duration-300 py-8">
+      <div className="z-10 py-2">
+        <FuturisticAIAnimation />
+      </div>
+      <div className="flex flex-col items-center justify-center py-6 z-10 space-y-5">
+        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold bg-[var(--input-bg)] border border-cyan-500/40 text-cyan-500 dark:text-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]">
+          <Sparkles size={15} className="animate-spin text-cyan-400" />
+          <span className="tracking-wider uppercase font-mono">Engaging Neural Architect...</span>
+        </div>
+
+        <p className="text-sm font-semibold bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500 dark:from-cyan-400 dark:via-indigo-400 dark:to-fuchsia-400 animate-pulse text-center max-w-xs leading-relaxed">
+          Calibrating prompt matrix & preparing layout canvas
+        </p>
+
+        {/* High-tech animated laser scan progress bar */}
+        <div className="w-full max-w-xs h-2 rounded-full bg-[var(--input-bg)] overflow-hidden border border-[var(--border-color)] p-0.5 relative">
+          <motion.div
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 2, ease: "easeInOut" }}
+            className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 rounded-full shadow-[0_0_12px_rgba(34,211,238,0.9)]"
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -352,6 +384,7 @@ export function AIResumeModal() {
     activeProvider,
     fallbackMode,
     setFallbackMode,
+    isTransitioning,
     handleClose,
     handleGenerate,
     handleOpenSettings,
@@ -370,7 +403,7 @@ export function AIResumeModal() {
       <div className="relative w-full h-full md:h-auto md:max-w-3xl md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-none md:max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
         <AIModalHeader onClose={handleClose} />
 
-        <div className="flex-1 p-6 flex flex-col overflow-y-auto">
+        <div className="p-6 flex flex-col overflow-y-auto h-[28rem] md:h-[32rem]">
           {!activeProvider ? (
             <AIFallbackView
               fallbackMode={fallbackMode}
@@ -386,11 +419,15 @@ export function AIResumeModal() {
               onImportJson={handleImportJson}
             />
           ) : isExecuting ? (
-            <AIStreamingView
-              status={status}
-              streamingText={streamingText}
-              label={activeProvider.label}
-            />
+            isTransitioning ? (
+              <AITransitionView />
+            ) : (
+              <AIStreamingView
+                status={status}
+                streamingText={streamingText}
+                label={activeProvider.label}
+              />
+            )
           ) : (
             <>
               <AIGenerateInputs
@@ -409,7 +446,7 @@ export function AIResumeModal() {
                 </div>
               )}
 
-              <div className="mt-6 flex justify-end gap-3 pt-2 border-t border-[var(--border-color)]">
+              <div className="mt-auto flex justify-end gap-3 pt-4 border-t border-[var(--border-color)] shrink-0">
                 <button
                   onClick={handleClose}
                   className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all"

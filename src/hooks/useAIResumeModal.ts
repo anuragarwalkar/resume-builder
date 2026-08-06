@@ -34,13 +34,14 @@ export function useAIResumeModal() {
   const [jsonPasteText, setJsonPasteText] = useState('');
   const [promptCopied, setPromptCopied] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
-  
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
   const [fallbackMode, setFallbackMode] = useState<'options' | 'copy_paste'>('options');
-  
+
   const isOpen = useSelector((state: RootState) => state.ai.generateModalOpen);
   const status = useSelector((state: RootState) => state.ai.generateStatus);
   const error = useSelector((state: RootState) => state.ai.generateError);
-  
+
   const providers = useSelector((state: RootState) => state.ai.providers);
   const activeProviderId = useSelector((state: RootState) => state.ai.activeProviderId);
   const activeProvider = providers.find((p) => p.id === activeProviderId) ?? null;
@@ -68,14 +69,19 @@ export function useAIResumeModal() {
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim() || !activeProvider) return;
 
+    setIsTransitioning(true);
     dispatch(setGenerateStatus('generating'));
     dispatch(setGenerateError(null));
     setStreamingText('');
 
+    // Artificial delay for UX transition animation
+    await new Promise(resolve => setTimeout(resolve, 500));
+    setIsTransitioning(false);
+
     try {
       trackAIAction('generate', activeProvider.provider);
       let accumulatedText = '';
-      
+
       const stream = streamGenerateResume(activeProvider, prompt, currentResume, selectedSections);
 
       for await (const chunk of stream) {
@@ -84,11 +90,11 @@ export function useAIResumeModal() {
       }
 
       const parsedData = parseAIResumeResponse(accumulatedText);
-      
+
       const mergedData = { ...parsedData };
       const currentPersonal = currentResume.personal || {} as any;
       const genPersonal = mergedData.personal || {} as any;
-      
+
       // Preserve contact details unless AI returned updated values
       mergedData.personal = {
         ...currentPersonal,
@@ -103,12 +109,12 @@ export function useAIResumeModal() {
 
       dispatch(loadResumeData(mergedData));
       dispatch(setGenerateStatus('success'));
-      
+
       setTimeout(() => {
         handleClose();
         setPrompt('');
       }, 1800);
-      
+
     } catch (err: any) {
       dispatch(setGenerateError(err?.message || `Failed to generate resume`));
       dispatch(setGenerateStatus('error'));
@@ -134,7 +140,7 @@ export function useAIResumeModal() {
       const parsed = JSON.parse(jsonPasteText);
       const currentPersonal = currentResume.personal || {} as any;
       const genPersonal = parsed.personal || {} as any;
-      
+
       const mergedData = { ...parsed };
       mergedData.personal = {
         ...currentPersonal,
@@ -168,6 +174,7 @@ export function useAIResumeModal() {
     activeProvider,
     fallbackMode,
     setFallbackMode,
+    isTransitioning,
     handleClose,
     handleGenerate,
     handleOpenSettings,
