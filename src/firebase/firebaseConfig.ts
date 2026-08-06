@@ -21,6 +21,12 @@ export const googleProvider = new GoogleAuthProvider();
 
 export const db = getFirestore(app);
 
+// Initialize Remote Config
+import { getRemoteConfig } from 'firebase/remote-config';
+export const remoteConfig = getRemoteConfig(app);
+remoteConfig.settings.minimumFetchIntervalMillis = 3600000; // 1 hour
+
+
 // Initialize analytics only in production
 export let analytics: Analytics | null = null;
 if (import.meta.env.PROD) {

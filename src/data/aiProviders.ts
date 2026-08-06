@@ -51,26 +51,58 @@ export const PROVIDER_LIST: AIProvider[] = ['openai', 'anthropic', 'google', 'ol
 
 export const BUILTIN_PROVIDER_ID = 'builtin-ai-provider';
 
+let remoteBuiltInConfig: {
+  provider?: string;
+  apiKey?: string;
+  model?: string;
+  label?: string;
+  baseUrl?: string;
+} | null = null;
+
+import { remoteConfig } from '../firebase/firebaseConfig';
+import { fetchAndActivate, getString } from 'firebase/remote-config';
+
 /**
- * Returns the built-in AI API key configured via environment variables at build time.
- * Falls back to VITE_GOOGLE_GEMINI_API_KEY for backwards compatibility.
+ * Fetches the AI provider config from Firebase Remote Config.
+ */
+export const initializeRemoteConfigProvider = async (): Promise<void> => {
+  try {
+    await fetchAndActivate(remoteConfig);
+    const remoteValue = getString(remoteConfig, 'FREE_DEFAULT_AI_PROVIDER');
+    if (remoteValue) {
+      try {
+        const parsed = JSON.parse(remoteValue);
+        remoteBuiltInConfig = {
+          provider: parsed.ai_provider, // Handle potential typo in user prompt
+          apiKey: parsed.ai_api_key,
+          model: parsed.ai_model,
+          label: parsed.ai_label,
+          baseUrl: parsed.ai_base_url,
+        };
+        console.log('Remote config for AI provider loaded.');
+      } catch (e) {
+        console.error('Failed to parse FREE_DEFAULT_AI_PROVIDER remote config', e);
+      }
+    }
+  } catch (e) {
+    console.error('Failed to fetch remote config', e);
+  }
+};
+
+/**
+ * Returns the built-in AI API key configured via remote config.
  */
 export const resolveBuiltInApiKey = (): string => {
-  const primaryKey = import.meta.env.VITE_BUILTIN_AI_KEY;
-  if (primaryKey && typeof primaryKey === 'string') return primaryKey.trim();
-
-  const fallbackGeminiKey = import.meta.env.VITE_GOOGLE_GEMINI_API_KEY;
-  if (fallbackGeminiKey && typeof fallbackGeminiKey === 'string') return fallbackGeminiKey.trim();
-
+  if (remoteBuiltInConfig?.apiKey) return remoteBuiltInConfig.apiKey.trim();
   return '';
 };
 
 /**
- * Creates a built-in AIProviderConfig from environment variables configured at build time.
+ * Creates a built-in AIProviderConfig from remote config.
  * The actual API key is omitted from the state object (`apiKey: ''`) so it is never exposed in Redux or IndexedDB storage.
  */
 export const createBuiltInProvider = (): AIProviderConfig | null => {
-  const envProviderRaw = (import.meta.env.VITE_BUILTIN_AI_PROVIDER as string | undefined)?.toLowerCase();
+  const envProviderRaw = remoteBuiltInConfig?.provider;
   const isValidProvider = envProviderRaw && Object.prototype.hasOwnProperty.call(PROVIDER_META, envProviderRaw);
   const providerType: AIProvider = isValidProvider ? (envProviderRaw as AIProvider) : 'google';
   const meta = PROVIDER_META[providerType];
@@ -78,9 +110,9 @@ export const createBuiltInProvider = (): AIProviderConfig | null => {
 
   if (meta.requiresApiKey && !apiKey) return null;
 
-  const customLabel = (import.meta.env.VITE_BUILTIN_AI_LABEL as string | undefined)?.trim();
-  const customModel = (import.meta.env.VITE_BUILTIN_AI_MODEL as string | undefined)?.trim();
-  const customBaseUrl = (import.meta.env.VITE_BUILTIN_AI_BASE_URL as string | undefined)?.trim();
+  const customLabel = remoteBuiltInConfig?.label;
+  const customModel = remoteBuiltInConfig?.model;
+  const customBaseUrl = remoteBuiltInConfig?.baseUrl;
   const defaultFallbackModel = providerType === 'google' ? 'gemini-2.0-flash' : (meta.fallbackModels[0] ?? '');
 
   return {
@@ -95,3 +127,4 @@ export const createBuiltInProvider = (): AIProviderConfig | null => {
     isBuiltIn: true,
   };
 };
+
