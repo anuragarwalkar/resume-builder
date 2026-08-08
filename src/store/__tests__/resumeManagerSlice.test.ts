@@ -6,6 +6,11 @@ import reducer, {
   closeDeleteModal,
   setDeletingResume,
   setDeleteResumeError,
+  openRenameModal,
+  closeRenameModal,
+  setRenameValue,
+  setRenamingResume,
+  setRenameResumeError,
 } from '../resumeManagerSlice';
 import type { ResumeManagerState } from '../../types/resumeManager';
 
@@ -21,6 +26,14 @@ describe('resumeManagerSlice', () => {
       resumeId: null,
       resumeTitle: '',
       isDeleting: false,
+      error: null,
+    },
+    renameModal: {
+      isOpen: false,
+      resumeId: null,
+      currentTitle: '',
+      newTitle: '',
+      isRenaming: false,
       error: null,
     },
   };
@@ -56,5 +69,32 @@ describe('resumeManagerSlice', () => {
 
     state = reducer(state, setDeleteResumeError('Failed to delete resume from server'));
     expect(state.deleteModal.error).toBe('Failed to delete resume from server');
+  });
+
+  it('should handle openRenameModal, setRenameValue, and closeRenameModal', () => {
+    let state = reducer(
+      initialState,
+      openRenameModal({ resumeId: 'res-2', resumeTitle: 'Backend Resume' })
+    );
+
+    expect(state.renameModal.isOpen).toBe(true);
+    expect(state.renameModal.resumeId).toBe('res-2');
+    expect(state.renameModal.currentTitle).toBe('Backend Resume');
+    expect(state.renameModal.newTitle).toBe('Backend Resume');
+
+    state = reducer(state, setRenameValue('Backend Resume 2026'));
+    expect(state.renameModal.newTitle).toBe('Backend Resume 2026');
+
+    state = reducer(state, closeRenameModal());
+    expect(state.renameModal.isOpen).toBe(false);
+    expect(state.renameModal.resumeId).toBeNull();
+  });
+
+  it('should handle setRenamingResume and setRenameResumeError', () => {
+    let state = reducer(initialState, setRenamingResume(true));
+    expect(state.renameModal.isRenaming).toBe(true);
+
+    state = reducer(state, setRenameResumeError('Name already exists'));
+    expect(state.renameModal.error).toBe('Name already exists');
   });
 });

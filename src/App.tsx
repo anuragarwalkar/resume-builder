@@ -10,6 +10,7 @@ import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate';
 import { useWebMCP } from './hooks/useWebMCP';
 import { useAIInitializer } from './hooks/useAIInitializer';
 import { DeleteResumeModal } from './components/shared/DeleteResumeModal';
+import { RenameResumeModal } from './components/shared/RenameResumeModal';
 
 const BuilderRoute = lazy(() => 
   import('./components/layout/BuilderRoute').then(module => ({ 
@@ -107,6 +108,7 @@ function App() {
       <UpdateToast show={needRefresh} onUpdate={updateApp} onDismiss={dismissUpdate} />
       <PWAPrompt />
       <DeleteResumeModal />
+      <RenameResumeModal />
     </>
   );
 }

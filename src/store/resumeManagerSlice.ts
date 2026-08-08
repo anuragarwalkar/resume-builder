@@ -14,6 +14,14 @@ const initialState: ResumeManagerState = {
     isDeleting: false,
     error: null,
   },
+  renameModal: {
+    isOpen: false,
+    resumeId: null,
+    currentTitle: '',
+    newTitle: '',
+    isRenaming: false,
+    error: null,
+  },
 };
 
 export const resumeManagerSlice = createSlice({
@@ -71,6 +79,33 @@ export const resumeManagerSlice = createSlice({
     setDeleteResumeError: (state, action: PayloadAction<string | null>) => {
       state.deleteModal.error = action.payload;
     },
+    openRenameModal: (state, action: PayloadAction<{ resumeId: string; resumeTitle: string }>) => {
+      state.renameModal = {
+        isOpen: true,
+        resumeId: action.payload.resumeId,
+        currentTitle: action.payload.resumeTitle,
+        newTitle: action.payload.resumeTitle,
+        isRenaming: false,
+        error: null,
+      };
+    },
+    closeRenameModal: (state) => {
+      state.renameModal.isOpen = false;
+      state.renameModal.resumeId = null;
+      state.renameModal.currentTitle = '';
+      state.renameModal.newTitle = '';
+      state.renameModal.isRenaming = false;
+      state.renameModal.error = null;
+    },
+    setRenameValue: (state, action: PayloadAction<string>) => {
+      state.renameModal.newTitle = action.payload;
+    },
+    setRenamingResume: (state, action: PayloadAction<boolean>) => {
+      state.renameModal.isRenaming = action.payload;
+    },
+    setRenameResumeError: (state, action: PayloadAction<string | null>) => {
+      state.renameModal.error = action.payload;
+    },
   },
 });
 
@@ -87,6 +122,11 @@ export const {
   closeDeleteModal,
   setDeletingResume,
   setDeleteResumeError,
+  openRenameModal,
+  closeRenameModal,
+  setRenameValue,
+  setRenamingResume,
+  setRenameResumeError,
 } = resumeManagerSlice.actions;
 
 export default resumeManagerSlice.reducer;

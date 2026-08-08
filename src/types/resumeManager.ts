@@ -14,6 +14,15 @@ export interface DeleteResumeModalState {
   error: string | null;
 }
 
+export interface RenameResumeModalState {
+  isOpen: boolean;
+  resumeId: string | null;
+  currentTitle: string;
+  newTitle: string;
+  isRenaming: boolean;
+  error: string | null;
+}
+
 export interface ResumeManagerState {
   resumes: ResumeMeta[];
   activeResumeId: string | null;
@@ -21,4 +30,5 @@ export interface ResumeManagerState {
   isCreating: boolean;
   isDuplicating: string | null;
   deleteModal: DeleteResumeModalState;
+  renameModal: RenameResumeModalState;
 }

@@ -62,6 +62,39 @@ test.describe('Dashboard & Resume Management (Authenticated)', () => {
     await expect(authUserPage.locator('h3:has-text("(Copy)")').first()).toBeVisible();
   });
 
+  test('allows renaming a resume via 3-dots menu modal on dashboard', async ({ authUserPage }) => {
+    // Create first resume
+    await createResumeFromDashboard(authUserPage);
+
+    // Return to dashboard
+    await authUserPage.goto('/dashboard');
+    await expect(authUserPage.locator(SEL.DASHBOARD_TITLE)).toBeVisible();
+
+    // Open 3-dot menu for first resume card
+    const moreBtn = authUserPage.locator('button[title="More actions"]').first();
+    await expect(moreBtn).toBeAttached();
+    await moreBtn.click();
+
+    // Open rename modal
+    const renameBtn = authUserPage.locator('button:has-text("Rename")').first();
+    await expect(renameBtn).toBeVisible();
+    await renameBtn.click();
+
+    const modalTitle = authUserPage.locator('h3:has-text("Rename Resume")');
+    await expect(modalTitle).toBeVisible();
+
+    const newTitle = `Renamed Resume ${Date.now()}`;
+    const titleInput = authUserPage.getByLabel('Resume name');
+    await titleInput.fill(newTitle);
+
+    const saveBtn = authUserPage.locator('button:has-text("Save Name")').first();
+    await expect(saveBtn).toBeVisible();
+    await saveBtn.click();
+
+    await expect(modalTitle).not.toBeVisible();
+    await expect(authUserPage.locator(`h3:has-text("${newTitle}")`).first()).toBeVisible();
+  });
+
   test('opens custom delete confirmation modal and allows canceling deletion', async ({ authUserPage }) => {
     // Create first resume
     await createResumeFromDashboard(authUserPage);
