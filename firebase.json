@@ -5,9 +5,7 @@
   "hosting": {
     "site": "zapcv",
     "predeploy": [
-      "npm run test",
-      "npm run test:e2e",
-      "npm run build"
+      "bash scripts/firebase-predeploy.sh"
     ],
     "public": "dist",
     "ignore": [
