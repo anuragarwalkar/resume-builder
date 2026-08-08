@@ -378,6 +378,7 @@ export function ResumeDashboard() {
     isReloading,
     isListError,
     handleReload,
+    handleRename,
     duplicateResume,
     deleteResume,
     isCreating,
@@ -425,6 +426,7 @@ export function ResumeDashboard() {
                     <ResumeCardMenu
                       resumeId={resume.id}
                       resumeTitle={resume.title || 'Untitled Resume'}
+                      onRename={handleRename}
                       onDuplicate={duplicateResume}
                       onDelete={deleteResume}
                       disabled={isAnyActionInProgress}

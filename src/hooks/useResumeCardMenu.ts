@@ -5,6 +5,7 @@ interface UseResumeCardMenuProps {
   resumeId: string;
   resumeTitle: string;
   disabled?: boolean;
+  onRename: (id: string, title: string) => void;
   onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 }
@@ -13,6 +14,7 @@ export function useResumeCardMenu({
   resumeId,
   resumeTitle,
   disabled,
+  onRename,
   onDuplicate,
   onDelete,
 }: UseResumeCardMenuProps) {
@@ -50,6 +52,17 @@ export function useResumeCardMenu({
     [disabled, resumeId, resumeTitle, onDuplicate]
   );
 
+  const handleRename = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (disabled) return;
+      setIsOpen(false);
+      onRename(resumeId, resumeTitle);
+    },
+    [disabled, resumeId, resumeTitle, onRename]
+  );
+
   const handleDelete = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
@@ -65,6 +78,7 @@ export function useResumeCardMenu({
     isOpen,
     menuRef,
     toggleMenu,
+    handleRename,
     handleDuplicate,
     handleDelete,
   };

@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeManager } from './useResumeManager';
 import { setGuestResumeCreated } from '../store/resumeSlice';
 import { toggleNewResumeModal } from '../store/aiSlice';
+import { openRenameModal } from '../store/resumeManagerSlice';
 import type { RootState } from '../store';
 
 export function useResumeDashboard() {
@@ -13,6 +14,7 @@ export function useResumeDashboard() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const hasAIProviders = useSelector((state: RootState) => state.ai.providers.length > 0);
+  const isRenaming = useSelector((state: RootState) => state.resumeManager.renameModal.isRenaming);
 
   const {
     resumes,
@@ -61,8 +63,19 @@ export function useResumeDashboard() {
     navigate(`/edit/${newId}`);
   }, [isCreating, isDuplicating, user, dispatch, navigate, createResume, triggerAIModalIfNeeded]);
 
+  const handleRename = useCallback((resumeId: string, currentTitle: string) => {
+    if (isCreating || Boolean(isDuplicating)) return;
+    if (!user) {
+      alert('Please log in to rename resumes.');
+      return;
+    }
+
+    const title = currentTitle.trim() || 'Untitled Resume';
+    dispatch(openRenameModal({ resumeId, resumeTitle: title }));
+  }, [isCreating, isDuplicating, user, dispatch]);
+
   const canCreate = Boolean(user ? resumes.length < 3 : resumes.length === 0);
-  const isAnyActionInProgress = Boolean(isCreating || isDuplicating);
+  const isAnyActionInProgress = Boolean(isCreating || isDuplicating || isRenaming);
   const isReloading = Boolean(isListFetching || isRetrying);
 
   return {
@@ -73,10 +86,12 @@ export function useResumeDashboard() {
     isReloading,
     refetchResumes,
     handleReload,
+    handleRename,
     duplicateResume,
     deleteResume,
     isCreating,
     isDuplicating,
+    isRenaming,
     isAnyActionInProgress,
     canCreate,
     handleCreate,

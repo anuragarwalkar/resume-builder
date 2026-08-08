@@ -12,6 +12,7 @@ vi.mock('../useResumeManager', () => ({
   useResumeManager: () => ({
     resumes: [],
     createResume: vi.fn(),
+    renameResume: vi.fn(),
     duplicateResume: vi.fn(),
     deleteResume: vi.fn(),
     isListLoading: false,
