@@ -1,0 +1,5 @@
+echo "Running unit tests before push..."
+npm run test
+
+echo "Running e2e tests before push..."
+npm run test:e2e
