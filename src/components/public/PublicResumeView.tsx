@@ -128,77 +128,79 @@ export function PublicResumeView() {
       )}
 
       {/* Public Header */}
-      <header className="h-14 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 shrink-0 z-50">
-        <div className="flex items-center gap-2.5 w-1/3 justify-start">
-          <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
-            <FileText size={14} className="text-white" />
+      <header className="min-h-14 h-auto py-2 bg-[var(--sidebar-bg)] border-b border-[var(--border-color)] px-2 sm:px-4 shrink-0 z-50">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
+              <FileText size={14} className="text-white" />
+            </div>
+            <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block min-w-0 truncate">
+              {isLoading ? 'Loading...' : `${resume?.personal.name}'s Resume`}
+            </span>
           </div>
-          <span className="text-sm font-semibold text-[var(--text-primary)] hidden md:block shrink-0">
-            {isLoading ? 'Loading...' : `${resume?.personal.name}'s Resume`}
-          </span>
+
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 justify-end">
+            {/* Theme toggle */}
+            <button
+              onClick={cycleTheme}
+              title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
+              className="hidden sm:flex shrink-0 w-8 h-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
+            >
+              {THEME_ICONS[themeMode]}
+            </button>
+
+            <Link
+              to="/"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all shrink-0"
+              title={user ? "Go to Dashboard" : "Create your own"}
+            >
+              {user ? <LayoutDashboard size={13} className="text-indigo-400" /> : <Sparkles size={13} className="text-indigo-400" />}
+              <span className="hidden lg:inline">{user ? "Dashboard" : "Create your own"}</span>
+            </Link>
+            
+            {user && <LoginButton />}
+
+            {viewMode === 'resume' && (
+              <button
+                onClick={handleDownload}
+                disabled={downloading || isLoading}
+                className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 shrink-0 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              >
+                <Download size={13} />
+                <span className="hidden lg:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <nav className="flex items-center justify-center w-1/3">
+        <nav className="mt-2 flex items-center justify-center px-1">
           <div className="flex items-center bg-[var(--editor-bg)] border border-[var(--border-color)] rounded-xl p-1 gap-1">
             <button
               onClick={() => setViewMode('resume')}
               disabled={isLoading}
-              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 } ${viewMode === 'resume'
                   ? 'bg-indigo-600 text-white shadow'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
                 }`}
             >
               <FileText size={14} />
-              <span className="hidden sm:inline">Resume</span>
+              <span className="hidden md:inline">Resume</span>
             </button>
             <button
               onClick={() => setViewMode('portfolio')}
               disabled={isLoading}
-              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 } ${viewMode === 'portfolio'
                   ? 'bg-indigo-600 text-white shadow'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)]'
                 }`}
             >
               <Globe size={14} />
-              <span className="hidden sm:inline">Portfolio</span>
+              <span className="hidden md:inline">Portfolio</span>
             </button>
           </div>
         </nav>
-
-        <div className="flex items-center gap-2 w-1/3 justify-end">
-          {/* Theme toggle */}
-          <button
-            onClick={cycleTheme}
-            title={`Theme: ${THEME_LABELS[themeMode]} — click to cycle`}
-            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all cursor-pointer"
-          >
-            {THEME_ICONS[themeMode]}
-          </button>
-
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] border border-[var(--border-color)] transition-all shrink-0"
-            title={user ? "Go to Dashboard" : "Create your own"}
-          >
-            {user ? <LayoutDashboard size={13} className="text-indigo-400" /> : <Sparkles size={13} className="text-indigo-400" />}
-            <span className="hidden sm:inline">{user ? "Dashboard" : "Create your own"}</span>
-          </Link>
-          
-          {user && <LoginButton />}
-
-          {viewMode === 'resume' && (
-            <button
-              onClick={handleDownload}
-              disabled={downloading || isLoading}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-all shadow-lg shadow-indigo-500/20 border border-indigo-500/30 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-            >
-              <Download size={13} />
-              <span className="hidden sm:inline">{downloading ? 'Exporting…' : 'Download PDF'}</span>
-            </button>
-          )}
-        </div>
       </header>
 
       {/* Content Area */}
