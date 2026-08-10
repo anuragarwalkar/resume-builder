@@ -75,7 +75,7 @@ export function useAIResumeModal() {
         return base + `--- EXTRACTED CV CONTENT ---\n${text}\n----------------------------`;
       });
     } catch (err: any) {
-      dispatch(setGenerateError(err.message || 'Failed to extract text from file'));
+      dispatch(setGenerateError('Failed to extract text from file. Please try again or paste your CV text directly.'));
       setUploadedFile(null);
     } finally {
       setIsExtracting(false);
