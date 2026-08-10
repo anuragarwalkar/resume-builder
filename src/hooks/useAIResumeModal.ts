@@ -14,6 +14,7 @@ import {
 } from '../services/langchainService';
 import { trackAIAction } from '../services/analyticsService';
 import { buildGenerateResumePrompt } from '../services/promptBuilder';
+import { extractTextFromFile } from '../services/fileExtractionService';
 
 export const GENERATE_SECTIONS = [
   { id: 'summary', label: 'Summary' },
@@ -35,6 +36,9 @@ export function useAIResumeModal() {
   const [promptCopied, setPromptCopied] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractedText, setExtractedText] = useState('');
 
   const [fallbackMode, setFallbackMode] = useState<'options' | 'copy_paste'>('options');
 
@@ -54,9 +58,34 @@ export function useAIResumeModal() {
     setImportError(null);
     setStreamingText('');
     setFallbackMode('options');
+    setUploadedFile(null);
+    setExtractedText('');
+    setIsExtracting(false);
   }, [dispatch]);
 
+  const handleFileUpload = useCallback(async (file: File) => {
+    setUploadedFile(file);
+    setIsExtracting(true);
+    setExtractedText('');
+    try {
+      const text = await extractTextFromFile(file);
+      setExtractedText(text);
+      setPrompt((prev) => {
+        const base = prev.trim() ? prev + '\n\n' : '';
+        return base + `--- EXTRACTED CV CONTENT ---\n${text}\n----------------------------`;
+      });
+    } catch (err: any) {
+      dispatch(setGenerateError(err.message || 'Failed to extract text from file'));
+      setUploadedFile(null);
+    } finally {
+      setIsExtracting(false);
+    }
+  }, [dispatch]);
 
+  const handleRemoveFile = useCallback(() => {
+    setUploadedFile(null);
+    setExtractedText('');
+  }, []);
 
   const toggleSection = useCallback((sectionId: string) => {
     setSelectedSections((prev) =>
@@ -175,6 +204,11 @@ export function useAIResumeModal() {
     fallbackMode,
     setFallbackMode,
     isTransitioning,
+    uploadedFile,
+    isExtracting,
+    extractedText,
+    handleFileUpload,
+    handleRemoveFile,
     handleClose,
     handleGenerate,
     handleOpenSettings,

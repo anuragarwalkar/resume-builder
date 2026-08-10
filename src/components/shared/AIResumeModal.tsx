@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FuturisticAIAnimation } from './FuturisticAIAnimation';
 import {
@@ -14,6 +14,10 @@ import {
   ChevronLeft,
   Terminal,
   ExternalLink,
+  Upload,
+  FileText,
+  Image as ImageIcon,
+  Trash2,
 } from 'lucide-react';
 import { useAIResumeModal, GENERATE_SECTIONS } from '../../hooks/useAIResumeModal';
 interface AIModalHeaderProps {
@@ -148,6 +152,10 @@ interface AIGenerateInputsProps {
   onToggleSection: (id: string) => void;
   disabled: boolean;
   providerLabel: string;
+  uploadedFile: File | null;
+  isExtracting: boolean;
+  onFileUpload: (file: File) => void;
+  onRemoveFile: () => void;
 }
 
 function AIGenerateInputs({
@@ -157,7 +165,60 @@ function AIGenerateInputs({
   onToggleSection,
   disabled,
   providerLabel,
+  uploadedFile,
+  isExtracting,
+  onFileUpload,
+  onRemoveFile,
 }: AIGenerateInputsProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      onFileUpload(file);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!disabled && !isExtracting) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    
+    if (disabled || isExtracting) return;
+    
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      const validTypes = [
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/png',
+        'image/jpeg',
+        'image/jpg'
+      ];
+      if (validTypes.includes(file.type) || file.name.endsWith('.docx')) {
+        onFileUpload(file);
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col flex-1 min-h-0 space-y-4 animate-in fade-in duration-150">
       <div className="flex items-center justify-between shrink-0">
@@ -192,14 +253,84 @@ function AIGenerateInputs({
       </div>
 
       <div className="flex flex-col flex-1 min-h-0">
-        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5 shrink-0">
-          2. Describe Background & Goals
+        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-3 shrink-0">
+          2. Upload Existing CV or Describe Goals
         </label>
+        
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          accept=".pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg,image/jpg"
+          className="hidden"
+        />
+
+        {!uploadedFile && (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            disabled={disabled || isExtracting}
+            className={`w-full mb-3 flex flex-col items-center justify-center py-3 px-4 border-2 border-dashed rounded-xl transition-all cursor-pointer disabled:opacity-50 group shrink-0 ${
+              isDragging
+                ? 'border-indigo-500 bg-indigo-500/20 shadow-inner shadow-indigo-500/10'
+                : 'border-indigo-500/30 bg-indigo-500/5 hover:bg-indigo-500/10 hover:border-indigo-500/50'
+            }`}
+          >
+            {isExtracting ? (
+              <>
+                <Loader2 size={20} className="animate-spin text-indigo-500 dark:text-indigo-400 mb-1.5" />
+                <span className="text-[13px] font-semibold text-indigo-600 dark:text-indigo-300">Extracting text...</span>
+              </>
+            ) : (
+              <>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform ${isDragging ? 'bg-indigo-500/20' : 'bg-indigo-500/10 shadow-inner shadow-indigo-500/20'}`}>
+                  <Upload size={16} className="text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <span className="text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 mb-0.5">
+                  {isDragging ? 'Drop file here' : 'Upload or Drag CV'}
+                </span>
+                <span className="text-[11px] text-indigo-600/70 dark:text-indigo-300/70">Supports PDF, DOCX, PNG, JPG</span>
+              </>
+            )}
+          </button>
+        )}
+
+        {uploadedFile && (
+          <div className="flex items-center justify-between mb-3 p-2.5 rounded-lg bg-[var(--editor-bg)] border border-indigo-500/30">
+            <div className="flex items-center gap-3">
+              {uploadedFile.type === 'application/pdf' ? (
+                <FileText size={18} className="text-red-400 shrink-0" />
+              ) : (
+                <ImageIcon size={18} className="text-blue-400 shrink-0" />
+              )}
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-medium text-[var(--text-primary)] truncate max-w-[200px]">
+                  {uploadedFile.name}
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">
+                  {(uploadedFile.size / 1024).toFixed(1)} KB
+                </span>
+              </div>
+            </div>
+            
+            <button
+              onClick={onRemoveFile}
+              disabled={disabled || isExtracting}
+              className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        )}
+
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. I am a software engineer with 5 years of experience... Tailor my resume for a Senior React position..."
-          className="w-full flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed min-h-[10rem]"
+          className="w-full flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed min-h-[6rem]"
           disabled={disabled}
         />
       </div>
@@ -385,6 +516,10 @@ export function AIResumeModal() {
     fallbackMode,
     setFallbackMode,
     isTransitioning,
+    uploadedFile,
+    isExtracting,
+    handleFileUpload,
+    handleRemoveFile,
     handleClose,
     handleGenerate,
     handleOpenSettings,
@@ -435,8 +570,12 @@ export function AIResumeModal() {
                 setPrompt={setPrompt}
                 selectedSections={selectedSections}
                 onToggleSection={toggleSection}
-                disabled={false}
+                disabled={isExecuting}
                 providerLabel={activeProvider.label}
+                uploadedFile={uploadedFile}
+                isExtracting={isExtracting}
+                onFileUpload={handleFileUpload}
+                onRemoveFile={handleRemoveFile}
               />
 
               {error && (

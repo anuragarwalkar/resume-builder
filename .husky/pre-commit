@@ -1,3 +1,10 @@
+# Explicitly add common paths for GUI Git clients
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/local/n/versions/node/current/bin:$PATH"
+
+# Load NVM if it exists
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
 branch=$(git rev-parse --abbrev-ref HEAD)
 
 if [ "$branch" = "main" ]; then
