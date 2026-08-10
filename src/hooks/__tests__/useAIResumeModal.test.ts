@@ -27,7 +27,10 @@ vi.mock('react-redux', () => ({
     return selector({
       ai: {
         activeProviderId: 'test-provider',
-        providers: [{ id: 'test-provider', label: 'Test AI' }]
+        providers: [{ id: 'test-provider', label: 'Test AI' }],
+        generateModalOpen: false,
+        generateStatus: 'idle',
+        generateError: null,
       },
       resume: {
         data: { experience: [], education: [] }
