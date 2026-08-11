@@ -42,7 +42,7 @@ test.describe('AI Resume Generation Flow', () => {
     }, { content: mockFileObj });
 
     // Assuming we have a file input for upload
-    const fileInput = guestPage.locator('input[type="file"]');
+    const fileInput = guestPage.locator('input[type="file"][accept*=".pdf"]');
     await fileInput.setInputFiles({
       name: 'resume.pdf',
       mimeType: 'application/pdf',

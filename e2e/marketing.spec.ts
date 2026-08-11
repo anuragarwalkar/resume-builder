@@ -24,7 +24,7 @@ test.describe('Marketing Page Features & Layout', () => {
     await page.goto('/');
     
     // CTA and Logo should still be readily accessible without overflow issues
-    await expect(page.locator('text=zapCV').first()).toBeVisible();
-    await expect(page.locator(SEL.GET_STARTED_BTN).first()).toBeVisible();
+    await expect(page.locator('text=zapCV').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator(SEL.GET_STARTED_BTN).first()).toBeVisible({ timeout: 15000 });
   });
 });

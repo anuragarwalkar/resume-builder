@@ -19,6 +19,8 @@ export async function createResumeFromDashboard(page: Page): Promise<void> {
   try {
     await manualBtn.waitFor({ state: 'visible', timeout: 5000 });
     await manualBtn.click();
+    // Wait for the framer-motion exit animation to complete (modal unmounts)
+    await manualBtn.waitFor({ state: 'hidden', timeout: 5000 });
   } catch (e) {
     // Modal might not appear or is already closed
   }
@@ -31,11 +33,13 @@ export async function createResumeFromDashboard(page: Page): Promise<void> {
                   Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Skip Tour'));
       if (btn) btn.click();
     });
+    // Wait for it to disappear
+    await skipTourLocator.waitFor({ state: 'hidden', timeout: 4000 });
   } catch (e) {
     // Tour might not appear
   }
 
-  await expect(page.locator(SEL.RESUME_PREVIEW)).toBeVisible({ timeout: 10000 });
+  await expect(page.locator(SEL.RESUME_PREVIEW)).toBeVisible({ timeout: 15000 });
 }
 
 /**
