@@ -90,7 +90,7 @@ function AIStreamingView({ status, streamingText, label }: AIStreamingViewProps)
 
       <div
         ref={containerRef}
-        className="relative flex-1 min-h-0 w-full bg-[#0a0a0f] border border-[var(--border-color)] rounded-xl p-5 font-mono text-xs text-emerald-400/90 shadow-inner overflow-y-auto leading-relaxed selection:bg-emerald-500/20"
+        className="relative flex-1 min-h-0 w-full bg-[#0a0a0f] border border-[var(--border-color)] rounded-xl p-5 font-mono text-xs text-emerald-400/90 shadow-inner overflow-y-auto leading-relaxed"
       >
         {!streamingText ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0a0a0f]">
@@ -122,12 +122,12 @@ function AITransitionView() {
         <FuturisticAIAnimation />
       </div>
       <div className="flex flex-col items-center justify-center py-6 z-10 space-y-5">
-        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold bg-[var(--input-bg)] border border-cyan-500/40 text-cyan-500 dark:text-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]">
+        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold bg-[var(--input-bg)] border border-cyan-500/40 text-cyan-500 dark:text-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
           <Sparkles size={15} className="animate-spin text-cyan-400" />
           <span className="tracking-wider uppercase font-mono">Engaging Neural Architect...</span>
         </div>
 
-        <p className="text-sm font-semibold bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500 dark:from-cyan-400 dark:via-indigo-400 dark:to-fuchsia-400 animate-pulse text-center max-w-xs leading-relaxed">
+        <p className="text-sm font-semibold bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500 dark:from-cyan-400 dark:via-indigo-400 dark:to-fuchsia-400 animate-pulse">
           Calibrating prompt matrix & preparing layout canvas
         </p>
 
@@ -286,7 +286,7 @@ function AIGenerateInputs({
               </>
             ) : (
               <>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform ${isDragging ? 'bg-indigo-500/20' : 'bg-indigo-500/10 shadow-inner shadow-indigo-500/20'}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform ${isDragging ? 'bg-indigo-500/20' : 'bg-indigo-500/10 shadow-inner'}`}>
                   <Upload size={16} className="text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <span className="text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 mb-0.5">
@@ -330,7 +330,7 @@ function AIGenerateInputs({
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. I am a software engineer with 5 years of experience... Tailor my resume for a Senior React position..."
-          className="w-full flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none leading-relaxed min-h-[6rem]"
+          className="w-full flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/50 disabled:opacity-50 resize-none"
           disabled={disabled}
         />
       </div>
@@ -437,7 +437,7 @@ function AIFallbackView({
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={"e.g. I am a software engineer with 5 years of experience... Tailor my resume..."}
-          className="w-full h-24 mb-3 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 transition-all resize-none"
+          className="w-full h-24 mb-3 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/50 resize-none"
         />
         <button
           onClick={onCopyPrompt}
@@ -477,7 +477,7 @@ function AIFallbackView({
           value={jsonPasteText}
           onChange={(e) => setJsonPasteText(e.target.value)}
           placeholder='Paste the resulting JSON here (e.g. { "personal": { ... } })...'
-          className="w-full h-32 mb-3 font-mono text-xs bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/40 transition-all resize-none"
+          className="w-full h-32 mb-3 font-mono text-xs bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-3 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/50 resize-none"
         />
         {importError && (
           <div className="mb-3 px-3 py-2 rounded-lg text-xs flex items-start gap-2 bg-red-500/10 border border-red-500/20 text-red-300">
@@ -488,7 +488,7 @@ function AIFallbackView({
         <button
           onClick={onImportJson}
           disabled={!jsonPasteText.trim()}
-          className="w-full py-2 flex items-center justify-center gap-2 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 transition-all shadow-lg shadow-emerald-500/20"
+          className="w-full py-2 flex items-center justify-center gap-2 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 transition-all shadow-lg"
         >
           <Download size={14} />
           Import Resume
@@ -538,7 +538,7 @@ export function AIResumeModal() {
       <div className="relative w-full h-full md:h-auto md:max-w-3xl md:mx-4 bg-[var(--panel-bg)] md:border border-[var(--border-color)] rounded-none md:rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-none md:max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
         <AIModalHeader onClose={handleClose} />
 
-        <div className="p-6 flex flex-col overflow-y-auto h-[28rem] md:h-[32rem]">
+        <div className="p-6 flex flex-col overflow-y-auto flex-1 min-h-0 md:h-[32rem]">
           {!activeProvider ? (
             <AIFallbackView
               fallbackMode={fallbackMode}
@@ -585,7 +585,7 @@ export function AIResumeModal() {
                 </div>
               )}
 
-              <div className="mt-auto flex justify-end gap-3 pt-4 border-t border-[var(--border-color)] shrink-0">
+              <div className="mt-4 md:mt-auto flex justify-end gap-3 pt-4 border-t border-[var(--border-color)] shrink-0 bg-[var(--panel-bg)]">
                 <button
                   onClick={handleClose}
                   className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-overlay)] transition-all"
@@ -596,7 +596,7 @@ export function AIResumeModal() {
                 <button
                   onClick={handleGenerate}
                   disabled={!prompt.trim()}
-                  className={`flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-all shadow-lg justify-center w-40 bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/20 border border-indigo-500/30`}
+                  className="flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-all shadow-lg justify-center w-40 bg-indigo-600 hover:bg-indigo-500"
                 >
                   <Sparkles size={16} />
                   <span>Generate</span>
