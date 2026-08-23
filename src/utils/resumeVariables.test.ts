@@ -86,7 +86,7 @@ describe('resume variables', () => {
   it('resolves tokens throughout resume data without mutating the input', () => {
     const resume = { personal: { summary: '{{totalYears}} years' } } as ResumeData;
     const resolved = resolveResumeData(resume, { totalYears: '6' });
-    expect(resolved.personal.summary).toBe('6 years');
+    expect(resolved.personal.summary).toBe('<strong>6</strong> years');
     expect(resume.personal.summary).toBe('{{totalYears}} years');
   });
 });

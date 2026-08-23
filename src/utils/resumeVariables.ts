@@ -82,12 +82,12 @@ export function resolveRichHtml(html: string, variables: Record<string, string>)
   });
 }
 
-function resolveValue(value: unknown, variables: Record<string, string>): unknown {
-  if (typeof value === 'string') return resolveHtml(value, variables);
+function resolveValue(value: unknown, variables: Record<string, string>, rich = false): unknown {
+  if (typeof value === 'string') return rich ? resolveRichHtml(value, variables) : resolveHtml(value, variables);
   if (Array.isArray(value)) return value.map((item) => resolveValue(item, variables));
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, resolveValue(item, variables)]),
+      Object.entries(value).map(([key, item]) => [key, resolveValue(item, variables, key === 'summary' || key === 'description')]),
     );
   }
   return value;
