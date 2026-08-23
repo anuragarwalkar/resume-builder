@@ -11,6 +11,7 @@ import {
   Upload,
   Download,
   LayoutGrid,
+  Braces,
 } from 'lucide-react';
 import type { ResumeData } from '../../types/resume';
 import { useSelector, useDispatch } from 'react-redux';
@@ -27,6 +28,7 @@ import { DesignEditor } from './DesignEditor';
 import { useATSAnalyzer } from '../../hooks/useATSAnalyzer';
 import { useMobileEditorNav } from '../../hooks/useMobileEditorNav';
 import { MobileBottomNav } from './MobileBottomNav';
+import { VariablesEditor } from './VariablesEditor';
 
 // Update EditorSection type locally if needed or rely on string typing.
 // To avoid TS errors for sectionComponents, we use string keys.
@@ -76,6 +78,7 @@ const sections: SectionMeta[] = [
     icon: <LayoutGrid size={15} />,
     count: (r) => r.customSections?.length,
   },
+  { id: 'variables', label: 'Variables', icon: <Braces size={15} /> },
   { id: 'design', label: 'Design', icon: <Palette size={15} /> },
 ];
 
@@ -88,6 +91,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
   projects: <ProjectsEditor />,
   certifications: <CertificationsEditor />,
   customSections: <CustomSectionsEditor />,
+  variables: <VariablesEditor />,
   design: <DesignEditor />,
 };
 

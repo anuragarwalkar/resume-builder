@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { ElementType } from 'react';
 import { RichTextEditor } from '../shared/FormControls';
+import { useResolvedResumeText } from '../../context/ResumeVariablesContext';
 
 interface Props {
   value: string;
@@ -33,6 +34,7 @@ export function InlineEditor({
   placeholder,
   isEditable = false,
 }: Props) {
+  const resolvedValue = useResolvedResumeText(value, rich);
   const [isEditing, setIsEditing] = useState(false);
   const elementRef = useRef<HTMLElement>(null);
   
@@ -85,13 +87,13 @@ export function InlineEditor({
         <Tag
           className={className}
           style={style}
-          dangerouslySetInnerHTML={{ __html: formatDisplayValue(value || placeholder || '') }}
+          dangerouslySetInnerHTML={{ __html: formatDisplayValue(resolvedValue || placeholder || '') }}
         />
       );
     }
     return (
       <Tag className={className} style={style}>
-        {formatDisplayValue(value || placeholder || '')}
+        {formatDisplayValue(resolvedValue || placeholder || '')}
       </Tag>
     );
   }
@@ -129,7 +131,7 @@ export function InlineEditor({
         className={editableClassName}
         style={style}
         onClick={() => setIsEditing(true)}
-        dangerouslySetInnerHTML={{ __html: formatDisplayValue(value || placeholder || '') }}
+        dangerouslySetInnerHTML={{ __html: formatDisplayValue(resolvedValue || placeholder || '') }}
       />
     );
   }
@@ -145,7 +147,7 @@ export function InlineEditor({
       onFocus={() => setIsEditing(true)}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
-      dangerouslySetInnerHTML={{ __html: isEditing ? localValue : formatDisplayValue(value || placeholder || '') }}
+      dangerouslySetInnerHTML={{ __html: isEditing ? localValue : formatDisplayValue(resolvedValue || placeholder || '') }}
     />
   );
 }

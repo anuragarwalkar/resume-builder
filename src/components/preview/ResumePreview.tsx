@@ -8,6 +8,8 @@ import { ProfessionalTemplate } from './templates/ProfessionalTemplate';
 import { CreativeTemplate } from './templates/CreativeTemplate';
 import { AtsPureTemplate } from './templates/AtsPureTemplate';
 import { useResumePreview } from '../../hooks/useResumePreview';
+import { buildVariableMap } from '../../utils/resumeVariables';
+import { ResumeVariablesProvider } from '../../context/ResumeVariablesContext';
 
 interface Props {
   resume: ResumeData;
@@ -16,6 +18,7 @@ interface Props {
 
 export function ResumePreview({ resume, isEditable = false }: Props) {
   const { scale, qrCodeUrl } = useResumePreview(resume);
+  const displayResume = resume;
 
   return (
     <div
@@ -38,14 +41,16 @@ export function ResumePreview({ resume, isEditable = false }: Props) {
           #resume-preview .text-4xl { font-size: calc(2.25rem * var(--scale)) !important; line-height: calc(2.5rem * var(--scale)) !important; }
         `}</style>
       )}
-      {resume.template === 'classic' && <ClassicTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'minimal' && <MinimalTemplate resume={resume} isEditable={isEditable} />}
-      {(resume.template === 'modern' || !resume.template) && <ModernTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'executive' && <ExecutiveTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'compact' && <CompactTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'professional' && <ProfessionalTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'creative' && <CreativeTemplate resume={resume} isEditable={isEditable} />}
-      {resume.template === 'ats-pure' && <AtsPureTemplate resume={resume} isEditable={isEditable} />}
+      <ResumeVariablesProvider variables={buildVariableMap(resume)}>
+        {displayResume.template === 'classic' && <ClassicTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'minimal' && <MinimalTemplate resume={displayResume} isEditable={isEditable} />}
+        {(displayResume.template === 'modern' || !displayResume.template) && <ModernTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'executive' && <ExecutiveTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'compact' && <CompactTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'professional' && <ProfessionalTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'creative' && <CreativeTemplate resume={displayResume} isEditable={isEditable} />}
+        {displayResume.template === 'ats-pure' && <AtsPureTemplate resume={displayResume} isEditable={isEditable} />}
+      </ResumeVariablesProvider>
       
       {qrCodeUrl && (
         <div className={`absolute bottom-6 right-8 flex items-center justify-center gap-3 pt-4 border-t border-gray-200 bg-white ${resume.template === 'compact' ? 'left-[calc(35%+2rem)]' : 'left-8'}`}>
